@@ -112,17 +112,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-fs antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
   <div class="min-h-[1024px] flex flex-col justify-between max-w-[1440px] mx-auto px-unit-4 md:px-unit-6 py-unit-5 gap-unit-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Minimal Auth Top Bar: Brand + Theme Toggle (No App Nav on Auth) -->
+    <!-- Minimal Auth Top Bar: Brand + Theme Toggle -->
     <header class="flex items-center justify-between gap-unit-4 px-unit-1">
-      <div class="flex items-center gap-unit-3">
-        <span class="w-9 h-9 rounded-control bg-orange text-on-yellow flex items-center justify-center">
+      <a href="../landing/EnterpriseLanding.html" class="flex items-center gap-unit-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control">
+        <span class="w-9 h-9 rounded-control bg-orange text-on-yellow flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
         </span>
-        <div class="flex flex-col">
+        <span class="flex flex-col">
           <span data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">ACME Pay</span>
           <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Global Compensation Workspace</span>
-        </div>
-      </div>
+        </span>
+      </a>
 
       <div class="flex items-center gap-unit-3">
         <span class="hidden sm:inline-flex items-center gap-unit-1.5 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-xs whitespace-nowrap">
@@ -136,104 +136,92 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <!-- Main 12-Column Asymmetric Bento Auth Layout -->
+    <!-- Main 12-Column Soft Bento Auth Split -->
     <main class="flex-1 flex items-center py-unit-2">
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-unit-5 items-stretch">
 
-        <!-- Left 7 Cols: Editorial Compensation Command Bento Showcase -->
-        <section aria-label="ACME Pay workspace highlights" class="lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 md:p-unit-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-6">
-          <!-- Editorial Hero Copy -->
+        <!-- Left 7 Cols: Problem-Focused Editorial Panel -->
+        <section aria-label="Why ACME Pay" class="lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 md:p-unit-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-6">
           <div class="flex flex-col gap-unit-3">
             <div class="flex flex-wrap items-center gap-unit-2">
               <span class="inline-flex items-center gap-unit-1.5 px-unit-2.5 py-unit-1 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs whitespace-nowrap">
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">bolt</span>
-                <span data-design-text-token="fs-xs">HR Manager portal</span>
+                <span data-design-text-token="fs-xs">No more salary spreadsheets</span>
               </span>
-              <span class="inline-flex items-center gap-unit-1.5 px-unit-2.5 py-unit-1 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft border border-purple/30 font-fs text-fs-xs whitespace-nowrap tabular-nums">
-                <span data-design-text-token="fs-xs">5 countries · USD reporting</span>
+              <span class="inline-flex items-center gap-unit-1.5 px-unit-2.5 py-unit-1 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft border border-purple/30 font-fs text-fs-xs whitespace-nowrap">
+                <span data-design-text-token="fs-xs">Built for global HR teams</span>
               </span>
             </div>
 
             <h1 data-design-text-token="fs-stat" class="font-fs text-fs-stat-mobile md:text-fs-stat text-light-text dark:text-dark-text text-balance mt-unit-1">
-              Answer “how do we pay people?” in seconds.
+              Stop losing hours to broken salary spreadsheets.
             </h1>
+
             <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text-2 dark:text-dark-text-2 max-w-prose text-pretty">
-              Manage salaries, job groups, org levels, and location multipliers across 10,000 employees in one traceable workspace—without scattered Excel sheets.
+              When compensation lives across versioned Excel files, one wrong formula corrupts payroll, audits take days, and answering “how do we pay people?” feels impossible.
             </p>
           </div>
 
-          <!-- 2x2 Bento Preview Grid (1 level deep on surface-2) -->
+          <!-- Before vs. After Comparison (Zero confidential figures) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-unit-4">
-            <!-- Bento Tile 1: Active Workforce & Pay Mix -->
-            <div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-4 flex flex-col justify-between gap-unit-3">
+            <!-- Before: Spreadsheets -->
+            <div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-4 border border-orange/30 flex flex-col gap-unit-3">
               <div class="flex items-center justify-between gap-unit-2">
-                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Active workforce</span>
-                <span class="material-symbols-outlined text-[18px] text-purple-ink dark:text-purple-soft" aria-hidden="true">group</span>
+                <span class="inline-flex items-center gap-unit-1.5 px-unit-2.5 py-unit-1 rounded-pill bg-orange/[0.14] text-orange-ink dark:text-orange border border-orange/30 font-fs text-fs-2xs whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
+                  <span>Before · Excel files</span>
+                </span>
+                <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Fragile</span>
               </div>
-              <div>
-                <div data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text tabular-nums">10,000</div>
-                <div data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">$821.5M total yearly pay cost</div>
-              </div>
-              <div class="flex flex-col gap-unit-1.5">
-                <div class="w-full h-2.5 rounded-pill overflow-hidden flex gap-0.5">
-                  <div class="h-full bg-purple" style="width: 82%"></div>
-                  <div class="h-full bg-green" style="width: 11%"></div>
-                  <div class="h-full bg-yellow" style="width: 7%"></div>
-                </div>
-                <div class="flex items-center justify-between font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2 tabular-nums">
-                  <span>82% Base</span>
-                  <span>11% Bonus</span>
-                  <span>7% Allowances</span>
-                </div>
-              </div>
+
+              <ul class="flex flex-col gap-unit-2.5">
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-orange-ink dark:text-orange mt-0.5 shrink-0" aria-hidden="true">cancel</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Silent formula errors &amp; broken VLOOKUPs across tabs</span>
+                </li>
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-orange-ink dark:text-orange mt-0.5 shrink-0" aria-hidden="true">cancel</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Partial CSV uploads corrupt records mid-import</span>
+                </li>
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-orange-ink dark:text-orange mt-0.5 shrink-0" aria-hidden="true">cancel</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Overwritten cells erase who approved what</span>
+                </li>
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-orange-ink dark:text-orange mt-0.5 shrink-0" aria-hidden="true">cancel</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Hours stitching country sheets for one answer</span>
+                </li>
+              </ul>
             </div>
 
-            <!-- Bento Tile 2: Band Alignment -->
-            <div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-4 flex flex-col justify-between gap-unit-3">
+            <!-- After: ACME Pay -->
+            <div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-4 border border-green/30 flex flex-col gap-unit-3">
               <div class="flex items-center justify-between gap-unit-2">
-                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Band compliance</span>
-                <span class="material-symbols-outlined text-[18px] text-green-ink dark:text-green" aria-hidden="true">tune</span>
+                <span class="inline-flex items-center gap-unit-1.5 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-2xs whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>
+                  <span>After · ACME Pay</span>
+                </span>
+                <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Traceable</span>
               </div>
-              <div class="flex items-baseline gap-unit-2">
-                <span data-design-text-token="fs-lg" class="font-fs text-fs-lg text-green-ink dark:text-green tabular-nums">95.0%</span>
-                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">within pay band</span>
-              </div>
-              <div class="flex items-center justify-between gap-unit-2 pt-unit-1 border-t border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-xs tabular-nums">
-                <span class="text-orange-ink dark:text-orange">314 below band</span>
-                <span class="text-purple-ink dark:text-purple-soft">185 above band</span>
-              </div>
-            </div>
 
-            <!-- Bento Tile 3: Location Multipliers -->
-            <div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-4 flex flex-col justify-between gap-unit-3">
-              <div class="flex items-center justify-between gap-unit-2">
-                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Location multipliers</span>
-                <span class="material-symbols-outlined text-[18px] text-orange-ink dark:text-orange" aria-hidden="true">public</span>
-              </div>
-              <div class="flex flex-wrap gap-unit-1.5">
-                <span class="px-unit-2 py-unit-1 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">US 1.00×</span>
-                <span class="px-unit-2 py-unit-1 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">UK 0.85×</span>
-                <span class="px-unit-2 py-unit-1 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">DE 0.82×</span>
-                <span class="px-unit-2 py-unit-1 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">JP 0.76×</span>
-                <span class="px-unit-2 py-unit-1 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">IN 0.34×</span>
-              </div>
-              <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Job group × location scale separation</span>
-            </div>
-
-            <!-- Bento Tile 4: Traceable Audit Trail -->
-            <div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-4 flex flex-col justify-between gap-unit-3">
-              <div class="flex items-center justify-between gap-unit-2">
-                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Full audit trail</span>
-                <span class="material-symbols-outlined text-[18px] text-light-text-2 dark:text-dark-text-2" aria-hidden="true">history</span>
-              </div>
-              <div class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-control p-unit-2.5 flex flex-col gap-unit-1">
-                <div class="flex items-center justify-between gap-unit-2">
-                  <span class="font-fs text-fs-xs text-light-text dark:text-dark-text">Priya Nair (ACM-4821)</span>
-                  <span class="font-fs text-fs-2xs text-green-ink dark:text-green tabular-nums">+$4,800</span>
-                </div>
-                <span class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">Base: $36,400 → $41,200 · Logged</span>
-              </div>
-              <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Every entity edit preserved forever</span>
+              <ul class="flex flex-col gap-unit-2.5">
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-green-ink dark:text-green mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Structured 3-pillar pay bands &amp; automatic totals</span>
+                </li>
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-green-ink dark:text-green mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Atomic Excel import catches bad rows before commit</span>
+                </li>
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-green-ink dark:text-green mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Immutable audit trail on every edit &amp; soft-delete</span>
+                </li>
+                <li class="flex items-start gap-unit-2">
+                  <span class="material-symbols-outlined text-[16px] text-green-ink dark:text-green mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Find &amp; update any employee in under 30 seconds</span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
@@ -241,16 +229,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Right 5 Cols: Focused Sign-In Card -->
         <section aria-label="HR Manager sign in" class="lg:col-span-5 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 md:p-unit-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-5">
           <div class="flex flex-col gap-unit-5">
-            <!-- Card Header -->
             <header class="flex flex-col gap-unit-2">
               <div class="flex items-center justify-between gap-unit-2">
                 <h2 data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text">Sign in</h2>
-                <span class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 font-fs text-fs-2xs whitespace-nowrap">
-                  Single role · HR Manager
+                <span class="inline-flex items-center px-unit-2.5 py-unit-1 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 font-fs text-fs-2xs whitespace-nowrap">
+                  HR Manager
                 </span>
               </div>
               <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 text-pretty">
-                Enter your ACME credentials or use company SSO to access compensation records.
+                Enter your ACME credentials or use company SSO to manage compensation.
               </p>
             </header>
 
@@ -328,7 +315,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- Security Footer -->
           <footer class="p-unit-3 rounded-inner bg-light-surface-2 dark:bg-dark-surface-2 flex items-center gap-unit-2.5">
-            <span class="material-symbols-outlined text-[18px] text-green-ink dark:text-green" aria-hidden="true">lock</span>
+            <span class="material-symbols-outlined text-[18px] text-green-ink dark:text-green shrink-0" aria-hidden="true">lock</span>
             <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">
               Protected HR Manager session · Every sign-in and salary update is recorded in the audit trail.
             </span>
@@ -338,7 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </main>
 
-    <!-- Minimal Bottom Footer -->
+    <!-- Minimal Footer -->
     <footer class="flex flex-wrap items-center justify-between gap-unit-2 px-unit-1">
       <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">ACME Global Compensation · Internal Use Only</span>
       <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Need access? Contact People Operations</span>
@@ -366,7 +353,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // Auth Method Tabs (Work Email vs Company SSO)
       var tabEmail = document.getElementById('tab-email');
       var tabSso = document.getElementById('tab-sso');
       var loginForm = document.getElementById('login-form');
