@@ -1,0 +1,12 @@
+.marketing-scope {
+  font-family: var(--font-marketing-sans), system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-scope *,
+  .marketing-scope *::before,
+  .marketing-scope *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
