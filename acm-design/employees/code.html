@@ -1,0 +1,824 @@
+<!DOCTYPE html><html lang="en" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employees — ACME Pay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'orange': '#FF4D1C',
+        'orange-soft': '#FF7A5C',
+        'orange-ink': '#B52D07',
+        'purple': '#7C5CFF',
+        'purple-soft': '#A892FF',
+        'purple-action': '#5E3FE0',
+        'purple-ink': '#4F34C2',
+        'green': '#1FC77A',
+        'green-ink': '#0C6B3F',
+        'yellow': '#FFD233',
+        'on-accent': '#FFFFFF',
+        'on-yellow': '#0B0B0C',
+        'heat-1': '#DDF6E8',
+        'heat-2': '#A8E9C8',
+        'heat-3': '#5FD69C',
+        'heat-4': '#1FC77A',
+        'light-bg': '#EBEBEC',
+        'light-bg-subtle': '#E3E3E5',
+        'light-surface': '#FFFFFF',
+        'light-surface-2': '#F6F6F7',
+        'light-surface-3': '#EEEEF0',
+        'light-text': '#0B0B0C',
+        'light-text-2': '#58585F',
+        'light-text-3': '#6E6E76',
+        'dark-bg': '#0D0D0E',
+        'dark-bg-subtle': '#141415',
+        'dark-surface': '#19191A',
+        'dark-surface-2': '#222223',
+        'dark-surface-3': '#2B2B2D',
+        'dark-text': '#FFFFFF',
+        'dark-text-2': '#A3A3A8',
+        'dark-text-3': '#6E6E74',
+      },
+      borderRadius: {
+        'control': '10px',
+        'inner': '14px',
+        'card': '20px',
+        'pill': '999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+      },
+      fontFamily: {
+        'fs': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'fs-stat': ['36px', { lineHeight: '40px', letterSpacing: '-0.72px', fontWeight: '500' }],
+        'fs-stat-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'fs-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.36px', fontWeight: '500' }],
+        'fs-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'fs-sm': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'fs-xs': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'fs-2xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-fs antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col max-w-[1440px] mx-auto px-unit-4 md:px-unit-6 py-unit-5 gap-unit-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- App Shell Header (verbatim parity with CompensationOverview) -->
+    <header class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card px-unit-5 py-unit-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-wrap items-center justify-between gap-unit-4">
+      <div class="flex items-center gap-unit-6 flex-wrap">
+        <!-- Brand Mark -->
+        <a href="../dashboard/CompensationOverview.html" class="flex items-center gap-unit-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 rounded-control">
+          <span class="w-9 h-9 rounded-control bg-orange text-on-yellow flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">ACME Pay</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Reporting in USD</span>
+          </span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex items-center gap-unit-1 flex-wrap">
+          <a href="../dashboard/CompensationOverview.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="fs-xs">Overview</span>
+          </a>
+          <a href="#employees" aria-current="page" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">group</span>
+            <span data-design-text-token="fs-xs">Employees</span>
+          </a>
+          <a href="#pay-bands" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="fs-xs">Pay bands</span>
+          </a>
+          <a href="#audit-trail" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+            <span data-design-text-token="fs-xs">Audit trail</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-unit-3 flex-wrap">
+        <label class="relative flex items-center">
+          <span class="sr-only">Quick find employee</span>
+          <span class="material-symbols-outlined text-[18px] text-light-text-3 dark:text-dark-text-3 absolute left-unit-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Find employee or ID..." class="w-48 sm:w-56 pl-unit-8 pr-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text placeholder:text-light-text-3 dark:placeholder:text-dark-text-3 focus:outline-none focus-visible:ring-2 focus:ring-purple focus:border-transparent">
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- Primary Action -->
+        <button id="header-add-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-unit-2 px-unit-4 py-unit-2 rounded-control bg-purple-action text-on-accent font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+          <span data-design-text-token="fs-xs">Add employee</span>
+        </button>
+
+        <!-- HR Manager Identity -->
+        <div class="hidden sm:flex items-center gap-unit-2 pl-unit-2 border-l border-black/[0.06] dark:border-white/[0.07]">
+          <span class="w-8 h-8 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft flex items-center justify-center font-fs text-fs-xs">ML</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Maya Lin</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">HR Manager</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-unit-4">
+
+      <!-- Page Heading & Excel Actions -->
+      <div class="flex flex-wrap items-end justify-between gap-unit-3 px-unit-1">
+        <div>
+          <h1 data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text">Employees</h1>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 mt-unit-1 tabular-nums">
+            10,000 active people across 14 countries · 418 marked as left (history preserved)
+          </p>
+        </div>
+        <div class="flex items-center gap-unit-2 flex-wrap">
+          <button id="open-import-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="fs-xs">Bulk import Excel</span>
+          </button>
+          <button id="export-filtered-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+            <span data-design-text-token="fs-xs">Export filtered</span>
+          </button>
+          <button id="export-all-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_view</span>
+            <span data-design-text-token="fs-xs">Export all</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar Card -->
+      <section aria-label="Search and filter employees" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-unit-3 items-center">
+          <!-- Search Input -->
+          <div class="lg:col-span-4">
+            <label class="relative flex items-center w-full">
+              <span class="sr-only">Search employees</span>
+              <span class="material-symbols-outlined text-[18px] text-light-text-3 dark:text-dark-text-3 absolute left-unit-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="employee-search" type="search" placeholder="Search name, ID (ACM-4821), or role..." class="w-full pl-unit-8 pr-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text placeholder:text-light-text-3 dark:placeholder:text-dark-text-3 focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+            </label>
+          </div>
+
+          <!-- Country Filter -->
+          <div class="lg:col-span-2">
+            <label class="sr-only" for="filter-country">Country</label>
+            <select id="filter-country" class="w-full px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              <option value="all">All countries (14)</option>
+              <option value="United States">United States</option>
+              <option value="Germany">Germany</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="India">India</option>
+              <option value="Japan">Japan</option>
+            </select>
+          </div>
+
+          <!-- Department Filter -->
+          <div class="lg:col-span-2">
+            <label class="sr-only" for="filter-department">Department</label>
+            <select id="filter-department" class="w-full px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              <option value="all">All departments</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Sales &amp; Success">Sales &amp; Success</option>
+              <option value="Operations">Operations</option>
+              <option value="Product &amp; Design">Product &amp; Design</option>
+              <option value="People &amp; Finance">People &amp; Finance</option>
+            </select>
+          </div>
+
+          <!-- Level Filter -->
+          <div class="lg:col-span-2">
+            <label class="sr-only" for="filter-level">Job level</label>
+            <select id="filter-level" class="w-full px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              <option value="all">All levels</option>
+              <option value="L1 Associate">L1 Associate</option>
+              <option value="L2 Specialist">L2 Specialist</option>
+              <option value="L3 Mid">L3 Mid</option>
+              <option value="L4 Senior">L4 Senior</option>
+              <option value="L5 Staff">L5 Staff</option>
+              <option value="L6 Director">L6 Director</option>
+            </select>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="lg:col-span-2">
+            <label class="sr-only" for="filter-status">Employment status</label>
+            <select id="filter-status" class="w-full px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              <option value="Active">Status: Active</option>
+              <option value="Left">Status: Left</option>
+              <option value="all">Status: All</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Pay Band Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-unit-3 pt-unit-1 border-t border-black/[0.06] dark:border-white/[0.07]">
+          <div class="flex items-center gap-unit-2 flex-wrap">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Pay band:</span>
+            <button type="button" data-band="all" aria-pressed="true" class="band-filter px-unit-3 py-unit-1 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+              <span data-design-text-token="fs-xs">All (10,000)</span>
+            </button>
+            <button type="button" data-band="Within band" aria-pressed="false" class="band-filter px-unit-3 py-unit-1 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+              <span data-design-text-token="fs-xs">Within band (9,588)</span>
+            </button>
+            <button type="button" data-band="Below band" aria-pressed="false" class="band-filter px-unit-3 py-unit-1 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+              <span data-design-text-token="fs-xs">Below band (264)</span>
+            </button>
+            <button type="button" data-band="Above band" aria-pressed="false" class="band-filter px-unit-3 py-unit-1 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+              <span data-design-text-token="fs-xs">Above band (148)</span>
+            </button>
+          </div>
+          <button id="reset-filters-btn" type="button" class="font-fs text-fs-xs text-purple-ink dark:text-purple-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 rounded-control px-unit-2 py-unit-1">
+            <span data-design-text-token="fs-xs">Clear filters</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Employee Table Card -->
+      <section aria-label="Employee directory" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4">
+        <div class="overflow-x-auto">
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full">
+            <table class="w-full min-w-[760px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-black/[0.06] dark:border-white/[0.07]">
+                  <th scope="col" class="py-unit-2.5 pr-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Employee</span>
+                  </th>
+                  <th scope="col" class="py-unit-2.5 px-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Country &amp; Dept</span>
+                  </th>
+                  <th scope="col" class="py-unit-2.5 px-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Level</span>
+                  </th>
+                  <th scope="col" class="py-unit-2.5 px-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Yearly salary</span>
+                  </th>
+                  <th scope="col" class="py-unit-2.5 px-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Pay band</span>
+                  </th>
+                  <th scope="col" class="py-unit-2.5 px-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Status</span>
+                  </th>
+                  <th scope="col" class="py-unit-2.5 pl-unit-4 text-right font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                    <span data-design-text-token="fs-xs">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="employee-tbody" class="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                <!-- Row 1 -->
+                <tr class="employee-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2" data-name="Elena Rostova" data-id="ACM-4821" data-country="Germany" data-dept="Engineering" data-level="L4 Senior" data-status="Active" data-band="Within band" data-salary="89500" data-currency="EUR">
+                  <td class="py-unit-3 pr-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Elena Rostova</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">ACM-4821 · Senior Backend Engineer</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Germany</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Engineering</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">L4 Senior</span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4 tabular-nums">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">€89,500 EUR</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">$97,555 USD</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-component-id="chip-within-band" data-component-type="chip" data-component-variant="status" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-2xs whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="fs-2xs">Within band</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Active</span>
+                  </td>
+                  <td class="py-unit-3 pl-unit-4 text-right">
+                    <div class="inline-flex items-center gap-unit-1">
+                      <button type="button" class="edit-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Edit Elena Rostova">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="delete-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-orange-ink dark:text-orange border border-black/[0.10] dark:border-white/[0.12] hover:bg-orange/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Mark Elena Rostova as left">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_remove</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr class="employee-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2" data-name="Marcus Vance" data-id="ACM-1094" data-country="United States" data-dept="Engineering" data-level="L5 Staff" data-status="Active" data-band="Below band" data-salary="124000" data-currency="USD">
+                  <td class="py-unit-3 pr-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Marcus Vance</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">ACM-1094 · Staff Platform Engineer</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">United States</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Engineering</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">L5 Staff</span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4 tabular-nums">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">$124,000 USD</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Band min $135,000</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-component-id="chip-below-band" data-component-type="chip" data-component-variant="status" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-orange/[0.14] text-orange-ink dark:text-orange border border-orange/30 font-fs text-fs-2xs whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">arrow_downward</span>
+                      <span data-design-text-token="fs-2xs">Below band</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Active</span>
+                  </td>
+                  <td class="py-unit-3 pl-unit-4 text-right">
+                    <div class="inline-flex items-center gap-unit-1">
+                      <button type="button" class="edit-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Edit Marcus Vance">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="delete-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-orange-ink dark:text-orange border border-black/[0.10] dark:border-white/[0.12] hover:bg-orange/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Mark Marcus Vance as left">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_remove</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr class="employee-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2" data-name="Hannah Okafor" data-id="ACM-3319" data-country="United Kingdom" data-dept="Product &amp; Design" data-level="L6 Director" data-status="Active" data-band="Above band" data-salary="142000" data-currency="GBP">
+                  <td class="py-unit-3 pr-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Hannah Okafor</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">ACM-3319 · Director of Product</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">United Kingdom</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Product &amp; Design</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">L6 Director</span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4 tabular-nums">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">£142,000 GBP</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">$180,340 USD</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-component-id="chip-above-band" data-component-type="chip" data-component-variant="status" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft border border-purple/30 font-fs text-fs-2xs whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">arrow_upward</span>
+                      <span data-design-text-token="fs-2xs">Above band</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Active</span>
+                  </td>
+                  <td class="py-unit-3 pl-unit-4 text-right">
+                    <div class="inline-flex items-center gap-unit-1">
+                      <button type="button" class="edit-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Edit Hannah Okafor">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="delete-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-orange-ink dark:text-orange border border-black/[0.10] dark:border-white/[0.12] hover:bg-orange/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Mark Hannah Okafor as left">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_remove</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4 -->
+                <tr class="employee-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2" data-name="Kenji Takahashi" data-id="ACM-5902" data-country="Japan" data-dept="Sales &amp; Success" data-level="L3 Mid" data-status="Active" data-band="Within band" data-salary="9800000" data-currency="JPY">
+                  <td class="py-unit-3 pr-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Kenji Takahashi</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">ACM-5902 · Enterprise Account Lead</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Japan</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Sales &amp; Success</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">L3 Mid</span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4 tabular-nums">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">¥9,800,000 JPY</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">$65,660 USD</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-component-id="chip-within-band" data-component-type="chip" data-component-variant="status" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-2xs whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="fs-2xs">Within band</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Active</span>
+                  </td>
+                  <td class="py-unit-3 pl-unit-4 text-right">
+                    <div class="inline-flex items-center gap-unit-1">
+                      <button type="button" class="edit-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Edit Kenji Takahashi">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="delete-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-orange-ink dark:text-orange border border-black/[0.10] dark:border-white/[0.12] hover:bg-orange/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Mark Kenji Takahashi as left">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_remove</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5 -->
+                <tr class="employee-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2" data-name="Aarav Mehta" data-id="ACM-7140" data-country="India" data-dept="Operations" data-level="L2 Specialist" data-status="Active" data-band="Within band" data-salary="2400000" data-currency="INR">
+                  <td class="py-unit-3 pr-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Aarav Mehta</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">ACM-7140 · Payroll Operations Analyst</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">India</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Operations</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">L2 Specialist</span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4 tabular-nums">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">₹2,400,000 INR</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">$28,800 USD</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-component-id="chip-within-band" data-component-type="chip" data-component-variant="status" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-2xs whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="fs-2xs">Within band</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Active</span>
+                  </td>
+                  <td class="py-unit-3 pl-unit-4 text-right">
+                    <div class="inline-flex items-center gap-unit-1">
+                      <button type="button" class="edit-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Edit Aarav Mehta">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="delete-emp-btn inline-flex items-center justify-center w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-orange-ink dark:text-orange border border-black/[0.10] dark:border-white/[0.12] hover:bg-orange/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple" aria-label="Mark Aarav Mehta as left">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_remove</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 6 (Marked as left, hidden by default when status=Active) -->
+                <tr class="employee-row hidden transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2" data-name="Priya Nair" data-id="ACM-7310" data-country="India" data-dept="People &amp; Finance" data-level="L3 Mid" data-status="Left" data-band="Within band" data-salary="3100000" data-currency="INR">
+                  <td class="py-unit-3 pr-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Priya Nair</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">ACM-7310 · Compensation Partner</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">India</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">People &amp; Finance</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">L3 Mid</span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4 tabular-nums">
+                    <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">₹3,100,000 INR</p>
+                    <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">$37,200 USD</p>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span data-component-id="chip-within-band" data-component-type="chip" data-component-variant="status" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-2xs whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="fs-2xs">Within band</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 px-unit-4">
+                    <span class="inline-flex items-center gap-unit-1 px-unit-2 py-unit-1 rounded-pill bg-orange/[0.14] text-orange-ink dark:text-orange border border-orange/30 font-fs text-fs-2xs">
+                      <span data-design-text-token="fs-2xs">Left</span>
+                    </span>
+                  </td>
+                  <td class="py-unit-3 pl-unit-4 text-right">
+                    <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">History kept</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Fast Pagination Footer -->
+        <footer class="flex flex-wrap items-center justify-between gap-unit-3 pt-unit-3 border-t border-black/[0.06] dark:border-white/[0.07]">
+          <p id="paging-summary" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums text-balance">
+            1–25 of 10,000 active · Page 1 of 400
+          </p>
+          <div class="flex items-center gap-unit-1.5">
+            <button type="button" disabled class="px-unit-3 py-unit-1.5 rounded-control bg-light-bg-subtle dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.06] dark:border-white/[0.07] font-fs text-fs-xs pointer-events-none">
+              <span data-design-text-token="fs-xs">Previous</span>
+            </button>
+            <button type="button" aria-current="page" class="w-8 h-8 rounded-control bg-yellow text-on-yellow font-fs text-fs-xs tabular-nums">1</button>
+            <button type="button" class="w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs tabular-nums hover:bg-light-surface-3 dark:hover:bg-dark-surface-3">2</button>
+            <button type="button" class="w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs tabular-nums hover:bg-light-surface-3 dark:hover:bg-dark-surface-3">3</button>
+            <span data-design-text-token="fs-xs" class="px-unit-1 font-fs text-fs-xs text-light-text-3 dark:text-dark-text-3">…</span>
+            <button type="button" class="px-unit-2.5 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs tabular-nums hover:bg-light-surface-3 dark:hover:bg-dark-surface-3">400</button>
+            <button type="button" class="px-unit-3 py-unit-1.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span data-design-text-token="fs-xs">Next</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Employee -->
+  <div id="employee-modal" role="dialog" aria-modal="true" aria-labelledby="emp-modal-title" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-unit-4">
+    <div class="w-full max-w-lg bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.4)] flex flex-col gap-unit-4">
+      <header class="flex items-center justify-between gap-unit-2">
+        <h2 id="emp-modal-title" data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Add employee</h2>
+        <button type="button" class="close-modal-btn w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text flex items-center justify-center hover:bg-light-surface-3 dark:hover:bg-dark-surface-3" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="employee-form" class="flex flex-col gap-unit-3" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-unit-3">
+          <label class="flex flex-col gap-unit-1">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Employee ID</span>
+            <input id="form-emp-id" type="text" value="ACM-8842" required class="px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+          </label>
+          <label class="flex flex-col gap-unit-1">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Full name</span>
+            <input id="form-emp-name" type="text" placeholder="e.g. Clara Lindqvist" required class="px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-unit-3">
+          <label class="flex flex-col gap-unit-1">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Yearly salary</span>
+            <input id="form-emp-salary" type="number" min="0" value="85000" required class="px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text tabular-nums focus:outline-none focus:ring-2 focus:ring-purple">
+          </label>
+          <label class="flex flex-col gap-unit-1">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Currency</span>
+            <select id="form-emp-currency" class="px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+              <option value="USD">USD — US Dollar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — British Pound</option>
+              <option value="INR">INR — Indian Rupee</option>
+              <option value="JPY">JPY — Japanese Yen</option>
+            </select>
+          </label>
+        </div>
+        <p id="form-error" class="hidden px-unit-3 py-unit-2 rounded-control bg-orange/[0.14] text-orange-ink dark:text-orange border border-orange/30 font-fs text-fs-xs"></p>
+        <footer class="flex items-center justify-end gap-unit-2 pt-unit-2">
+          <button type="button" class="close-modal-btn px-unit-4 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs">Cancel</button>
+          <button type="submit" class="px-unit-4 py-unit-2 rounded-control bg-purple-action text-on-accent font-fs text-fs-xs hover:bg-purple">Save employee</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Mark as Left Confirmation -->
+  <div id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="del-modal-title" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-unit-4">
+    <div class="w-full max-w-md bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.4)] flex flex-col gap-unit-4">
+      <h2 id="del-modal-title" data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Mark employee as left?</h2>
+      <p id="del-modal-body" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">
+        This hides the employee from active payroll. All salary history and audit records are preserved.
+      </p>
+      <footer class="flex items-center justify-end gap-unit-2">
+        <button type="button" class="close-modal-btn px-unit-4 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="px-unit-4 py-unit-2 rounded-control bg-orange text-on-yellow font-fs text-fs-xs">Mark as left</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Import Excel -->
+  <div id="import-modal" role="dialog" aria-modal="true" aria-labelledby="imp-modal-title" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-unit-4">
+    <div class="w-full max-w-lg bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.4)] flex flex-col gap-unit-4">
+      <header class="flex items-center justify-between gap-unit-2">
+        <h2 id="imp-modal-title" data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Bulk import from Excel</h2>
+        <button type="button" class="close-modal-btn w-8 h-8 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text flex items-center justify-center" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">
+        Upload an .xlsx file using our template. If any row has an error, nothing is imported and you get the exact row numbers to fix.
+      </p>
+      <div class="p-unit-4 rounded-inner bg-light-surface-2 dark:bg-dark-surface-2 border border-dashed border-black/[0.15] dark:border-white/[0.15] flex flex-col items-center gap-unit-2 text-center">
+        <span class="material-symbols-outlined text-[24px] text-purple-ink dark:text-purple-soft" aria-hidden="true">upload_file</span>
+        <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Drop Excel file here or browse</span>
+        <button id="simulate-error-btn" type="button" class="mt-unit-1 px-unit-3 py-unit-1.5 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-purple-ink dark:text-purple-soft">Preview validation error report</button>
+      </div>
+      <div id="import-error-report" class="hidden p-unit-3 rounded-inner bg-orange/[0.14] border border-orange/30 flex flex-col gap-unit-1">
+        <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-orange-ink dark:text-orange">0 rows imported — 2 rows need attention:</p>
+        <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">• Row 14: Duplicate employee ID (ACM-4821 already exists)</p>
+        <p data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text dark:text-dark-text tabular-nums">• Row 29: Salary cannot be negative (-45,000)</p>
+      </div>
+      <footer class="flex items-center justify-between gap-unit-2">
+        <button type="button" class="font-fs text-fs-xs text-purple-ink dark:text-purple-soft hover:underline">Download .xlsx template</button>
+        <button type="button" class="close-modal-btn px-unit-4 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs">Close</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = html.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      var searchEl = document.getElementById('employee-search');
+      var countryEl = document.getElementById('filter-country');
+      var deptEl = document.getElementById('filter-department');
+      var levelEl = document.getElementById('filter-level');
+      var statusEl = document.getElementById('filter-status');
+      var bandBtns = document.querySelectorAll('.band-filter');
+      var rows = document.querySelectorAll('.employee-row');
+      var activeBand = 'all';
+
+      function applyFilters() {
+        var q = (searchEl.value || '').toLowerCase();
+        var c = countryEl.value;
+        var d = deptEl.value;
+        var l = levelEl.value;
+        var s = statusEl.value;
+
+        rows.forEach(function (row) {
+          var name = (row.getAttribute('data-name') || '').toLowerCase();
+          var id = (row.getAttribute('data-id') || '').toLowerCase();
+          var matchQ = !q || name.indexOf(q) !== -1 || id.indexOf(q) !== -1;
+          var matchC = c === 'all' || row.getAttribute('data-country') === c;
+          var matchD = d === 'all' || row.getAttribute('data-dept') === d;
+          var matchL = l === 'all' || row.getAttribute('data-level') === l;
+          var matchS = s === 'all' || row.getAttribute('data-status') === s;
+          var matchB = activeBand === 'all' || row.getAttribute('data-band') === activeBand;
+
+          if (matchQ && matchC && matchD && matchL && matchS && matchB) {
+            row.classList.remove('hidden');
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+      }
+
+      [searchEl, countryEl, deptEl, levelEl, statusEl].forEach(function (el) {
+        if (el) el.addEventListener('input', applyFilters);
+        if (el) el.addEventListener('change', applyFilters);
+      });
+
+      bandBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeBand = btn.getAttribute('data-band');
+          bandBtns.forEach(function (b) {
+            var isSelected = b === btn;
+            b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              b.classList.remove('bg-light-surface-2', 'dark:bg-dark-surface-2', 'text-light-text-2', 'dark:text-dark-text-2', 'border', 'border-black/[0.10]', 'dark:border-white/[0.12]');
+              b.classList.add('bg-yellow', 'text-on-yellow');
+            } else {
+              b.classList.remove('bg-yellow', 'text-on-yellow');
+              b.classList.add('bg-light-surface-2', 'dark:bg-dark-surface-2', 'text-light-text-2', 'dark:text-dark-text-2', 'border', 'border-black/[0.10]', 'dark:border-white/[0.12]');
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      var resetBtn = document.getElementById('reset-filters-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          searchEl.value = '';
+          countryEl.value = 'all';
+          deptEl.value = 'all';
+          levelEl.value = 'all';
+          statusEl.value = 'Active';
+          bandBtns[0].click();
+        });
+      }
+
+      var empModal = document.getElementById('employee-modal');
+      var delModal = document.getElementById('delete-modal');
+      var impModal = document.getElementById('import-modal');
+
+      function closeAllModals() {
+        [empModal, delModal, impModal].forEach(function (m) {
+          if (m) m.classList.add('hidden');
+        });
+      }
+
+      document.querySelectorAll('.close-modal-btn').forEach(function (btn) {
+        btn.addEventListener('click', closeAllModals);
+      });
+
+      var addBtn = document.getElementById('header-add-btn');
+      if (addBtn) {
+        addBtn.addEventListener('click', function () {
+          document.getElementById('emp-modal-title').textContent = 'Add employee';
+          document.getElementById('form-error').classList.add('hidden');
+          empModal.classList.remove('hidden');
+        });
+      }
+
+      document.querySelectorAll('.edit-emp-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('.employee-row');
+          document.getElementById('emp-modal-title').textContent = 'Edit ' + row.getAttribute('data-name');
+          document.getElementById('form-emp-id').value = row.getAttribute('data-id');
+          document.getElementById('form-emp-name').value = row.getAttribute('data-name');
+          document.getElementById('form-emp-salary').value = row.getAttribute('data-salary');
+          document.getElementById('form-emp-currency').value = row.getAttribute('data-currency');
+          document.getElementById('form-error').classList.add('hidden');
+          empModal.classList.remove('hidden');
+        });
+      });
+
+      var empForm = document.getElementById('employee-form');
+      if (empForm) {
+        empForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var sal = parseFloat(document.getElementById('form-emp-salary').value);
+          var err = document.getElementById('form-error');
+          if (isNaN(sal) || sal < 0) {
+            err.textContent = 'Salary cannot be negative. Please enter a valid yearly amount.';
+            err.classList.remove('hidden');
+            return;
+          }
+          closeAllModals();
+        });
+      }
+
+      document.querySelectorAll('.delete-emp-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('.employee-row');
+          document.getElementById('del-modal-body').textContent = row.getAttribute('data-name') + ' (' + row.getAttribute('data-id') + ') will be marked as left and hidden from active payroll. All salary history and audit records are preserved.';
+          delModal.classList.remove('hidden');
+        });
+      });
+
+      var confirmDel = document.getElementById('confirm-delete-btn');
+      if (confirmDel) confirmDel.addEventListener('click', closeAllModals);
+
+      var impBtn = document.getElementById('open-import-btn');
+      if (impBtn) {
+        impBtn.addEventListener('click', function () {
+          document.getElementById('import-error-report').classList.add('hidden');
+          impModal.classList.remove('hidden');
+        });
+      }
+
+      var simErr = document.getElementById('simulate-error-btn');
+      if (simErr) {
+        simErr.addEventListener('click', function () {
+          document.getElementById('import-error-report').classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

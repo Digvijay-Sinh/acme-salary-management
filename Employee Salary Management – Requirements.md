@@ -47,7 +47,7 @@ Five screens: sign-in, dashboard, employees (add, edit, import, export), pay fra
 
 ## 4. Out of scope, and why
 
-- **Pricing, AI assistant and SSO:** presentation and extras that do not help answer how we pay people; a plain sign-in is enough.
+- **Pricing, AI assistant ( Using MCP) and SSO:** presentation and extras that do not help answer how we pay people; a plain sign-in is enough.
 - **Raise cycles and approvals:** a full product on its own; the problem is about managing and understanding pay data, not workflow.
 - **Manager and employee logins:** the only user is the HR Manager.
 - **Payroll, tax and benefits:** a different problem with legal depth.

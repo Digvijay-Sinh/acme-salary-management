@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACME Pay — Global Compensation Infrastructure</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F7F6F2] text-[#141413] font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Architectural Top Navigation -->
+  <header class="border-b border-[#E4E2DC] bg-[#F7F6F2]">
+    <div class="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="EnterpriseLanding.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413] rounded">
+        <span class="w-7 h-7 rounded bg-[#141413] text-[#F7F6F2] flex items-center justify-center font-mono text-xs font-medium">A</span>
+        <span class="text-sm font-semibold tracking-tight text-[#141413]">ACME Pay</span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-8 text-[13px] text-[#57554E]">
+        <a href="#transformation" class="hover:text-[#141413] transition-colors">Why ACME Pay</a>
+        <a href="#ai-intelligence" class="hover:text-[#141413] transition-colors">AI Copilot</a>
+        <a href="#specifications" class="hover:text-[#141413] transition-colors">Architecture</a>
+        <a href="#pricing" class="hover:text-[#141413] transition-colors">Pricing</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="../auth/Login.html" class="text-[13px] font-medium text-[#57554E] hover:text-[#141413] px-3 py-1.5 transition-colors">Sign in</a>
+        <a href="../auth/Login.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#141413] text-[#F7F6F2] text-[13px] font-medium hover:bg-[#2C2C2A] transition-colors">
+          <span>Start trial</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Asymmetric Editorial Hero + Live "Excel vs ACME Pay" Artifact -->
+    <section id="transformation" aria-label="Product overview" class="border-b border-[#E4E2DC]">
+      <div class="max-w-[1280px] mx-auto px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Left 6 Cols: Editorial Thesis -->
+        <div class="lg:col-span-6 flex flex-col gap-6">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-[#57554E]">
+            <span>Global Compensation SaaS</span>
+            <span>·</span>
+            <span>10,000+ Employee Scale</span>
+          </div>
+
+          <h1 class="font-serif text-[42px] sm:text-[52px] leading-[1.06] tracking-[-0.02em] text-[#141413] text-balance">
+            One source of truth for every salary, in every country.
+          </h1>
+
+          <p class="text-[15px] sm:text-base text-[#57554E] leading-relaxed max-w-xl text-pretty">
+            Spreadsheets break when you scale across borders. ACME Pay replaces fragile Excel files with decoupled 3-pillar pay bands, atomic bulk imports, and AI that catches pay drift before payroll runs.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="../auth/Login.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#141413] text-[#F7F6F2] text-sm font-medium hover:bg-[#2C2C2A] transition-colors">
+              <span>Start 14-day SaaS trial</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="../dashboard/CompensationDashboard.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white border border-[#D8D5CD] text-[#141413] text-sm font-medium hover:bg-[#F0EFEA] transition-colors">
+              <span>Explore live workspace</span>
+            </a>
+          </div>
+
+          <div class="pt-4 border-t border-[#E4E2DC] grid grid-cols-3 gap-4">
+            <div>
+              <div class="font-mono text-lg font-medium text-[#141413] tabular-nums">&lt; 30s</div>
+              <div class="text-xs text-[#57554E]">Update any record</div>
+            </div>
+            <div>
+              <div class="font-mono text-lg font-medium text-[#141413] tabular-nums">100%</div>
+              <div class="text-xs text-[#57554E]">Atomic import checks</div>
+            </div>
+            <div>
+              <div class="font-mono text-lg font-medium text-[#141413] tabular-nums">0</div>
+              <div class="text-xs text-[#57554E]">Lost audit history</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Interactive "Before: Excel" vs "After: ACME Pay" Artifact -->
+        <div class="lg:col-span-6 bg-white border border-[#D8D5CD] rounded-xl shadow-[0_8px_30px_rgba(20,20,19,0.06)] overflow-hidden">
+          <div class="px-5 py-3.5 bg-[#FAF9F6] border-b border-[#E4E2DC] flex flex-wrap items-center justify-between gap-3">
+            <span class="font-mono text-xs text-[#57554E]">Q4_Global_Comp_Final_v9.xlsx</span>
+            <div role="tablist" aria-label="Compare spreadsheet vs ACME Pay" class="inline-flex rounded-md bg-[#EFECE4] p-0.5 border border-[#E4E2DC]">
+              <button type="button" role="tab" data-compare="after" aria-selected="true" class="compare-tab px-3 py-1 rounded text-xs font-medium bg-white text-[#141413] shadow-sm transition-colors">ACME Pay (Validated)</button>
+              <button type="button" role="tab" data-compare="before" aria-selected="false" class="compare-tab px-3 py-1 rounded text-xs font-medium text-[#57554E] hover:text-[#141413] transition-colors">Excel (Broken)</button>
+            </div>
+          </div>
+
+          <!-- State A: Clean ACME Pay View -->
+          <div id="view-after" class="p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EFECE4]">
+              <div>
+                <div class="text-xs font-mono text-[#0E7A4B]">VALIDATED · 10,000 ROWS READY</div>
+                <div class="text-sm font-semibold text-[#141413] mt-0.5">Priya Nair · ACM-4821</div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-[#E7F6EE] text-[#0E7A4B] font-mono text-xs">Within P3 India Band</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 font-mono text-xs">
+              <div class="p-3 rounded-lg bg-[#FAF9F6] border border-[#E4E2DC]">
+                <div class="text-[#57554E]">Base salary</div>
+                <div class="text-sm font-medium text-[#141413] mt-1 tabular-nums">$41,200</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[#FAF9F6] border border-[#E4E2DC]">
+                <div class="text-[#57554E]">Band range</div>
+                <div class="text-sm font-medium text-[#141413] mt-1 tabular-nums">$35k–$45k</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[#FAF9F6] border border-[#E4E2DC]">
+                <div class="text-[#57554E]">Multiplier</div>
+                <div class="text-sm font-medium text-[#141413] mt-1 tabular-nums">IN · 0.34×</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-[#F7F6F2] border border-[#E4E2DC] flex items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px] text-[#0E7A4B]" aria-hidden="true">history</span>
+                <span class="text-[#141413] font-medium">Audit #AUD-1018</span>
+                <span class="text-[#57554E] font-mono">$36,400 → $41,200</span>
+              </div>
+              <span class="font-mono text-[#57554E]">Maya Lin · Today</span>
+            </div>
+          </div>
+
+          <!-- State B: Broken Excel View -->
+          <div id="view-before" class="hidden p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EFECE4]">
+              <div>
+                <div class="text-xs font-mono text-[#B42318]">3 BLOCKING ERRORS · IMPORT HALTED</div>
+                <div class="text-sm font-semibold text-[#141413] mt-0.5">Nothing imported until fixed once</div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-[#FEE4E2] text-[#B42318] font-mono text-xs">Atomic guard</span>
+            </div>
+
+            <div class="border border-[#E4E2DC] rounded-lg overflow-hidden font-mono text-xs">
+              <div class="grid grid-cols-12 bg-[#FAF9F6] border-b border-[#E4E2DC] px-3 py-2 text-[#57554E]">
+                <span class="col-span-2">Row</span>
+                <span class="col-span-3">Emp ID</span>
+                <span class="col-span-3">Value</span>
+                <span class="col-span-4">Reason</span>
+              </div>
+              <div class="grid grid-cols-12 px-3 py-2.5 border-b border-[#EFECE4] bg-[#FEF3F2] text-[#B42318]">
+                <span class="col-span-2">142</span>
+                <span class="col-span-3">ACM-4821</span>
+                <span class="col-span-3">-$4,200</span>
+                <span class="col-span-4">Negative salary</span>
+              </div>
+              <div class="grid grid-cols-12 px-3 py-2.5 border-b border-[#EFECE4] bg-[#FEF3F2] text-[#B42318]">
+                <span class="col-span-2">891</span>
+                <span class="col-span-3">ACM-1094</span>
+                <span class="col-span-3">Duplicate</span>
+                <span class="col-span-4">ID already exists</span>
+              </div>
+              <div class="grid grid-cols-12 px-3 py-2.5 bg-[#FEF3F2] text-[#B42318]">
+                <span class="col-span-2">1,408</span>
+                <span class="col-span-3">ACM-9042</span>
+                <span class="col-span-3">#REF!</span>
+                <span class="col-span-4">Invalid currency</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive AI Intelligence + Live Band Chart -->
+    <section id="ai-intelligence" aria-label="AI compensation intelligence" class="border-b border-[#E4E2DC] bg-white">
+      <div class="max-w-[1280px] mx-auto px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <span class="font-mono text-xs uppercase tracking-[0.12em] text-[#57554E]">AI Compensation Copilot</span>
+          <h2 class="font-serif text-3xl sm:text-[38px] leading-[1.1] tracking-[-0.02em] text-[#141413]">
+            Ask a question. Get an audit-verified answer.
+          </h2>
+          <p class="text-sm text-[#57554E] leading-relaxed">
+            No pivot tables. Ask plain-English questions across 10,000 employees and immediately see band outliers, country medians, and the exact budget to fix pay drift.
+          </p>
+
+          <div class="flex flex-col gap-2" role="tablist" aria-label="Sample AI compensation queries">
+            <button type="button" data-ai-q="drift" class="ai-q-btn text-left px-4 py-3 rounded-lg bg-[#141413] text-[#F7F6F2] text-xs font-medium flex items-center justify-between gap-2 transition-colors">
+              <span>“Which teams drifted below band this quarter?”</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button type="button" data-ai-q="cost" class="ai-q-btn text-left px-4 py-3 rounded-lg bg-[#F7F6F2] border border-[#E4E2DC] text-[#141413] hover:bg-[#EFECE4] text-xs font-medium flex items-center justify-between gap-2 transition-colors">
+              <span>“What does it cost to bring 314 outliers to band min?”</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button type="button" data-ai-q="median" class="ai-q-btn text-left px-4 py-3 rounded-lg bg-[#F7F6F2] border border-[#E4E2DC] text-[#141413] hover:bg-[#EFECE4] text-xs font-medium flex items-center justify-between gap-2 transition-colors">
+              <span>“Compare median Tech P3 pay across US, DE, and IN”</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: Live Chart & Answer Panel -->
+        <div class="lg:col-span-7 rounded-xl bg-[#FAF9F6] border border-[#D8D5CD] p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E2DC]">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#0E7A4B]" aria-hidden="true"></span>
+              <span id="ai-panel-title" class="text-sm font-semibold text-[#141413]">Q4 Pay Drift Analysis · Tech (India · P3)</span>
+            </div>
+            <span id="ai-panel-metric" class="font-mono text-xs px-2.5 py-1 rounded bg-[#FEE4E2] text-[#B42318]">+$64,200 / yr to align</span>
+          </div>
+
+          <p id="ai-panel-summary" class="text-sm text-[#3F3E39] leading-relaxed">
+            14 Senior Engineers in India sit 11.2% below the localized Q4 Tech P3 band ($35,000–$45,000) following the 0.34× multiplier update.
+          </p>
+
+          <!-- Real SVG Bar Comparison -->
+          <div class="flex flex-col gap-3 pt-1 font-mono text-xs">
+            <div>
+              <div class="flex justify-between text-[#57554E] mb-1">
+                <span id="bar1-lbl">United States (1.00×)</span>
+                <span id="bar1-val" class="text-[#141413] font-medium">$158,394 avg</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#E4E2DC]">
+                <div id="bar1-fill" class="h-full rounded-full bg-[#141413]" style="width: 100%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[#57554E] mb-1">
+                <span id="bar2-lbl">Germany (0.82×)</span>
+                <span id="bar2-val" class="text-[#141413] font-medium">$91,939 avg</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#E4E2DC]">
+                <div id="bar2-fill" class="h-full rounded-full bg-[#141413]" style="width: 58%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[#57554E] mb-1">
+                <span id="bar3-lbl">India (0.34×)</span>
+                <span id="bar3-val" class="text-[#B42318] font-medium">$34,542 avg (14 below band)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#E4E2DC]">
+                <div id="bar3-fill" class="h-full rounded-full bg-[#B42318]" style="width: 24%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Specification Ledger & SaaS Pricing (No 3-col icon-card slop) -->
+    <section id="specifications" aria-label="Platform architecture and SaaS pricing" class="max-w-[1280px] mx-auto px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Left 7 Cols: Architectural Specification Ledger -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <span class="font-mono text-xs uppercase tracking-[0.12em] text-[#57554E]">Why teams replace Excel with ACME Pay</span>
+        <div class="divide-y divide-[#E4E2DC] border-y border-[#E4E2DC]">
+          <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
+            <div class="sm:col-span-4 text-sm font-semibold text-[#141413]">3-pillar pay masters</div>
+            <div class="sm:col-span-8 text-sm text-[#57554E]">Org Levels, Job Groups, and Location Multipliers stay independent so market updates take one edit, not 500.</div>
+          </div>
+          <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
+            <div class="sm:col-span-4 text-sm font-semibold text-[#141413]">10,000-row speed</div>
+            <div class="sm:col-span-8 text-sm text-[#57554E]">Instant search, multi-filter paging, and one-click filtered Excel export whenever finance needs a snapshot.</div>
+          </div>
+          <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
+            <div class="sm:col-span-4 text-sm font-semibold text-[#141413]">Soft-delete lifecycle</div>
+            <div class="sm:col-span-8 text-sm text-[#57554E]">Offboarded employees are marked as left while preserving every historical salary and approval forever.</div>
+          </div>
+          <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
+            <div class="sm:col-span-4 text-sm font-semibold text-[#141413]">Immutable audit trail</div>
+            <div class="sm:col-span-8 text-sm text-[#57554E]">Filter, search, and sort every change across employees, pay scales, job groups, and locations.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Clean SaaS Pricing Card -->
+      <div id="pricing" class="lg:col-span-5 bg-white border border-[#D8D5CD] rounded-xl p-6 shadow-[0_8px_30px_rgba(20,20,19,0.05)] flex flex-col gap-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-[#141413]">ACME Pay SaaS</span>
+          <span class="font-mono text-xs px-2.5 py-0.5 rounded bg-[#F0EFEA] text-[#57554E]">SOC 2 · SAML SSO</span>
+        </div>
+
+        <div class="flex items-baseline gap-1.5">
+          <span class="font-serif text-5xl text-[#141413] tabular-nums">$4</span>
+          <span class="text-sm text-[#57554E]">/ active employee / month</span>
+        </div>
+
+        <p class="text-sm text-[#57554E] leading-relaxed">
+          Everything included: 3-pillar pay bands, atomic Excel import/export, AI drift copilot, and unlimited audit trail retention.
+        </p>
+
+        <div class="flex flex-col gap-2 pt-1">
+          <a href="../auth/Login.html" class="w-full text-center py-2.5 px-4 rounded-md bg-[#141413] text-[#F7F6F2] text-sm font-medium hover:bg-[#2C2C2A] transition-colors">
+            Start 14-day free trial
+          </a>
+          <a href="../dashboard/CompensationDashboard.html" class="w-full text-center py-2.5 px-4 rounded-md bg-[#FAF9F6] border border-[#D8D5CD] text-[#141413] text-sm font-medium hover:bg-[#EFECE4] transition-colors">
+            Inspect live demo workspace
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#E4E2DC] bg-[#F7F6F2]">
+    <div class="max-w-[1280px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#57554E]">
+      <span>ACME Pay · Global Compensation Infrastructure</span>
+      <div class="flex items-center gap-6">
+        <a href="../auth/Login.html" class="hover:text-[#141413] transition-colors">HR Manager Sign In</a>
+        <a href="../dashboard/CompensationDashboard.html" class="text-[#141413] font-medium hover:underline">Live Workspace</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Hero Excel vs ACME Pay Toggle
+      var compareTabs = document.querySelectorAll('.compare-tab');
+      var viewAfter = document.getElementById('view-after');
+      var viewBefore = document.getElementById('view-before');
+      compareTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-compare');
+          compareTabs.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.className = active
+              ? 'compare-tab px-3 py-1 rounded text-xs font-medium bg-white text-[#141413] shadow-sm transition-colors'
+              : 'compare-tab px-3 py-1 rounded text-xs font-medium text-[#57554E] hover:text-[#141413] transition-colors';
+          });
+          viewAfter.classList.toggle('hidden', mode !== 'after');
+          viewBefore.classList.toggle('hidden', mode !== 'before');
+        });
+      });
+
+      // Interactive AI Query Panel
+      var AI_SCENARIOS = {
+        drift: {
+          title: 'Q4 Pay Drift Analysis · Tech (India · P3)',
+          metric: '+$64,200 / yr to align',
+          metricClass: 'font-mono text-xs px-2.5 py-1 rounded bg-[#FEE4E2] text-[#B42318]',
+          summary: '14 Senior Engineers in India sit 11.2% below the localized Q4 Tech P3 band ($35,000–$45,000) following the 0.34x multiplier update.',
+          b1: ['United States (1.00×)', '$158,394 avg', '100%', 'bg-[#141413]'],
+          b2: ['Germany (0.82×)', '$91,939 avg', '58%', 'bg-[#141413]'],
+          b3: ['India (0.34×)', '$34,542 avg (14 below band)', '24%', 'bg-[#B42318]']
+        },
+        cost: {
+          title: 'Global Band Floor Alignment · All 314 Outliers',
+          metric: '+$418,900 / yr (+0.05%)',
+          metricClass: 'font-mono text-xs px-2.5 py-1 rounded bg-[#E7F6EE] text-[#0E7A4B]',
+          summary: 'Bringing all 314 below-band employees to their localized band minimum adds 0.05% to total yearly pay cost ($821.5M → $821.9M).',
+          b1: ['India (176 below band)', '+$184,200 to align', '82%', 'bg-[#141413]'],
+          b2: ['United States (42 below band)', '+$142,000 to align', '64%', 'bg-[#141413]'],
+          b3: ['Germany & UK (96 below band)', '+$92,700 to align', '42%', 'bg-[#0E7A4B]']
+        },
+        median: {
+          title: 'Median Tech P3 Total Pay · Cross-Country',
+          metric: '3 markets compared',
+          metricClass: 'font-mono text-xs px-2.5 py-1 rounded bg-[#EFECE4] text-[#141413]',
+          summary: 'Localized medians track within 3% of target multipliers across Engineering & Tech P3 cohorts.',
+          b1: ['United States (P3 Median)', '$148,000 USD', '100%', 'bg-[#141413]'],
+          b2: ['Germany (P3 Median)', '$88,500 USD', '60%', 'bg-[#141413]'],
+          b3: ['India (P3 Median)', '$39,800 USD', '27%', 'bg-[#141413]']
+        }
+      };
+
+      var qBtns = document.querySelectorAll('.ai-q-btn');
+      qBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-ai-q');
+          var d = AI_SCENARIOS[key];
+          document.getElementById('ai-panel-title').textContent = d.title;
+          var m = document.getElementById('ai-panel-metric');
+          m.textContent = d.metric;
+          m.className = d.metricClass;
+          document.getElementById('ai-panel-summary').textContent = d.summary;
+
+          [d.b1, d.b2, d.b3].forEach(function (b, i) {
+            var idx = i + 1;
+            document.getElementById('bar' + idx + '-lbl').textContent = b[0];
+            document.getElementById('bar' + idx + '-val').textContent = b[1];
+            var fill = document.getElementById('bar' + idx + '-fill');
+            fill.style.width = b[2];
+            fill.className = 'h-full rounded-full ' + b[3];
+          });
+
+          qBtns.forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'ai-q-btn text-left px-4 py-3 rounded-lg bg-[#141413] text-[#F7F6F2] text-xs font-medium flex items-center justify-between gap-2 transition-colors'
+              : 'ai-q-btn text-left px-4 py-3 rounded-lg bg-[#F7F6F2] border border-[#E4E2DC] text-[#141413] hover:bg-[#EFECE4] text-xs font-medium flex items-center justify-between gap-2 transition-colors';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

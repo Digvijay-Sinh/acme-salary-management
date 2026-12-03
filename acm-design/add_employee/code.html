@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="en" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Employee — ACME Pay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'orange': '#FF4D1C',
+        'orange-soft': '#FF7A5C',
+        'orange-ink': '#B52D07',
+        'purple': '#7C5CFF',
+        'purple-soft': '#A892FF',
+        'purple-action': '#5E3FE0',
+        'purple-ink': '#4F34C2',
+        'green': '#1FC77A',
+        'green-ink': '#0C6B3F',
+        'yellow': '#FFD233',
+        'on-accent': '#FFFFFF',
+        'on-yellow': '#0B0B0C',
+        'heat-1': '#DDF6E8',
+        'heat-2': '#A8E9C8',
+        'heat-3': '#5FD69C',
+        'heat-4': '#1FC77A',
+        'light-bg': '#EBEBEC',
+        'light-bg-subtle': '#E3E3E5',
+        'light-surface': '#FFFFFF',
+        'light-surface-2': '#F6F6F7',
+        'light-surface-3': '#EEEEF0',
+        'light-text': '#0B0B0C',
+        'light-text-2': '#58585F',
+        'light-text-3': '#6E6E76',
+        'dark-bg': '#0D0D0E',
+        'dark-bg-subtle': '#141415',
+        'dark-surface': '#19191A',
+        'dark-surface-2': '#222223',
+        'dark-surface-3': '#2B2B2D',
+        'dark-text': '#FFFFFF',
+        'dark-text-2': '#A3A3A8',
+        'dark-text-3': '#6E6E74',
+      },
+      borderRadius: {
+        'control': '10px',
+        'inner': '14px',
+        'card': '20px',
+        'pill': '999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+      },
+      fontFamily: {
+        'fs': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'fs-stat': ['36px', { lineHeight: '40px', letterSpacing: '-0.72px', fontWeight: '500' }],
+        'fs-stat-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'fs-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.36px', fontWeight: '500' }],
+        'fs-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'fs-sm': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'fs-xs': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'fs-2xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-fs antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col max-w-[1440px] mx-auto px-unit-4 md:px-unit-6 py-unit-5 gap-unit-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- App Shell Header (verbatim parity with Overview & Employees) -->
+    <header class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card px-unit-5 py-unit-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-wrap items-center justify-between gap-unit-4">
+      <div class="flex items-center gap-unit-6 flex-wrap">
+        <!-- Brand Mark -->
+        <a href="../dashboard/CompensationOverview.html" class="flex items-center gap-unit-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 rounded-control">
+          <span class="w-9 h-9 rounded-control bg-orange text-on-yellow flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">ACME Pay</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Reporting in USD</span>
+          </span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex items-center gap-unit-1 flex-wrap">
+          <a href="../dashboard/CompensationOverview.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="fs-xs">Overview</span>
+          </a>
+          <a href="EmployeeList.html" aria-current="page" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">group</span>
+            <span data-design-text-token="fs-xs">Employees</span>
+          </a>
+          <a href="../pay-bands/PayBands.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="fs-xs">Pay bands</span>
+          </a>
+          <a href="#audit-trail" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+            <span data-design-text-token="fs-xs">Audit trail</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-unit-3 flex-wrap">
+        <label class="relative flex items-center">
+          <span class="sr-only">Quick find employee</span>
+          <span class="material-symbols-outlined text-[18px] text-light-text-3 dark:text-dark-text-3 absolute left-unit-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Find employee or ID..." class="w-48 sm:w-56 pl-unit-8 pr-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text placeholder:text-light-text-3 dark:placeholder:text-dark-text-3 focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- Primary Action -->
+        <a href="AddEmployee.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-unit-2 px-unit-4 py-unit-2 rounded-control bg-purple-action text-on-accent font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+          <span data-design-text-token="fs-xs">Add employee</span>
+        </a>
+
+        <!-- HR Manager Identity -->
+        <div class="hidden sm:flex items-center gap-unit-2 pl-unit-2 border-l border-black/[0.06] dark:border-white/[0.07]">
+          <span class="w-8 h-8 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft flex items-center justify-center font-fs text-fs-xs">ML</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Maya Lin</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">HR Manager</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-unit-4">
+
+      <!-- Breadcrumb & Title -->
+      <div class="flex flex-wrap items-end justify-between gap-unit-3 px-unit-1">
+        <div class="flex flex-col gap-unit-1">
+          <a href="EmployeeList.html" class="inline-flex items-center gap-unit-1.5 font-fs text-fs-xs text-purple-ink dark:text-purple-soft hover:underline w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="fs-xs">Back to Employees</span>
+          </a>
+          <h1 data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text">Add employee</h1>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">
+            Enter employee details and local salary. Changes are checked against pay bands and logged automatically.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2-Column Bento Form + Live Band Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-start">
+
+        <!-- Left: Employee Form (8 cols) -->
+        <form id="add-employee-form" novalidate data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-8 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-6">
+          <!-- Section 1: Identity -->
+          <section class="flex flex-col gap-unit-4">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Identity &amp; role</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Unique employee ID is required and cannot duplicate an existing record.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-unit-4">
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Employee ID</span>
+                <input id="emp-id" type="text" value="ACM-8842" placeholder="e.g. ACM-8842" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text tabular-nums focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Full name</span>
+                <input id="emp-name" type="text" value="Clara Lindqvist" placeholder="e.g. Clara Lindqvist" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Work email</span>
+                <input id="emp-email" type="email" value="clara.lindqvist@acme.com" placeholder="name@acme.com" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Job title</span>
+                <input id="emp-title" type="text" value="Senior Product Designer" placeholder="e.g. Senior Backend Engineer" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+            </div>
+          </section>
+
+          <!-- Section 2: Compensation Masters & Start Date -->
+          <section class="flex flex-col gap-unit-4 pt-unit-4 border-t border-black/[0.06] dark:border-white/[0.07]">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Compensation masters &amp; start date</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 text-balance">Org-wide level sets role scope only. Pay scale is computed from Job group × Location multiplier.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-unit-4">
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Org-wide level (Scope)</span>
+                <select id="emp-level" class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+                  <option value="P1">P1 · Associate / Analyst</option>
+                  <option value="P2">P2 · Specialist / Engineer</option>
+                  <option value="P3" selected>P3 · Senior Specialist</option>
+                  <option value="P4">P4 · Lead / Staff (IC)</option>
+                  <option value="M1">M1 · Manager</option>
+                  <option value="P5">P5 · Principal (IC)</option>
+                  <option value="M2">M2 · Senior Manager</option>
+                  <option value="M3">M3 · Director</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Job group (Base scale)</span>
+                <select id="emp-family" class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+                  <option value="TECH">TECH — Core Tech</option>
+                  <option value="PROD" selected>PROD — Product &amp; Design</option>
+                  <option value="REV">REV — Revenue</option>
+                  <option value="OPS">OPS — Operations</option>
+                  <option value="CORP">CORP — Corporate</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Location multiplier</span>
+                <select id="emp-tier" class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+                  <option value="DE1" selected>DE1 · Germany Tier 1 (100%)</option>
+                  <option value="IN1">IN1 · India Tier 1 (100%)</option>
+                  <option value="IN2">IN2 · India Tier 2 (88%)</option>
+                  <option value="IN3">IN3 · India Tier 3 (78%)</option>
+                  <option value="US1">US1 · US Tier 1 (100%)</option>
+                  <option value="UK1">UK1 · UK Tier 1 (100%)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Start date</span>
+                <input id="emp-start-date" type="date" value="2026-12-15" class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text tabular-nums focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+            </div>
+
+            <div class="p-unit-3 rounded-inner bg-light-surface-2 dark:bg-dark-surface-2 flex flex-wrap items-center justify-between gap-unit-2 tabular-nums">
+              <span id="resolved-scale-label" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Pay scale: PROD × DE1 (100%) → €76,000 – €102,000</span>
+              <span id="resolved-level-note" data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Org level: P3 (scope only)</span>
+            </div>
+          </section>
+
+          <!-- Section 3: Compensation Breakdown -->
+          <section class="flex flex-col gap-unit-4 pt-unit-4 border-t border-black/[0.06] dark:border-white/[0.07]">
+            <div class="flex flex-wrap items-start justify-between gap-unit-3">
+              <div>
+                <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Salary breakdown</h2>
+                <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Enter base, bonus, and allowances in local currency. Total pay updates automatically.</p>
+              </div>
+              <label class="flex items-center gap-unit-2">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Currency</span>
+                <select id="emp-currency" class="px-unit-3 py-unit-1.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+                  <option value="EUR" selected>EUR (€)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="INR">INR (₹)</option>
+                  <option value="JPY">JPY (¥)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-unit-4">
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Base salary (yearly)</span>
+                <input id="emp-base" type="number" value="72000" min="0" step="100" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text tabular-nums focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Annual bonus</span>
+                <input id="emp-bonus" type="number" value="8000" min="0" step="100" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text tabular-nums focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+
+              <label class="flex flex-col gap-unit-1.5">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Allowances</span>
+                <input id="emp-allowances" type="number" value="5000" min="0" step="100" required class="px-unit-3 py-unit-2.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm text-light-text dark:text-dark-text tabular-nums focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+              </label>
+            </div>
+
+            <!-- Auto-Calculated Total Yearly Pay Panel -->
+            <div class="p-unit-4 rounded-inner bg-light-surface-2 dark:bg-dark-surface-2 flex flex-col gap-unit-3">
+              <div class="flex flex-wrap items-center justify-between gap-unit-2">
+                <div class="flex flex-col">
+                  <span data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Total yearly pay</span>
+                  <span id="breakdown-summary" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">Base 85% · Bonus 9% · Allowances 6%</span>
+                </div>
+                <span id="total-local-pay" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text tabular-nums">€85,000</span>
+              </div>
+              <div class="h-2.5 w-full rounded-pill bg-light-bg-subtle dark:bg-dark-surface-3 overflow-hidden flex">
+                <div id="bar-base" class="h-full bg-purple" style="width: 85%;" title="Base salary"></div>
+                <div id="bar-bonus" class="h-full bg-green" style="width: 9%;" title="Annual bonus"></div>
+                <div id="bar-allowances" class="h-full bg-yellow" style="width: 6%;" title="Allowances"></div>
+              </div>
+            </div>
+
+            <!-- Audit Reason / Note -->
+            <label class="flex flex-col gap-unit-1.5">
+              <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Reason for entry (logged in audit trail)</span>
+              <input id="emp-reason" type="text" value="New hire — Q4 Product &amp; Design expansion" placeholder="e.g. New hire, transfer, or re-hire" class="px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+            </label>
+          </section>
+
+          <!-- Validation Feedback Banner -->
+          <div id="validation-banner" role="alert" class="hidden p-unit-3 rounded-inner bg-orange/[0.14] text-orange-ink dark:text-orange border border-orange/30 flex items-center gap-unit-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+            <span id="validation-message" data-design-text-token="fs-xs" class="font-fs text-fs-xs"></span>
+          </div>
+
+          <div id="success-banner" role="status" class="hidden p-unit-3 rounded-inner bg-green/[0.14] text-green-ink dark:text-green border border-green/30 flex items-center gap-unit-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span id="success-message" data-design-text-token="fs-xs" class="font-fs text-fs-xs"></span>
+          </div>
+
+          <!-- Form Actions -->
+          <footer class="flex flex-wrap items-center justify-between gap-unit-3 pt-unit-4 border-t border-black/[0.06] dark:border-white/[0.07]">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Checks: non-negative salary, valid currency, unique ID</span>
+            <div class="flex items-center gap-unit-2">
+              <a href="EmployeeList.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-unit-4 py-unit-2.5 rounded-control bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+                <span data-design-text-token="fs-sm">Cancel</span>
+              </a>
+              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-unit-2 px-unit-5 py-unit-2.5 rounded-control bg-purple-action text-on-accent font-fs text-fs-sm transition-colors duration-state-change ease-state-change hover:bg-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+                <span data-design-text-token="fs-sm">Save employee</span>
+              </button>
+            </div>
+          </footer>
+        </form>
+
+        <!-- Right: Live Pay Band & Reporting Preview (4 cols) -->
+        <aside class="lg:col-span-4 flex flex-col gap-unit-4">
+
+          <!-- Pay Band Check Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4">
+            <header class="flex items-center justify-between gap-unit-2">
+              <div>
+                <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Pay band check</h2>
+                <p id="band-context" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">PROD × DE1 (100% multiplier)</p>
+              </div>
+              <span id="band-badge" class="inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill bg-green/[0.14] text-green-ink dark:text-green border border-green/30 font-fs text-fs-2xs whitespace-nowrap">
+                <span id="band-badge-icon" class="material-symbols-outlined text-[12px]" aria-hidden="true">check_circle</span>
+                <span id="band-badge-text" data-design-text-token="fs-2xs">Within band</span>
+              </span>
+            </header>
+
+            <!-- Band Range Bar -->
+            <div class="p-unit-4 rounded-inner bg-light-surface-2 dark:bg-dark-surface-2 flex flex-col gap-unit-3">
+              <div class="flex items-center justify-between tabular-nums">
+                <div class="flex flex-col">
+                  <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Min</span>
+                  <span id="band-min" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">€76,000</span>
+                </div>
+                <div class="flex flex-col text-center">
+                  <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Middle</span>
+                  <span id="band-mid" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">€88,000</span>
+                </div>
+                <div class="flex flex-col text-right">
+                  <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Max</span>
+                  <span id="band-max" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">€102,000</span>
+                </div>
+              </div>
+              <div class="relative h-3 rounded-pill bg-light-bg-subtle dark:bg-dark-surface-3">
+                <div class="absolute inset-y-0 left-0 rounded-pill bg-heat-4" style="width: 100%;"></div>
+                <div id="band-marker" class="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-pill bg-yellow border-2 border-light-text" style="left: 35%;"></div>
+              </div>
+              <div class="flex items-center justify-between pt-unit-1 border-t border-black/[0.06] dark:border-white/[0.07] tabular-nums">
+                <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Compa-Ratio (Pay ÷ Midpoint)</span>
+                <span id="compa-ratio-value" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-green-ink dark:text-green">0.97 · Strong</span>
+              </div>
+            </div>
+
+            <!-- USD Reporting Conversion -->
+            <div class="p-unit-4 rounded-inner bg-light-surface-2 dark:bg-dark-surface-2 flex items-center justify-between gap-unit-2">
+              <div class="flex flex-col">
+                <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">USD reporting value</span>
+                <span id="rate-label" data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">Fixed rate: 1 EUR = $1.09</span>
+              </div>
+              <span id="usd-equivalent" data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text tabular-nums">$92,650</span>
+            </div>
+          </article>
+
+          <!-- Audit Trail Note Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-2">
+            <div class="flex items-center gap-unit-2">
+              <span class="material-symbols-outlined text-[18px] text-purple-ink dark:text-purple-soft" aria-hidden="true">history</span>
+              <h3 data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">Automatic audit record</h3>
+            </div>
+            <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 text-pretty">
+              Saving creates a permanent, read-only audit entry recording Maya Lin, the timestamp, and the initial salary.
+            </p>
+          </article>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = html.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      var rates = { USD: 1, EUR: 1.09, GBP: 1.27, INR: 0.012, JPY: 0.0067 };
+      var symbols = { USD: '$', EUR: '€', GBP: '£', INR: '₹', JPY: '¥' };
+      var tierConfig = {
+        'DE1': { cur: 'EUR', mult: 1.0, baseMin: 76000, baseMid: 88000, baseMax: 102000 },
+        'IN1': { cur: 'INR', mult: 1.0, baseMin: 2800000, baseMid: 3500000, baseMax: 4250000 },
+        'IN2': { cur: 'INR', mult: 0.88, baseMin: 2800000, baseMid: 3500000, baseMax: 4250000 },
+        'IN3': { cur: 'INR', mult: 0.78, baseMin: 2800000, baseMid: 3500000, baseMax: 4250000 },
+        'US1': { cur: 'USD', mult: 1.0, baseMin: 125000, baseMid: 155000, baseMax: 188000 },
+        'UK1': { cur: 'GBP', mult: 1.0, baseMin: 78000, baseMid: 96000, baseMax: 116000 }
+      };
+      var groupScale = { TECH: 1.12, PROD: 1.0, REV: 0.85, OPS: 0.68, CORP: 0.74 };
+
+      var tierEl = document.getElementById('emp-tier');
+      var familyEl = document.getElementById('emp-family');
+      var levelEl = document.getElementById('emp-level');
+      var baseEl = document.getElementById('emp-base');
+      var bonusEl = document.getElementById('emp-bonus');
+      var allowEl = document.getElementById('emp-allowances');
+      var currencyEl = document.getElementById('emp-currency');
+
+      function updatePreview() {
+        var tier = tierEl.value;
+        var fam = familyEl.value;
+        var level = levelEl.value;
+        var cur = currencyEl.value;
+        var base = Math.max(0, parseFloat(baseEl.value) || 0);
+        var bonus = Math.max(0, parseFloat(bonusEl.value) || 0);
+        var allow = Math.max(0, parseFloat(allowEl.value) || 0);
+        var sal = base + bonus + allow;
+        var tCfg = tierConfig[tier] || tierConfig['DE1'];
+        var gMult = groupScale[fam] || 1.0;
+        var minV = Math.round(tCfg.baseMin * tCfg.mult * gMult);
+        var midV = Math.round(tCfg.baseMid * tCfg.mult * gMult);
+        var maxV = Math.round(tCfg.baseMax * tCfg.mult * gMult);
+        var sym = symbols[cur] || '$';
+        var multPct = Math.round(tCfg.mult * 100);
+
+        document.getElementById('total-local-pay').textContent = sym + sal.toLocaleString();
+        var basePct = sal > 0 ? Math.round((base / sal) * 100) : 0;
+        var bonusPct = sal > 0 ? Math.round((bonus / sal) * 100) : 0;
+        var allowPct = sal > 0 ? Math.max(0, 100 - basePct - bonusPct) : 0;
+        document.getElementById('breakdown-summary').textContent = 'Base ' + basePct + '% · Bonus ' + bonusPct + '% · Allowances ' + allowPct + '%';
+        document.getElementById('bar-base').style.width = basePct + '%';
+        document.getElementById('bar-bonus').style.width = bonusPct + '%';
+        document.getElementById('bar-allowances').style.width = allowPct + '%';
+
+        document.getElementById('resolved-scale-label').textContent = 'Pay scale: ' + fam + ' × ' + tier + ' (' + multPct + '%) → ' + sym + minV.toLocaleString() + ' – ' + sym + maxV.toLocaleString();
+        document.getElementById('resolved-level-note').textContent = 'Org level: ' + level + ' (scope only)';
+
+        document.getElementById('band-context').textContent = fam + ' × ' + tier + ' (' + multPct + '% multiplier)';
+        document.getElementById('band-min').textContent = sym + minV.toLocaleString();
+        document.getElementById('band-mid').textContent = sym + midV.toLocaleString();
+        document.getElementById('band-max').textContent = sym + maxV.toLocaleString();
+
+        var compa = midV > 0 ? (sal / midV) : 0;
+        var compaEl = document.getElementById('compa-ratio-value');
+        var compaLabel = compa < 0.9 ? 'Developing' : (compa <= 1.08 ? 'Strong' : 'Above midpoint');
+        compaEl.textContent = compa.toFixed(2) + ' · ' + compaLabel;
+        compaEl.className = 'font-fs text-fs-xs ' + (compa < 0.9 ? 'text-orange-ink dark:text-orange' : (compa <= 1.08 ? 'text-green-ink dark:text-green' : 'text-purple-ink dark:text-purple-soft'));
+
+        var rate = rates[cur] || 1;
+        document.getElementById('rate-label').textContent = 'Fixed rate: 1 ' + cur + ' = $' + rate;
+        document.getElementById('usd-equivalent').textContent = '$' + Math.round(sal * rate).toLocaleString();
+
+        var badge = document.getElementById('band-badge');
+        var badgeIcon = document.getElementById('band-badge-icon');
+        var badgeText = document.getElementById('band-badge-text');
+        var marker = document.getElementById('band-marker');
+
+        var pct = ((sal - minV) / (maxV - minV)) * 100;
+        pct = Math.max(4, Math.min(96, pct));
+        marker.style.left = pct + '%';
+
+        badge.className = 'inline-flex items-center gap-unit-1 px-unit-2.5 py-unit-1 rounded-pill font-fs text-fs-2xs whitespace-nowrap border ';
+        if (sal < minV) {
+          badge.className += 'bg-orange/[0.14] text-orange-ink dark:text-orange border-orange/30';
+          badgeIcon.textContent = 'arrow_downward';
+          badgeText.textContent = 'Below band';
+        } else if (sal > maxV) {
+          badge.className += 'bg-purple/[0.14] text-purple-ink dark:text-purple-soft border-purple/30';
+          badgeIcon.textContent = 'arrow_upward';
+          badgeText.textContent = 'Above band';
+        } else {
+          badge.className += 'bg-green/[0.14] text-green-ink dark:text-green border-green/30';
+          badgeIcon.textContent = 'check_circle';
+          badgeText.textContent = 'Within band';
+        }
+      }
+
+      tierEl.addEventListener('change', function () {
+        var def = tierConfig[tierEl.value];
+        if (def) currencyEl.value = def.cur;
+        updatePreview();
+      });
+      [levelEl, familyEl, baseEl, bonusEl, allowEl, currencyEl].forEach(function (el) {
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+      });
+      updatePreview();
+
+      var existingIds = ['ACM-4821', 'ACM-1094', 'ACM-3319', 'ACM-5902', 'ACM-7140', 'ACM-7310'];
+      var form = document.getElementById('add-employee-form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var idVal = (document.getElementById('emp-id').value || '').trim().toUpperCase();
+        var nameVal = (document.getElementById('emp-name').value || '').trim();
+        var baseVal = parseFloat(baseEl.value);
+        var bonusVal = parseFloat(bonusEl.value);
+        var allowVal = parseFloat(allowEl.value);
+        var errBanner = document.getElementById('validation-banner');
+        var errMsg = document.getElementById('validation-message');
+        var okBanner = document.getElementById('success-banner');
+        var okMsg = document.getElementById('success-message');
+
+        errBanner.classList.add('hidden');
+        okBanner.classList.add('hidden');
+
+        if (!idVal || !nameVal) {
+          errMsg.textContent = 'Employee ID and full name are required.';
+          errBanner.classList.remove('hidden');
+          return;
+        }
+        if (existingIds.indexOf(idVal) !== -1) {
+          errMsg.textContent = 'Duplicate employee ID (' + idVal + '). Please enter a unique ID.';
+          errBanner.classList.remove('hidden');
+          return;
+        }
+        if (isNaN(baseVal) || baseVal < 0 || isNaN(bonusVal) || bonusVal < 0 || isNaN(allowVal) || allowVal < 0) {
+          errMsg.textContent = 'Base, bonus, and allowances cannot be negative.';
+          errBanner.classList.remove('hidden');
+          return;
+        }
+
+        okMsg.textContent = nameVal + ' (' + idVal + ') saved and logged to the audit trail.';
+        okBanner.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

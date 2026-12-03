@@ -1,0 +1,737 @@
+<!DOCTYPE html><html lang="en" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compensation Dashboard — ACME Pay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'orange': '#FF4D1C',
+        'orange-soft': '#FF7A5C',
+        'orange-ink': '#B52D07',
+        'purple': '#7C5CFF',
+        'purple-soft': '#A892FF',
+        'purple-action': '#5E3FE0',
+        'purple-ink': '#4F34C2',
+        'green': '#1FC77A',
+        'green-ink': '#0C6B3F',
+        'yellow': '#FFD233',
+        'on-accent': '#FFFFFF',
+        'on-yellow': '#0B0B0C',
+        'heat-1': '#DDF6E8',
+        'heat-2': '#A8E9C8',
+        'heat-3': '#5FD69C',
+        'heat-4': '#1FC77A',
+        'light-bg': '#EBEBEC',
+        'light-bg-subtle': '#E3E3E5',
+        'light-surface': '#FFFFFF',
+        'light-surface-2': '#F6F6F7',
+        'light-surface-3': '#EEEEF0',
+        'light-text': '#0B0B0C',
+        'light-text-2': '#58585F',
+        'light-text-3': '#6E6E76',
+        'dark-bg': '#0D0D0E',
+        'dark-bg-subtle': '#141415',
+        'dark-surface': '#19191A',
+        'dark-surface-2': '#222223',
+        'dark-surface-3': '#2B2B2D',
+        'dark-text': '#FFFFFF',
+        'dark-text-2': '#A3A3A8',
+        'dark-text-3': '#6E6E74',
+      },
+      borderRadius: {
+        'control': '10px',
+        'inner': '14px',
+        'card': '20px',
+        'pill': '999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+      },
+      fontFamily: {
+        'fs': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'fs-stat': ['36px', { lineHeight: '40px', letterSpacing: '-0.72px', fontWeight: '500' }],
+        'fs-stat-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'fs-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.36px', fontWeight: '500' }],
+        'fs-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'fs-sm': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'fs-xs': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'fs-2xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-fs antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col max-w-[1440px] mx-auto px-unit-4 md:px-unit-6 py-unit-5 gap-unit-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- App Shell Header (verbatim parity with Overview, Employees & Pay Bands) -->
+    <header class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card px-unit-5 py-unit-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-wrap items-center justify-between gap-unit-4">
+      <div class="flex items-center gap-unit-6 flex-wrap">
+        <!-- Brand Mark -->
+        <a href="CompensationDashboard.html" class="flex items-center gap-unit-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 rounded-control">
+          <span class="w-9 h-9 rounded-control bg-orange text-on-yellow flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">ACME Pay</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Reporting in USD</span>
+          </span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex items-center gap-unit-1 flex-wrap">
+          <a href="CompensationDashboard.html" aria-current="page" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="fs-xs">Overview</span>
+          </a>
+          <a href="../employees/EmployeeList.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">group</span>
+            <span data-design-text-token="fs-xs">Employees</span>
+          </a>
+          <a href="../pay-bands/PayBands.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="fs-xs">Pay bands</span>
+          </a>
+          <a href="#audit-trail" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+            <span data-design-text-token="fs-xs">Audit trail</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-unit-3 flex-wrap">
+        <label class="relative flex items-center">
+          <span class="sr-only">Quick find employee</span>
+          <span class="material-symbols-outlined text-[18px] text-light-text-3 dark:text-dark-text-3 absolute left-unit-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Find employee or ID..." class="w-48 sm:w-56 pl-unit-8 pr-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text placeholder:text-light-text-3 dark:placeholder:text-dark-text-3 focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- Primary Action -->
+        <a href="../employees/AddEmployee.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-unit-2 px-unit-4 py-unit-2 rounded-control bg-purple-action text-on-accent font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+          <span data-design-text-token="fs-xs">Add employee</span>
+        </a>
+
+        <!-- HR Manager Identity -->
+        <div class="hidden sm:flex items-center gap-unit-2 pl-unit-2 border-l border-black/[0.06] dark:border-white/[0.07]">
+          <span class="w-8 h-8 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft flex items-center justify-center font-fs text-fs-xs">ML</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Maya Lin</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">HR Manager</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 flex flex-col gap-unit-4">
+
+      <!-- Page Heading & Optional Global Filters -->
+      <div class="flex flex-wrap items-end justify-between gap-unit-3 px-unit-1">
+        <div>
+          <h1 data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text">How we pay people</h1>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 mt-unit-1 text-balance">
+            All cards and charts reflect the active filters below, reported in USD.
+          </p>
+        </div>
+
+        <!-- Optional Filters: Country, Department, Level -->
+        <div class="flex flex-wrap items-center gap-unit-2">
+          <select id="filter-country" aria-label="Filter by country" class="px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+            <option value="all">All countries</option>
+            <option value="United States">United States</option>
+            <option value="India">India</option>
+            <option value="Germany">Germany</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Japan">Japan</option>
+          </select>
+
+          <select id="filter-dept" aria-label="Filter by department" class="px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+            <option value="all">All departments</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Product &amp; Design">Product &amp; Design</option>
+            <option value="Sales &amp; Success">Sales &amp; Success</option>
+            <option value="Operations">Operations</option>
+            <option value="People &amp; Finance">People &amp; Finance</option>
+          </select>
+
+          <select id="filter-level" aria-label="Filter by level" class="px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+            <option value="all">All levels</option>
+            <option value="P1">P1 · Associate</option>
+            <option value="P2">P2 · Specialist</option>
+            <option value="P3">P3 · Senior</option>
+            <option value="P4 / M1">P4 / M1 · Lead / Mgr</option>
+            <option value="P5 / M2">P5 / M2 · Principal</option>
+            <option value="E1 / E2">E1 / E2 · Executive</option>
+          </select>
+
+          <button id="reset-filters-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="fs-xs">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ROW 1: 5 Number Cards -->
+      <section aria-label="Key compensation numbers" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-unit-4 items-stretch">
+        <!-- 1. Total Headcount -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <p id="kpi-headcount" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text tabular-nums">10,000</p>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Total headcount</p>
+        </article>
+
+        <!-- 2. Total Yearly Pay Cost -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <p id="kpi-total-cost" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text tabular-nums">$842,500,000</p>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Total yearly pay cost</p>
+        </article>
+
+        <!-- 3. Average Total Pay -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <p id="kpi-avg-pay" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text tabular-nums">$84,250</p>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Average total pay</p>
+        </article>
+
+        <!-- 4. Median Total Pay ("Typical salary") -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <p id="kpi-median-pay" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text tabular-nums">$76,400</p>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Typical salary</p>
+        </article>
+
+        <!-- 5. Outside Band (Below & Above links) -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <div class="flex items-center justify-between gap-unit-3 tabular-nums">
+            <a href="../employees/EmployeeList.html?band=below" class="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control">
+              <span id="kpi-below" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-orange-ink dark:text-orange group-hover:underline">312</span>
+              <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Below band</span>
+            </a>
+            <a href="../employees/EmployeeList.html?band=above" class="group flex flex-col text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control">
+              <span id="kpi-above" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-purple-ink dark:text-purple-soft group-hover:underline">184</span>
+              <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Above band</span>
+            </a>
+          </div>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Outside band</p>
+        </article>
+      </section>
+
+      <!-- ROW 2: Pay Mix (Donut) & Salary Spread (Histogram) -->
+      <section aria-label="Pay mix and salary spread" class="grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-stretch">
+        <!-- 6. Pay Mix Donut Chart (5 cols) -->
+        <article class="lg:col-span-5 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-4 h-full">
+          <header class="flex items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Pay mix</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Share of total yearly cost</p>
+            </div>
+          </header>
+
+          <div id="pay-mix-body" class="flex flex-col sm:flex-row items-center gap-unit-5">
+            <div class="relative w-40 h-40 shrink-0 flex items-center justify-center">
+              <svg id="pay-mix-svg" viewBox="0 0 120 120" class="w-40 h-40 -rotate-90" role="img" aria-label="Pay mix donut chart">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="16" class="text-light-surface-2 dark:text-dark-surface-2"></circle>
+                <circle id="slice-base" cx="60" cy="60" r="46" fill="none" stroke="#7C5CFF" stroke-width="16" stroke-dasharray="237 289" stroke-dashoffset="0" class="cursor-pointer transition-opacity hover:opacity-80"></circle>
+                <circle id="slice-bonus" cx="60" cy="60" r="46" fill="none" stroke="#1FC77A" stroke-width="16" stroke-dasharray="32 289" stroke-dashoffset="-237" class="cursor-pointer transition-opacity hover:opacity-80"></circle>
+                <circle id="slice-allow" cx="60" cy="60" r="46" fill="none" stroke="#FFD233" stroke-width="16" stroke-dasharray="20 289" stroke-dashoffset="-269" class="cursor-pointer transition-opacity hover:opacity-80"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none tabular-nums">
+                <span id="donut-center-val" data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">$842.5M</span>
+                <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Total cost</span>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full flex flex-col gap-unit-3 tabular-nums">
+              <div class="flex items-center justify-between gap-unit-2">
+                <div class="flex items-center gap-unit-2">
+                  <span class="w-2.5 h-2.5 rounded-pill bg-purple shrink-0"></span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Base salary</span>
+                </div>
+                <span id="mix-base-val" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">82% ($690,850,000)</span>
+              </div>
+              <div class="flex items-center justify-between gap-unit-2">
+                <div class="flex items-center gap-unit-2">
+                  <span class="w-2.5 h-2.5 rounded-pill bg-green shrink-0"></span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Bonus</span>
+                </div>
+                <span id="mix-bonus-val" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">11% ($92,675,000)</span>
+              </div>
+              <div class="flex items-center justify-between gap-unit-2">
+                <div class="flex items-center gap-unit-2">
+                  <span class="w-2.5 h-2.5 rounded-pill bg-yellow shrink-0"></span>
+                  <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Allowances</span>
+                </div>
+                <span id="mix-allow-val" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">7% ($58,975,000)</span>
+              </div>
+            </div>
+          </div>
+          <div id="pay-mix-state" class="hidden py-unit-8 text-center font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">No data</div>
+        </article>
+
+        <!-- 7. Salary Spread Histogram (7 cols) -->
+        <article class="lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-4 h-full">
+          <header class="flex items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Salary spread</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Number of employees across yearly pay ranges</p>
+            </div>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Hover bars for exact count</span>
+          </header>
+
+          <div id="histogram-body" class="flex items-end gap-unit-3 h-44 pt-unit-4">
+            <!-- Rendered by JS -->
+          </div>
+          <div id="histogram-state" class="hidden py-unit-8 text-center font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">No data</div>
+        </article>
+      </section>
+
+      <!-- ROW 3: How We Pay by Group (Country, Department, Level) -->
+      <section aria-label="Pay by country, department, and level" class="grid grid-cols-1 lg:grid-cols-3 gap-unit-4 items-stretch">
+        <!-- 8. Pay by Country -->
+        <article class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-4 h-full">
+          <header class="flex items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Pay by country</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Average pay · click bar to view list</p>
+            </div>
+          </header>
+          <div id="country-bars-body" class="flex flex-col gap-unit-3"></div>
+          <div id="country-bars-state" class="hidden py-unit-6 text-center font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">No data</div>
+        </article>
+
+        <!-- 9. Pay by Department (sorted highest to lowest) -->
+        <article class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-4 h-full">
+          <header class="flex items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Pay by department</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Highest to lowest average pay</p>
+            </div>
+          </header>
+          <div id="dept-bars-body" class="flex flex-col gap-unit-3"></div>
+          <div id="dept-bars-state" class="hidden py-unit-6 text-center font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">No data</div>
+        </article>
+
+        <!-- 10. Pay by Level (vertical bar chart, junior to senior) -->
+        <article class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-4 h-full">
+          <header class="flex items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Pay by level</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Junior to senior average pay</p>
+            </div>
+          </header>
+          <div id="level-bars-body" class="flex items-end gap-unit-2.5 h-44 pt-unit-4"></div>
+          <div id="level-bars-state" class="hidden py-unit-6 text-center font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">No data</div>
+        </article>
+      </section>
+
+      <!-- ROW 4: Latest Changes + Extra (Pay Inside Band & Recent Salary Changes) -->
+      <section aria-label="Latest activity and band position" class="grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-stretch">
+        <!-- 11. Latest Changes Table (7 cols) -->
+        <article class="lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4 h-full">
+          <header class="flex items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Latest changes</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Recent compensation updates</p>
+            </div>
+            <a href="#audit-trail" class="font-fs text-fs-xs text-purple-ink dark:text-purple-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control">
+              <span data-design-text-token="fs-xs">View all</span>
+            </a>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[540px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-black/[0.06] dark:border-white/[0.07]">
+                  <th scope="col" class="py-unit-2 pr-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">Who</th>
+                  <th scope="col" class="py-unit-2 px-unit-4 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">What changed</th>
+                  <th scope="col" class="py-unit-2 pl-unit-4 text-right font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">When</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-black/[0.06] dark:divide-white/[0.07] tabular-nums">
+                <tr class="hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+                  <td class="py-unit-2.5 pr-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Priya Nair (ACM-4821)</span></td>
+                  <td class="py-unit-2.5 px-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Salary: $36,400 → $41,200</span></td>
+                  <td class="py-unit-2.5 pl-unit-4 text-right"><span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Today, 14:20</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+                  <td class="py-unit-2.5 pr-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Marcus Vance (ACM-1094)</span></td>
+                  <td class="py-unit-2.5 px-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Salary: $148,000 → $162,500</span></td>
+                  <td class="py-unit-2.5 pl-unit-4 text-right"><span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Today, 11:05</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+                  <td class="py-unit-2.5 pr-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Elena Rostova (ACM-3319)</span></td>
+                  <td class="py-unit-2.5 px-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Bonus: $6,500 → $9,800</span></td>
+                  <td class="py-unit-2.5 pl-unit-4 text-right"><span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Yesterday</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+                  <td class="py-unit-2.5 pr-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Kenji Sato (ACM-5902)</span></td>
+                  <td class="py-unit-2.5 px-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Level: P2 → P3</span></td>
+                  <td class="py-unit-2.5 pl-unit-4 text-right"><span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Dec 1</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+                  <td class="py-unit-2.5 pr-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Oliver Grant (ACM-7140)</span></td>
+                  <td class="py-unit-2.5 px-unit-4"><span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Salary: $88,900 → $95,200</span></td>
+                  <td class="py-unit-2.5 pl-unit-4 text-right"><span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Nov 30</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Extra: Pay Inside Band + Recent Salary Changes (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-unit-4">
+          <!-- Extra 1: Pay Inside Band (Stacked Bar) -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-3">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Pay inside band</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Share of employees in bottom, middle, and top third</p>
+            </div>
+            <div id="band-thirds-bar" class="h-4 w-full rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden flex">
+              <div id="third-bottom" class="h-full bg-orange cursor-pointer" style="width: 24%;"></div>
+              <div id="third-middle" class="h-full bg-green cursor-pointer" style="width: 54%;"></div>
+              <div id="third-top" class="h-full bg-purple cursor-pointer" style="width: 22%;"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-unit-2 tabular-nums">
+              <span id="third-bottom-lbl" data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Bottom third: 24%</span>
+              <span id="third-middle-lbl" data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Middle third: 54%</span>
+              <span id="third-top-lbl" data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Top third: 22%</span>
+            </div>
+          </article>
+
+          <!-- Extra 2: Recent Salary Changes (Last 30 Days) -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 flex-1">
+            <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Recent salary changes (last 30 days)</p>
+            <p id="kpi-recent-cost" data-design-text-token="fs-lg" class="font-fs text-fs-lg text-green-ink dark:text-green tabular-nums">+$1,842,000</p>
+            <p id="kpi-recent-count" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">142 changes in last 30 days</p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Shared Hover Tooltip -->
+  <div id="chart-tooltip" role="tooltip" class="hidden fixed z-50 pointer-events-none px-unit-3 py-unit-2 rounded-control bg-dark-surface text-dark-text border border-white/[0.12] font-fs text-fs-2xs tabular-nums shadow-[0_12px_32px_-12px_rgba(0,0,0,0.4)]"></div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = html.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      // Unified cohort dataset (10,000 active employees represented across Country x Dept x Level)
+      var cohorts = [
+        { country: 'United States', dept: 'Engineering', level: 'P3', count: 820, avg: 158000, med: 154000, below: 18, above: 24, bottom: 18, mid: 56, top: 26, recentCost: 310000, recentCnt: 22 },
+        { country: 'United States', dept: 'Engineering', level: 'P4 / M1', count: 460, avg: 192000, med: 188000, below: 8, above: 16, bottom: 20, mid: 52, top: 28, recentCost: 220000, recentCnt: 14 },
+        { country: 'United States', dept: 'Product & Design', level: 'P3', count: 410, avg: 146000, med: 142000, below: 12, above: 11, bottom: 22, mid: 55, top: 23, recentCost: 145000, recentCnt: 11 },
+        { country: 'United States', dept: 'Sales & Success', level: 'P2', count: 590, avg: 118000, med: 112000, below: 21, above: 19, bottom: 26, mid: 52, top: 22, recentCost: 160000, recentCnt: 15 },
+        { country: 'United States', dept: 'People & Finance', level: 'P5 / M2', count: 220, avg: 164000, med: 160000, below: 4, above: 9, bottom: 19, mid: 58, top: 23, recentCost: 92000, recentCnt: 6 },
+        { country: 'United States', dept: 'Operations', level: 'E1 / E2', count: 140, avg: 248000, med: 242000, below: 2, above: 8, bottom: 15, mid: 55, top: 30, recentCost: 115000, recentCnt: 4 },
+
+        { country: 'India', dept: 'Engineering', level: 'P2', count: 1340, avg: 34000, med: 32500, below: 48, above: 22, bottom: 28, mid: 54, top: 18, recentCost: 185000, recentCnt: 19 },
+        { country: 'India', dept: 'Engineering', level: 'P3', count: 980, avg: 48500, med: 46000, below: 32, above: 15, bottom: 24, mid: 56, top: 20, recentCost: 164000, recentCnt: 15 },
+        { country: 'India', dept: 'Operations', level: 'P1', count: 1180, avg: 19500, med: 18800, below: 54, above: 10, bottom: 30, mid: 52, top: 18, recentCost: 84000, recentCnt: 12 },
+        { country: 'India', dept: 'Sales & Success', level: 'P2', count: 720, avg: 29000, med: 27500, below: 26, above: 8, bottom: 25, mid: 54, top: 21, recentCost: 62000, recentCnt: 7 },
+        { country: 'India', dept: 'Product & Design', level: 'P4 / M1', count: 320, avg: 62000, med: 59000, below: 9, above: 7, bottom: 21, mid: 55, top: 24, recentCost: 48000, recentCnt: 4 },
+
+        { country: 'Germany', dept: 'Engineering', level: 'P3', count: 540, avg: 102000, med: 98500, below: 16, above: 9, bottom: 22, mid: 56, top: 22, recentCost: 82000, recentCnt: 6 },
+        { country: 'Germany', dept: 'Product & Design', level: 'P3', count: 340, avg: 94000, med: 91000, below: 11, above: 5, bottom: 24, mid: 54, top: 22, recentCost: 44000, recentCnt: 3 },
+        { country: 'Germany', dept: 'Operations', level: 'P2', count: 440, avg: 78000, med: 75000, below: 15, above: 4, bottom: 27, mid: 53, top: 20, recentCost: 31000, recentCnt: 2 },
+
+        { country: 'United Kingdom', dept: 'Sales & Success', level: 'P4 / M1', count: 460, avg: 106000, med: 101000, below: 14, above: 8, bottom: 22, mid: 54, top: 24, recentCost: 42000, recentCnt: 3 },
+        { country: 'United Kingdom', dept: 'People & Finance', level: 'P3', count: 340, avg: 76000, med: 73000, below: 10, above: 4, bottom: 25, mid: 55, top: 20, recentCost: 24000, recentCnt: 2 },
+        { country: 'United Kingdom', dept: 'Operations', level: 'P1', count: 290, avg: 58000, med: 56000, below: 6, above: 2, bottom: 26, mid: 54, top: 20, recentCost: 14000, recentCnt: 1 },
+
+        { country: 'Japan', dept: 'Engineering', level: 'P3', count: 240, avg: 88000, med: 85000, below: 5, above: 3, bottom: 21, mid: 56, top: 23, recentCost: 14000, recentCnt: 1 },
+        { country: 'Japan', dept: 'Sales & Success', level: 'P2', count: 170, avg: 74000, med: 71000, below: 3, above: 1, bottom: 24, mid: 55, top: 21, recentCost: 6000, recentCnt: 1 }
+      ];
+
+      var tooltip = document.getElementById('chart-tooltip');
+      function bindTooltip(el, text) {
+        el.addEventListener('mouseenter', function (e) {
+          tooltip.textContent = text;
+          tooltip.classList.remove('hidden');
+          tooltip.style.left = (e.clientX + 12) + 'px';
+          tooltip.style.top = (e.clientY - 28) + 'px';
+        });
+        el.addEventListener('mousemove', function (e) {
+          tooltip.style.left = (e.clientX + 12) + 'px';
+          tooltip.style.top = (e.clientY - 28) + 'px';
+        });
+        el.addEventListener('mouseleave', function () {
+          tooltip.classList.add('hidden');
+        });
+      }
+
+      var cSel = document.getElementById('filter-country');
+      var dSel = document.getElementById('filter-dept');
+      var lSel = document.getElementById('filter-level');
+
+      function renderDashboard() {
+        var cf = cSel.value;
+        var df = dSel.value;
+        var lf = lSel.value;
+
+        var active = cohorts.filter(function (c) {
+          return (cf === 'all' || c.country === cf) &&
+            (df === 'all' || c.dept === df) &&
+            (lf === 'all' || c.level === lf);
+        });
+
+        var totalHeadcount = 0, totalCost = 0, below = 0, above = 0, recentCost = 0, recentCnt = 0;
+        var bSum = 0, mSum = 0, tSum = 0;
+        var weightedMeds = [];
+
+        active.forEach(function (c) {
+          totalHeadcount += c.count;
+          totalCost += c.count * c.avg;
+          below += c.below;
+          above += c.above;
+          recentCost += c.recentCost;
+          recentCnt += c.recentCnt;
+          bSum += c.count * (c.bottom / 100);
+          mSum += c.count * (c.mid / 100);
+          tSum += c.count * (c.top / 100);
+          weightedMeds.push({ med: c.med, w: c.count });
+        });
+
+        var avgPay = totalHeadcount > 0 ? Math.round(totalCost / totalHeadcount) : 0;
+        weightedMeds.sort(function (a, b) { return a.med - b.med; });
+        var medPay = 0;
+        if (totalHeadcount > 0) {
+          var half = totalHeadcount / 2, acc = 0;
+          for (var i = 0; i < weightedMeds.length; i++) {
+            acc += weightedMeds[i].w;
+            if (acc >= half) { medPay = weightedMeds[i].med; break; }
+          }
+        }
+
+        document.getElementById('kpi-headcount').textContent = totalHeadcount.toLocaleString();
+        document.getElementById('kpi-total-cost').textContent = '$' + totalCost.toLocaleString();
+        document.getElementById('kpi-avg-pay').textContent = '$' + avgPay.toLocaleString();
+        document.getElementById('kpi-median-pay').textContent = '$' + medPay.toLocaleString();
+        document.getElementById('kpi-below').textContent = below.toLocaleString();
+        document.getElementById('kpi-above').textContent = above.toLocaleString();
+        document.getElementById('kpi-recent-cost').textContent = '+$' + recentCost.toLocaleString();
+        document.getElementById('kpi-recent-count').textContent = recentCnt.toLocaleString() + ' changes in last 30 days';
+
+        var isEmpty = totalHeadcount === 0;
+        ['pay-mix', 'histogram', 'country-bars', 'dept-bars', 'level-bars'].forEach(function (prefix) {
+          document.getElementById(prefix + '-body').classList.toggle('hidden', isEmpty);
+          document.getElementById(prefix + '-state').classList.toggle('hidden', !isEmpty);
+        });
+
+        if (isEmpty) {
+          document.getElementById('third-bottom').style.width = '0%';
+          document.getElementById('third-middle').style.width = '0%';
+          document.getElementById('third-top').style.width = '0%';
+          document.getElementById('third-bottom-lbl').textContent = 'Bottom third: 0%';
+          document.getElementById('third-middle-lbl').textContent = 'Middle third: 0%';
+          document.getElementById('third-top-lbl').textContent = 'Top third: 0%';
+          return;
+        }
+
+        // Pay Mix Donut
+        var baseCost = Math.round(totalCost * 0.82);
+        var bonusCost = Math.round(totalCost * 0.11);
+        var allowCost = totalCost - baseCost - bonusCost;
+        document.getElementById('donut-center-val').textContent = '$' + (totalCost / 1000000).toFixed(1) + 'M';
+        document.getElementById('mix-base-val').textContent = '82% ($' + baseCost.toLocaleString() + ')';
+        document.getElementById('mix-bonus-val').textContent = '11% ($' + bonusCost.toLocaleString() + ')';
+        document.getElementById('mix-allow-val').textContent = '7% ($' + allowCost.toLocaleString() + ')';
+        bindTooltip(document.getElementById('slice-base'), 'Base salary: $' + baseCost.toLocaleString() + ' (82%)');
+        bindTooltip(document.getElementById('slice-bonus'), 'Bonus: $' + bonusCost.toLocaleString() + ' (11%)');
+        bindTooltip(document.getElementById('slice-allow'), 'Allowances: $' + allowCost.toLocaleString() + ' (7%)');
+
+        // Band Thirds
+        var bPct = Math.round((bSum / totalHeadcount) * 100);
+        var mPct = Math.round((mSum / totalHeadcount) * 100);
+        var tPct = Math.max(0, 100 - bPct - mPct);
+        document.getElementById('third-bottom').style.width = bPct + '%';
+        document.getElementById('third-middle').style.width = mPct + '%';
+        document.getElementById('third-top').style.width = tPct + '%';
+        document.getElementById('third-bottom-lbl').textContent = 'Bottom third: ' + bPct + '%';
+        document.getElementById('third-middle-lbl').textContent = 'Middle third: ' + mPct + '%';
+        document.getElementById('third-top-lbl').textContent = 'Top third: ' + tPct + '%';
+        bindTooltip(document.getElementById('third-bottom'), 'Bottom third: ' + Math.round(bSum).toLocaleString() + ' people (' + bPct + '%)');
+        bindTooltip(document.getElementById('third-middle'), 'Middle third: ' + Math.round(mSum).toLocaleString() + ' people (' + mPct + '%)');
+        bindTooltip(document.getElementById('third-top'), 'Top third: ' + Math.round(tSum).toLocaleString() + ' people (' + tPct + '%)');
+
+        // Salary Spread Histogram
+        var buckets = [
+          { label: '<$40k', min: 0, max: 39999, count: 0 },
+          { label: '$40–65k', min: 40000, max: 64999, count: 0 },
+          { label: '$65–90k', min: 65000, max: 89999, count: 0 },
+          { label: '$90–120k', min: 90000, max: 119999, count: 0 },
+          { label: '$120–160k', min: 120000, max: 159999, count: 0 },
+          { label: '$160k+', min: 160000, max: 9999999, count: 0 }
+        ];
+        active.forEach(function (c) {
+          for (var i = 0; i < buckets.length; i++) {
+            if (c.avg >= buckets[i].min && c.avg <= buckets[i].max) {
+              buckets[i].count += c.count;
+              break;
+            }
+          }
+        });
+        var maxB = Math.max.apply(null, buckets.map(function (b) { return b.count; })) || 1;
+        var histEl = document.getElementById('histogram-body');
+        histEl.innerHTML = '';
+        buckets.forEach(function (b) {
+          var hPct = b.count > 0 ? Math.max(10, Math.round((b.count / maxB) * 100)) : 4;
+          var col = document.createElement('div');
+          col.className = 'flex-1 flex flex-col items-center justify-end gap-unit-2 h-full';
+          var bar = document.createElement('div');
+          bar.className = 'w-full rounded-t-control bg-purple hover:bg-purple-action transition-colors cursor-pointer';
+          bar.style.height = hPct + '%';
+          bindTooltip(bar, b.label + ': ' + b.count.toLocaleString() + ' employees');
+          var lbl = document.createElement('span');
+          lbl.className = 'font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2 tabular-nums whitespace-nowrap';
+          lbl.textContent = b.label;
+          col.appendChild(bar);
+          col.appendChild(lbl);
+          histEl.appendChild(col);
+        });
+
+        // Helper to group & render horizontal clickable bars
+        function groupAndRenderHorizontal(key, containerId, paramName, barColorClass, sortDesc) {
+          var map = {};
+          active.forEach(function (c) {
+            var k = c[key];
+            if (!map[k]) map[k] = { name: k, count: 0, cost: 0 };
+            map[k].count += c.count;
+            map[k].cost += c.count * c.avg;
+          });
+          var list = Object.keys(map).map(function (k) {
+            return { name: k, count: map[k].count, cost: map[k].cost, avg: Math.round(map[k].cost / map[k].count) };
+          });
+          if (sortDesc) list.sort(function (a, b) { return b.avg - a.avg; });
+          var maxVal = Math.max.apply(null, list.map(function (x) { return x.avg; })) || 1;
+          var container = document.getElementById(containerId);
+          container.innerHTML = '';
+          list.forEach(function (item) {
+            var row = document.createElement('a');
+            row.href = '../employees/EmployeeList.html?' + paramName + '=' + encodeURIComponent(item.name);
+            row.className = 'group flex flex-col gap-unit-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control';
+            row.innerHTML =
+              '<div class="flex items-center justify-between tabular-nums">' +
+                '<span class="font-fs text-fs-xs text-light-text dark:text-dark-text group-hover:underline">' + item.name + '</span>' +
+                '<span class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">$' + item.avg.toLocaleString() + '</span>' +
+              '</div>' +
+              '<div class="h-2.5 w-full rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">' +
+                '<div class="h-full rounded-pill ' + barColorClass + '" style="width:' + Math.max(8, Math.round((item.avg / maxVal) * 100)) + '%;"></div>' +
+              '</div>';
+            bindTooltip(row, item.name + ' — ' + item.count.toLocaleString() + ' people · Total $' + item.cost.toLocaleString());
+            container.appendChild(row);
+          });
+        }
+
+        groupAndRenderHorizontal('country', 'country-bars-body', 'country', 'bg-purple', true);
+        groupAndRenderHorizontal('dept', 'dept-bars-body', 'dept', 'bg-green', true);
+
+        // Pay by Level (vertical bars, junior to senior)
+        var levelOrder = ['P1', 'P2', 'P3', 'P4 / M1', 'P5 / M2', 'E1 / E2'];
+        var lvlMap = {};
+        active.forEach(function (c) {
+          if (!lvlMap[c.level]) lvlMap[c.level] = { count: 0, cost: 0 };
+          lvlMap[c.level].count += c.count;
+          lvlMap[c.level].cost += c.count * c.avg;
+        });
+        var lvlList = levelOrder.filter(function (l) { return !!lvlMap[l]; }).map(function (l) {
+          return { name: l, count: lvlMap[l].count, cost: lvlMap[l].cost, avg: Math.round(lvlMap[l].cost / lvlMap[l].count) };
+        });
+        var maxLvl = Math.max.apply(null, lvlList.map(function (x) { return x.avg; })) || 1;
+        var lvlEl = document.getElementById('level-bars-body');
+        lvlEl.innerHTML = '';
+        lvlList.forEach(function (item) {
+          var hPct = Math.max(12, Math.round((item.avg / maxLvl) * 100));
+          var col = document.createElement('a');
+          col.href = '../employees/EmployeeList.html?level=' + encodeURIComponent(item.name);
+          col.className = 'flex-1 flex flex-col items-center justify-end gap-unit-2 h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control';
+          var bar = document.createElement('div');
+          bar.className = 'w-full rounded-t-control bg-orange group-hover:opacity-85 transition-opacity';
+          bar.style.height = hPct + '%';
+          var lbl = document.createElement('span');
+          lbl.className = 'font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2 tabular-nums whitespace-nowrap';
+          lbl.textContent = item.name.split(' ')[0];
+          col.appendChild(bar);
+          col.appendChild(lbl);
+          bindTooltip(col, item.name + ' — Avg $' + item.avg.toLocaleString() + ' · ' + item.count.toLocaleString() + ' people');
+          lvlEl.appendChild(col);
+        });
+      }
+
+      [cSel, dSel, lSel].forEach(function (el) {
+        el.addEventListener('change', renderDashboard);
+      });
+      document.getElementById('reset-filters-btn').addEventListener('click', function () {
+        cSel.value = 'all';
+        dSel.value = 'all';
+        lSel.value = 'all';
+        renderDashboard();
+      });
+
+      renderDashboard();
+    })();
+  </script>
+
+
+</body></html>

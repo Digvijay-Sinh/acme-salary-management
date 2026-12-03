@@ -1,0 +1,902 @@
+<!DOCTYPE html><html lang="en" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Trail — ACME Pay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'orange': '#FF4D1C',
+        'orange-soft': '#FF7A5C',
+        'orange-ink': '#B52D07',
+        'purple': '#7C5CFF',
+        'purple-soft': '#A892FF',
+        'purple-action': '#5E3FE0',
+        'purple-ink': '#4F34C2',
+        'green': '#1FC77A',
+        'green-ink': '#0C6B3F',
+        'yellow': '#FFD233',
+        'on-accent': '#FFFFFF',
+        'on-yellow': '#0B0B0C',
+        'heat-1': '#DDF6E8',
+        'heat-2': '#A8E9C8',
+        'heat-3': '#5FD69C',
+        'heat-4': '#1FC77A',
+        'light-bg': '#EBEBEC',
+        'light-bg-subtle': '#E3E3E5',
+        'light-surface': '#FFFFFF',
+        'light-surface-2': '#F6F6F7',
+        'light-surface-3': '#EEEEF0',
+        'light-text': '#0B0B0C',
+        'light-text-2': '#58585F',
+        'light-text-3': '#6E6E76',
+        'dark-bg': '#0D0D0E',
+        'dark-bg-subtle': '#141415',
+        'dark-surface': '#19191A',
+        'dark-surface-2': '#222223',
+        'dark-surface-3': '#2B2B2D',
+        'dark-text': '#FFFFFF',
+        'dark-text-2': '#A3A3A8',
+        'dark-text-3': '#6E6E74',
+      },
+      borderRadius: {
+        'control': '10px',
+        'inner': '14px',
+        'card': '20px',
+        'pill': '999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+      },
+      fontFamily: {
+        'fs': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'fs-stat': ['36px', { lineHeight: '40px', letterSpacing: '-0.72px', fontWeight: '500' }],
+        'fs-stat-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'fs-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.36px', fontWeight: '500' }],
+        'fs-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'fs-sm': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'fs-xs': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'fs-2xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-fs antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col max-w-[1440px] mx-auto px-unit-4 md:px-unit-6 py-unit-5 gap-unit-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- App Shell Header (verbatim parity with Overview, Employees & Pay Bands) -->
+    <header class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card px-unit-5 py-unit-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-wrap items-center justify-between gap-unit-4">
+      <div class="flex items-center gap-unit-6 flex-wrap">
+        <!-- Brand Mark -->
+        <a href="../dashboard/CompensationDashboard.html" class="flex items-center gap-unit-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 rounded-control">
+          <span class="w-9 h-9 rounded-control bg-orange text-on-yellow flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">ACME Pay</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">Reporting in USD</span>
+          </span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex items-center gap-unit-1 flex-wrap">
+          <a href="../dashboard/CompensationDashboard.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="fs-xs">Overview</span>
+          </a>
+          <a href="../employees/EmployeeList.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">group</span>
+            <span data-design-text-token="fs-xs">Employees</span>
+          </a>
+          <a href="../pay-bands/PayBands.html" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill text-light-text-2 dark:text-dark-text-2 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 hover:text-light-text dark:hover:text-dark-text font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="fs-xs">Pay bands</span>
+          </a>
+          <a href="AuditTrail.html" aria-current="page" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+            <span data-design-text-token="fs-xs">Audit trail</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-unit-3 flex-wrap">
+        <label class="relative flex items-center">
+          <span class="sr-only">Quick find employee</span>
+          <span class="material-symbols-outlined text-[18px] text-light-text-3 dark:text-dark-text-3 absolute left-unit-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="global-search" type="search" placeholder="Find employee or ID..." class="w-48 sm:w-56 pl-unit-8 pr-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text placeholder:text-light-text-3 dark:placeholder:text-dark-text-3 focus:outline-none focus:ring-2 focus:ring-purple focus:border-transparent">
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 text-light-text dark:text-dark-text border border-black/[0.10] dark:border-white/[0.12] transition-colors duration-state-change ease-state-change hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- Primary Action -->
+        <a href="../employees/AddEmployee.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-unit-2 px-unit-4 py-unit-2 rounded-control bg-purple-action text-on-accent font-fs text-fs-xs transition-colors duration-state-change ease-state-change hover:bg-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+          <span data-design-text-token="fs-xs">Add employee</span>
+        </a>
+
+        <!-- HR Manager Identity -->
+        <div class="hidden sm:flex items-center gap-unit-2 pl-unit-2 border-l border-black/[0.06] dark:border-white/[0.07]">
+          <span class="w-8 h-8 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft flex items-center justify-center font-fs text-fs-xs">ML</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text dark:text-dark-text">Maya Lin</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-2 dark:text-dark-text-2">HR Manager</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-unit-4">
+
+      <!-- Page Heading & Action -->
+      <div class="flex flex-wrap items-end justify-between gap-unit-3 px-unit-1">
+        <div>
+          <h1 data-design-text-token="fs-lg" class="font-fs text-fs-lg text-light-text dark:text-dark-text">Audit trail</h1>
+          <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 mt-unit-1 text-balance">
+            Every change across employees, pay scales, job groups, org levels, and locations is recorded and traceable.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-unit-2">
+          <button id="btn-clear-entity" type="button" class="hidden inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-2 rounded-control bg-yellow text-on-yellow font-fs text-fs-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt_off</span>
+            <span id="clear-entity-label" data-design-text-token="fs-xs">Showing single entity</span>
+          </button>
+
+          <button id="btn-export-audit" type="button" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-control bg-light-surface dark:bg-dark-surface border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+            <span data-design-text-token="fs-xs">Export audit log</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Metric Strip -->
+      <section aria-label="Audit summary metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-unit-4 items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <div id="kpi-total-events" data-design-text-token="fs-stat" class="font-fs text-fs-stat-mobile md:text-fs-stat text-light-text dark:text-dark-text tabular-nums">18</div>
+          <div class="flex items-center justify-between gap-unit-2">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Matching audit events</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">100% logged</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <div id="kpi-employee-events" data-design-text-token="fs-stat" class="font-fs text-fs-stat-mobile md:text-fs-stat text-purple-ink dark:text-purple-soft tabular-nums">9</div>
+          <div class="flex items-center justify-between gap-unit-2">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Employee &amp; pay changes</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">6 people</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <div id="kpi-framework-events" data-design-text-token="fs-stat" class="font-fs text-fs-stat-mobile md:text-fs-stat text-green-ink dark:text-green tabular-nums">7</div>
+          <div class="flex items-center justify-between gap-unit-2">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Framework &amp; band edits</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">4 entity types</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col justify-between gap-unit-2 h-full">
+          <div id="kpi-soft-deletes" data-design-text-token="fs-stat" class="font-fs text-fs-stat-mobile md:text-fs-stat text-orange-ink dark:text-orange tabular-nums">2</div>
+          <div class="flex items-center justify-between gap-unit-2">
+            <span data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Marked as left / archived</span>
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">History preserved</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Entity Filter Pills + Search, Filter & Sort Toolbar -->
+      <section aria-label="Search, filter, and sort audit history" class="bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4">
+        <!-- Entity Type Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-unit-3">
+          <div role="tablist" aria-label="Filter by entity type" class="flex flex-wrap items-center gap-unit-2">
+            <button type="button" data-entity-tab="all" aria-selected="true" class="entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs whitespace-nowrap transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span data-design-text-token="fs-xs">All entities</span>
+            </button>
+            <button type="button" data-entity-tab="Employee" aria-selected="false" class="entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs whitespace-nowrap hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">person</span>
+              <span data-design-text-token="fs-xs">Employee</span>
+            </button>
+            <button type="button" data-entity-tab="Pay scale" aria-selected="false" class="entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs whitespace-nowrap hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="fs-xs">Pay scale</span>
+            </button>
+            <button type="button" data-entity-tab="Job group" aria-selected="false" class="entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs whitespace-nowrap hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">work</span>
+              <span data-design-text-token="fs-xs">Job group</span>
+            </button>
+            <button type="button" data-entity-tab="Org level" aria-selected="false" class="entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs whitespace-nowrap hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">stairs</span>
+              <span data-design-text-token="fs-xs">Org level</span>
+            </button>
+            <button type="button" data-entity-tab="Location" aria-selected="false" class="entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs whitespace-nowrap hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">public</span>
+              <span data-design-text-token="fs-xs">Location</span>
+            </button>
+          </div>
+
+          <span id="export-feedback" class="hidden font-fs text-fs-xs text-green-ink dark:text-green">Audit log snapshot prepared for export.</span>
+        </div>
+
+        <!-- Search, Action, Actor, Date Range, Sort & Reset -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-unit-3 items-center">
+          <label class="relative lg:col-span-4 flex items-center">
+            <span class="sr-only">Search audit trail</span>
+            <span class="material-symbols-outlined text-[18px] text-light-text-3 dark:text-dark-text-3 absolute left-unit-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="audit-search" type="search" placeholder="Search entity, ID, field, old/new value, or actor..." class="w-full pl-unit-8 pr-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text placeholder:text-light-text-3 dark:placeholder:text-dark-text-3 focus:outline-none focus:ring-2 focus:ring-purple">
+          </label>
+
+          <select id="filter-action" aria-label="Filter by action" class="lg:col-span-2 px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+            <option value="all">All actions</option>
+            <option value="Salary change">Salary change</option>
+            <option value="Updated">Updated</option>
+            <option value="Created">Created</option>
+            <option value="Bulk import">Bulk import</option>
+            <option value="Marked as left">Marked as left</option>
+          </select>
+
+          <select id="filter-actor" aria-label="Filter by actor" class="lg:col-span-2 px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+            <option value="all">All actors</option>
+            <option value="Maya Lin">Maya Lin</option>
+            <option value="Elena Rostova">Elena Rostova</option>
+            <option value="Bulk Import">Bulk Import</option>
+          </select>
+
+          <select id="filter-date" aria-label="Filter by time range" class="lg:col-span-2 px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+            <option value="all">All time</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+
+          <div class="lg:col-span-2 flex items-center gap-unit-2">
+            <select id="sort-order" aria-label="Sort audit events" class="flex-1 min-w-0 px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="entity">Entity (A–Z)</option>
+              <option value="action">Action type</option>
+            </select>
+            <button id="btn-reset-filters" type="button" aria-label="Reset all filters" class="inline-flex items-center justify-center px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 hover:text-light-text dark:hover:text-dark-text transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple">
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Master-Detail Workspace: Audit Table (8 cols) + Entity History Inspector (4 cols) -->
+      <section aria-label="Audit trail log and entity history inspector" class="grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-start">
+
+        <!-- Left: Audit Log Table -->
+        <article class="lg:col-span-8 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4">
+          <header class="flex flex-wrap items-center justify-between gap-unit-2">
+            <div>
+              <h2 data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text">Change log</h2>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2">Select any row to inspect that entity&#39;s complete history timeline</p>
+            </div>
+            <span id="results-count" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">Showing 1–8 of 18 events</span>
+          </header>
+
+          <div class="overflow-x-auto">
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-black/[0.06] dark:border-white/[0.07]">
+                    <th scope="col" class="py-unit-2.5 pr-unit-3 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal whitespace-nowrap">
+                      <span data-design-text-token="fs-xs">Timestamp</span>
+                    </th>
+                    <th scope="col" class="py-unit-2.5 px-unit-3 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                      <span data-design-text-token="fs-xs">Entity</span>
+                    </th>
+                    <th scope="col" class="py-unit-2.5 px-unit-3 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal whitespace-nowrap">
+                      <span data-design-text-token="fs-xs">Action</span>
+                    </th>
+                    <th scope="col" class="py-unit-2.5 px-unit-3 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal">
+                      <span data-design-text-token="fs-xs">What changed</span>
+                    </th>
+                    <th scope="col" class="py-unit-2.5 pl-unit-3 text-right font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 font-normal whitespace-nowrap">
+                      <span data-design-text-token="fs-xs">Changed by</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body" class="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="audit-empty-state" class="hidden py-unit-8 flex flex-col items-center justify-center gap-unit-3 text-center">
+            <span class="w-10 h-10 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-3 dark:text-dark-text-3 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history_toggle_off</span>
+            </span>
+            <div>
+              <p data-design-text-token="fs-sm" class="font-fs text-fs-sm text-light-text dark:text-dark-text">No audit events match your filters</p>
+              <p data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 mt-unit-1">Try clearing the search query or switching back to all entities.</p>
+            </div>
+            <button id="btn-empty-reset" type="button" class="px-unit-4 py-unit-2 rounded-control bg-purple-action text-on-accent font-fs text-fs-xs hover:bg-purple transition-colors duration-state-change ease-state-change">
+              Reset filters
+            </button>
+          </div>
+
+          <!-- Pagination Footer -->
+          <footer id="pagination-bar" class="flex flex-wrap items-center justify-between gap-unit-3 pt-unit-2 border-t border-black/[0.06] dark:border-white/[0.07]">
+            <span id="page-indicator" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">Page 1 of 3</span>
+            <div class="flex items-center gap-unit-2">
+              <button id="btn-prev-page" type="button" class="px-unit-3 py-unit-1.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text disabled:text-light-text-3 dark:disabled:text-dark-text-3 disabled:cursor-not-allowed hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change">
+                Previous
+              </button>
+              <button id="btn-next-page" type="button" class="px-unit-3 py-unit-1.5 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text disabled:text-light-text-3 dark:disabled:text-dark-text-3 disabled:cursor-not-allowed hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change">
+                Next
+              </button>
+            </div>
+          </footer>
+        </article>
+
+        <!-- Right: Entity History Timeline Inspector -->
+        <aside aria-label="Selected entity history" class="lg:col-span-4 bg-light-surface dark:bg-dark-surface border border-black/[0.06] dark:border-white/[0.07] rounded-card p-unit-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-20px_rgba(0,0,0,0.6)] flex flex-col gap-unit-4">
+          <div class="flex items-start justify-between gap-unit-2">
+            <div>
+              <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Entity history</span>
+              <h2 id="inspector-entity-name" data-design-text-token="fs-md" class="font-fs text-fs-md text-light-text dark:text-dark-text mt-unit-1">Priya Nair</h2>
+              <div class="flex flex-wrap items-center gap-unit-2 mt-unit-1">
+                <span id="inspector-entity-badge" class="inline-flex items-center px-unit-2.5 py-unit-1 rounded-pill bg-purple/[0.14] text-purple-ink dark:text-purple-soft border border-purple/30 font-fs text-fs-2xs whitespace-nowrap">Employee</span>
+                <span id="inspector-entity-id" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">ACM-4821</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Entity Switcher -->
+          <label class="flex flex-col gap-unit-1">
+            <span data-design-text-token="fs-2xs" class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">Jump to any entity&#39;s history</span>
+            <select id="inspector-entity-select" class="w-full px-unit-3 py-unit-2 rounded-control bg-light-surface-2 dark:bg-dark-surface-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-purple">
+              <!-- Populated by JS -->
+            </select>
+          </label>
+
+          <div class="flex items-center justify-between gap-unit-2 pt-unit-1 border-t border-black/[0.06] dark:border-white/[0.07]">
+            <span id="inspector-event-count" data-design-text-token="fs-xs" class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">3 recorded changes</span>
+            <button id="btn-isolate-entity" type="button" class="font-fs text-fs-xs text-purple-ink dark:text-purple-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple rounded-control">
+              Filter table to entity
+            </button>
+          </div>
+
+          <!-- Chronological Vertical Timeline -->
+          <ol id="inspector-timeline" class="flex flex-col gap-unit-3">
+            <!-- Populated by JS -->
+          </ol>
+        </aside>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Theme toggle
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      function applyTheme(dark) {
+        html.classList.toggle('dark', dark);
+        html.classList.toggle('light', !dark);
+        themeIcon.textContent = dark ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('acme_theme') === 'dark') applyTheme(true);
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        var next = !html.classList.contains('dark');
+        applyTheme(next);
+        try { localStorage.setItem('acme_theme', next ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      // Comprehensive audit events covering every entity type (with multi-step history per entity)
+      var AUDIT_EVENTS = [
+        {
+          id: 'AUD-1018', ts: '2026-12-03T14:20:00', tsLabel: 'Dec 3, 14:20', daysAgo: 0,
+          entityType: 'Employee', entityId: 'ACM-4821', entityName: 'Priya Nair',
+          action: 'Salary change', field: 'Base salary', oldVal: '$36,400', newVal: '$41,200',
+          actor: 'Maya Lin', note: 'Annual merit adjustment (India · P3)'
+        },
+        {
+          id: 'AUD-1017', ts: '2026-12-03T11:05:00', tsLabel: 'Dec 3, 11:05', daysAgo: 0,
+          entityType: 'Employee', entityId: 'ACM-1094', entityName: 'Marcus Vance',
+          action: 'Salary change', field: 'Base salary', oldVal: '$148,000', newVal: '$162,500',
+          actor: 'Maya Lin', note: 'Market alignment to US Tech P4 band'
+        },
+        {
+          id: 'AUD-1016', ts: '2026-12-02T17:40:00', tsLabel: 'Dec 2, 17:40', daysAgo: 1,
+          entityType: 'Pay scale', entityId: 'PS-TECH-IN', entityName: 'Tech · India (P3)',
+          action: 'Updated', field: 'Band midpoint', oldVal: '$38,000', newVal: '$41,500',
+          actor: 'Elena Rostova', note: 'Q4 Bengaluru market benchmark refresh'
+        },
+        {
+          id: 'AUD-1015', ts: '2026-12-02T15:12:00', tsLabel: 'Dec 2, 15:12', daysAgo: 1,
+          entityType: 'Employee', entityId: 'ACM-3319', entityName: 'Elena Rostova',
+          action: 'Salary change', field: 'Annual bonus', oldVal: '$6,500', newVal: '$9,800',
+          actor: 'Maya Lin', note: 'Performance cycle target update'
+        },
+        {
+          id: 'AUD-1014', ts: '2026-12-01T16:05:00', tsLabel: 'Dec 1, 16:05', daysAgo: 2,
+          entityType: 'Employee', entityId: 'ACM-5902', entityName: 'Kenji Sato',
+          action: 'Updated', field: 'Org level', oldVal: 'P2', newVal: 'P3',
+          actor: 'Maya Lin', note: 'Promoted to Senior Engineer'
+        },
+        {
+          id: 'AUD-1013', ts: '2026-11-30T10:30:00', tsLabel: 'Nov 30, 10:30', daysAgo: 3,
+          entityType: 'Employee', entityId: 'ACM-8210', entityName: 'Sofia Alvarez',
+          action: 'Marked as left', field: 'Employment status', oldVal: 'Active', newVal: 'Left (Archived)',
+          actor: 'Maya Lin', note: 'Offboarded; compensation history preserved'
+        },
+        {
+          id: 'AUD-1012', ts: '2026-11-28T13:15:00', tsLabel: 'Nov 28, 13:15', daysAgo: 5,
+          entityType: 'Location', entityId: 'LOC-DE', entityName: 'Germany (DE)',
+          action: 'Updated', field: 'Location multiplier', oldVal: '0.78×', newVal: '0.82×',
+          actor: 'Elena Rostova', note: 'Berlin & Munich cost-of-labor index update'
+        },
+        {
+          id: 'AUD-1011', ts: '2026-11-26T09:50:00', tsLabel: 'Nov 26, 09:50', daysAgo: 7,
+          entityType: 'Employee', entityId: 'ACM-9042', entityName: 'Liam O\'Connor',
+          action: 'Bulk import', field: 'Initial record', oldVal: '—', newVal: '$94,000 total',
+          actor: 'Bulk Import', note: 'Q4 UK Engineering cohort import (Row 14)'
+        },
+        {
+          id: 'AUD-1010', ts: '2026-11-22T14:00:00', tsLabel: 'Nov 22, 14:00', daysAgo: 11,
+          entityType: 'Job group', entityId: 'JG-PROD', entityName: 'Product & Design',
+          action: 'Updated', field: 'Job family scope', oldVal: 'Product Mgmt', newVal: 'Product & UX Design',
+          actor: 'Maya Lin', note: 'Consolidated Design Systems into Product group'
+        },
+        {
+          id: 'AUD-1009', ts: '2026-11-18T11:20:00', tsLabel: 'Nov 18, 11:20', daysAgo: 15,
+          entityType: 'Org level', entityId: 'LVL-P4-M1', entityName: 'P4 / M1 Lead',
+          action: 'Updated', field: 'Bonus target', oldVal: '12%', newVal: '15%',
+          actor: 'Elena Rostova', note: 'Standardized M1/P4 annual bonus target'
+        },
+        {
+          id: 'AUD-1008', ts: '2026-11-12T16:45:00', tsLabel: 'Nov 12, 16:45', daysAgo: 21,
+          entityType: 'Pay scale', entityId: 'PS-TECH-US', entityName: 'Tech · United States (P4)',
+          action: 'Updated', field: 'Band range', oldVal: '$138k–$172k', newVal: '$145k–$182k',
+          actor: 'Elena Rostova', note: 'US senior engineering market adjustment'
+        },
+        {
+          id: 'AUD-1007', ts: '2026-11-05T10:10:00', tsLabel: 'Nov 5, 10:10', daysAgo: 28,
+          entityType: 'Location', entityId: 'LOC-IN', entityName: 'India (IN)',
+          action: 'Updated', field: 'Reporting FX rate', oldVal: '83.2 INR/USD', newVal: '84.1 INR/USD',
+          actor: 'Bulk Import', note: 'Monthly treasury FX sync'
+        },
+        {
+          id: 'AUD-1006', ts: '2026-10-19T09:30:00', tsLabel: 'Oct 19, 09:30', daysAgo: 45,
+          entityType: 'Employee', entityId: 'ACM-4821', entityName: 'Priya Nair',
+          action: 'Updated', field: 'Org level', oldVal: 'P2', newVal: 'P3',
+          actor: 'Maya Lin', note: 'Mid-year promotion to Senior Specialist'
+        },
+        {
+          id: 'AUD-1005', ts: '2026-10-04T15:25:00', tsLabel: 'Oct 4, 15:25', daysAgo: 60,
+          entityType: 'Job group', entityId: 'JG-TECH', entityName: 'Engineering & Tech',
+          action: 'Created', field: 'Job group master', oldVal: '—', newVal: 'Active (6 levels)',
+          actor: 'Elena Rostova', note: 'Initial compensation spine setup'
+        },
+        {
+          id: 'AUD-1004', ts: '2026-09-18T12:00:00', tsLabel: 'Sep 18, 12:00', daysAgo: 76,
+          entityType: 'Pay scale', entityId: 'PS-TECH-IN', entityName: 'Tech · India (P3)',
+          action: 'Created', field: 'Band range', oldVal: '—', newVal: '$32,000–$44,000',
+          actor: 'Elena Rostova', note: 'Created independent job group × location scale'
+        },
+        {
+          id: 'AUD-1003', ts: '2026-08-22T09:15:00', tsLabel: 'Aug 22, 09:15', daysAgo: 103,
+          entityType: 'Employee', entityId: 'ACM-1094', entityName: 'Marcus Vance',
+          action: 'Created', field: 'Initial hire', oldVal: '—', newVal: '$148,000 base',
+          actor: 'Maya Lin', note: 'Hired into US Engineering (P4)'
+        },
+        {
+          id: 'AUD-1002', ts: '2026-08-10T10:00:00', tsLabel: 'Aug 10, 10:00', daysAgo: 115,
+          entityType: 'Employee', entityId: 'ACM-4821', entityName: 'Priya Nair',
+          action: 'Created', field: 'Initial hire', oldVal: '—', newVal: '$36,400 base',
+          actor: 'Maya Lin', note: 'Hired into India Engineering (P2)'
+        },
+        {
+          id: 'AUD-1001', ts: '2026-07-02T14:30:00', tsLabel: 'Jul 2, 14:30', daysAgo: 154,
+          entityType: 'Employee', entityId: 'ACM-7140', entityName: 'Oliver Grant',
+          action: 'Marked as left', field: 'Employment status', oldVal: 'Active', newVal: 'Left (Archived)',
+          actor: 'Maya Lin', note: 'Contract ended; full audit trail retained'
+        }
+      ];
+
+      var state = {
+        entityType: 'all',
+        search: '',
+        action: 'all',
+        actor: 'all',
+        dateDays: 'all',
+        sort: 'newest',
+        isolatedEntityId: null,
+        selectedEntityId: 'ACM-4821',
+        page: 1,
+        pageSize: 8
+      };
+
+      var els = {
+        tbody: document.getElementById('audit-table-body'),
+        emptyState: document.getElementById('audit-empty-state'),
+        paginationBar: document.getElementById('pagination-bar'),
+        resultsCount: document.getElementById('results-count'),
+        pageIndicator: document.getElementById('page-indicator'),
+        prevBtn: document.getElementById('btn-prev-page'),
+        nextBtn: document.getElementById('btn-next-page'),
+        search: document.getElementById('audit-search'),
+        globalSearch: document.getElementById('global-search'),
+        action: document.getElementById('filter-action'),
+        actor: document.getElementById('filter-actor'),
+        date: document.getElementById('filter-date'),
+        sort: document.getElementById('sort-order'),
+        resetBtn: document.getElementById('btn-reset-filters'),
+        emptyResetBtn: document.getElementById('btn-empty-reset'),
+        clearEntityBtn: document.getElementById('btn-clear-entity'),
+        clearEntityLbl: document.getElementById('clear-entity-label'),
+        inspectorName: document.getElementById('inspector-entity-name'),
+        inspectorBadge: document.getElementById('inspector-entity-badge'),
+        inspectorId: document.getElementById('inspector-entity-id'),
+        inspectorSelect: document.getElementById('inspector-entity-select'),
+        inspectorCount: document.getElementById('inspector-event-count'),
+        inspectorTimeline: document.getElementById('inspector-timeline'),
+        isolateBtn: document.getElementById('btn-isolate-entity'),
+        exportBtn: document.getElementById('btn-export-audit'),
+        exportFeedback: document.getElementById('export-feedback'),
+        kpiTotal: document.getElementById('kpi-total-events'),
+        kpiEmp: document.getElementById('kpi-employee-events'),
+        kpiFramework: document.getElementById('kpi-framework-events'),
+        kpiDeleted: document.getElementById('kpi-soft-deletes')
+      };
+
+      // Populate quick entity switcher
+      var uniqueEntities = [];
+      var seenIds = {};
+      AUDIT_EVENTS.forEach(function (ev) {
+        if (!seenIds[ev.entityId]) {
+          seenIds[ev.entityId] = true;
+          uniqueEntities.push({ id: ev.entityId, name: ev.entityName, type: ev.entityType });
+        }
+      });
+      uniqueEntities.forEach(function (ent) {
+        var opt = document.createElement('option');
+        opt.value = ent.id;
+        opt.textContent = ent.type + ': ' + ent.name + ' (' + ent.id + ')';
+        els.inspectorSelect.appendChild(opt);
+      });
+
+      function badgeClassForEntity(type) {
+        if (type === 'Employee') return 'bg-purple/[0.14] text-purple-ink dark:text-purple-soft border-purple/30';
+        if (type === 'Pay scale') return 'bg-green/[0.14] text-green-ink dark:text-green border-green/30';
+        if (type === 'Location') return 'bg-orange/[0.14] text-orange-ink dark:text-orange border-orange/30';
+        return 'bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border-black/[0.10] dark:border-white/[0.12]';
+      }
+
+      function badgeClassForAction(action) {
+        if (action === 'Salary change') return 'bg-green/[0.14] text-green-ink dark:text-green border-green/30';
+        if (action === 'Marked as left') return 'bg-orange/[0.14] text-orange-ink dark:text-orange border-orange/30';
+        if (action === 'Created' || action === 'Bulk import') return 'bg-purple/[0.14] text-purple-ink dark:text-purple-soft border-purple/30';
+        return 'bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border-black/[0.10] dark:border-white/[0.12]';
+      }
+
+      function renderInspector() {
+        var entEvents = AUDIT_EVENTS.filter(function (ev) {
+          return ev.entityId === state.selectedEntityId;
+        }).sort(function (a, b) {
+          return b.ts.localeCompare(a.ts);
+        });
+        if (!entEvents.length) return;
+        var head = entEvents[0];
+        els.inspectorName.textContent = head.entityName;
+        els.inspectorId.textContent = head.entityId;
+        els.inspectorBadge.textContent = head.entityType;
+        els.inspectorBadge.className = 'inline-flex items-center px-unit-2.5 py-unit-1 rounded-pill border font-fs text-fs-2xs whitespace-nowrap ' + badgeClassForEntity(head.entityType);
+        els.inspectorSelect.value = head.entityId;
+        els.inspectorCount.textContent = entEvents.length + (entEvents.length === 1 ? ' recorded change' : ' recorded changes');
+
+        var isIsolated = state.isolatedEntityId === head.entityId;
+        els.isolateBtn.textContent = isIsolated ? 'Show all entities' : 'Filter table to entity';
+
+        els.inspectorTimeline.innerHTML = '';
+        entEvents.forEach(function (ev, idx) {
+          var li = document.createElement('li');
+          li.className = 'relative pl-unit-4 pb-unit-3 border-l border-black/[0.10] dark:border-white/[0.12]';
+          if (idx === entEvents.length - 1) li.className = 'relative pl-unit-4 border-l border-transparent';
+
+          var dotColor = ev.action === 'Marked as left' ? 'bg-orange' : (ev.action === 'Salary change' ? 'bg-green' : 'bg-purple');
+          li.innerHTML =
+            '<span class="absolute -left-[5px] top-1 w-2.5 h-2.5 rounded-pill ' + dotColor + '"></span>' +
+            '<div class="bg-light-surface-2 dark:bg-dark-surface-2 rounded-inner p-unit-3 flex flex-col gap-unit-1">' +
+              '<div class="flex items-center justify-between gap-unit-2">' +
+                '<span class="font-fs text-fs-xs text-light-text dark:text-dark-text">' + ev.action + '</span>' +
+                '<span class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">' + ev.tsLabel + '</span>' +
+              '</div>' +
+              '<div class="font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">' +
+                ev.field + ': <span class="text-light-text-3 dark:text-dark-text-3">' + ev.oldVal + '</span> → <span class="text-light-text dark:text-dark-text">' + ev.newVal + '</span>' +
+              '</div>' +
+              '<div class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3">' + ev.note + ' · By ' + ev.actor + '</div>' +
+            '</div>';
+          els.inspectorTimeline.appendChild(li);
+        });
+      }
+
+      function getFilteredEvents() {
+        var q = state.search.trim().toLowerCase();
+        var filtered = AUDIT_EVENTS.filter(function (ev) {
+          if (state.isolatedEntityId && ev.entityId !== state.isolatedEntityId) return false;
+          if (state.entityType !== 'all' && ev.entityType !== state.entityType) return false;
+          if (state.action !== 'all' && ev.action !== state.action) return false;
+          if (state.actor !== 'all' && ev.actor !== state.actor) return false;
+          if (state.dateDays !== 'all' && ev.daysAgo > parseInt(state.dateDays, 10)) return false;
+          if (q) {
+            var hay = (ev.entityName + ' ' + ev.entityId + ' ' + ev.entityType + ' ' + ev.field + ' ' + ev.oldVal + ' ' + ev.newVal + ' ' + ev.actor + ' ' + ev.note).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        filtered.sort(function (a, b) {
+          if (state.sort === 'newest') return b.ts.localeCompare(a.ts);
+          if (state.sort === 'oldest') return a.ts.localeCompare(b.ts);
+          if (state.sort === 'entity') return a.entityName.localeCompare(b.entityName);
+          if (state.sort === 'action') return a.action.localeCompare(b.action);
+          return 0;
+        });
+
+        return filtered;
+      }
+
+      function renderTable() {
+        var filtered = getFilteredEvents();
+        var total = filtered.length;
+
+        // Update KPI strip from filtered cohort
+        els.kpiTotal.textContent = total.toLocaleString();
+        els.kpiEmp.textContent = filtered.filter(function (e) { return e.entityType === 'Employee'; }).length.toLocaleString();
+        els.kpiFramework.textContent = filtered.filter(function (e) { return e.entityType !== 'Employee'; }).length.toLocaleString();
+        els.kpiDeleted.textContent = filtered.filter(function (e) { return e.action === 'Marked as left'; }).length.toLocaleString();
+
+        // Isolated entity pill
+        if (state.isolatedEntityId) {
+          els.clearEntityBtn.classList.remove('hidden');
+          els.clearEntityLbl.textContent = 'Entity: ' + state.isolatedEntityId + ' (Clear)';
+        } else {
+          els.clearEntityBtn.classList.add('hidden');
+        }
+
+        if (total === 0) {
+          els.tbody.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          els.paginationBar.classList.add('hidden');
+          els.resultsCount.textContent = '0 events';
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+        els.paginationBar.classList.remove('hidden');
+
+        var totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+        var startIdx = (state.page - 1) * state.pageSize;
+        var pageItems = filtered.slice(startIdx, startIdx + state.pageSize);
+
+        els.resultsCount.textContent = 'Showing ' + (startIdx + 1) + '–' + (startIdx + pageItems.length) + ' of ' + total + ' events';
+        els.pageIndicator.textContent = 'Page ' + state.page + ' of ' + totalPages;
+        els.prevBtn.disabled = state.page <= 1;
+        els.nextBtn.disabled = state.page >= totalPages;
+
+        els.tbody.innerHTML = '';
+        pageItems.forEach(function (ev) {
+          var tr = document.createElement('tr');
+          var isSelected = ev.entityId === state.selectedEntityId;
+          tr.className = 'cursor-pointer transition-colors duration-state-change ease-state-change ' +
+            (isSelected ? 'bg-light-surface-2 dark:bg-dark-surface-2' : 'hover:bg-light-surface-2 dark:hover:bg-dark-surface-2');
+          tr.tabIndex = 0;
+          tr.setAttribute('aria-label', 'Inspect history for ' + ev.entityName);
+
+          tr.innerHTML =
+            '<td class="py-unit-3 pr-unit-3 font-fs text-fs-xs text-light-text-3 dark:text-dark-text-3 tabular-nums whitespace-nowrap">' + ev.tsLabel + '</td>' +
+            '<td class="py-unit-3 px-unit-3">' +
+              '<div class="flex flex-col gap-unit-1">' +
+                '<div class="flex items-center gap-unit-2">' +
+                  '<span class="font-fs text-fs-sm text-light-text dark:text-dark-text">' + ev.entityName + '</span>' +
+                  '<span class="inline-flex items-center px-unit-2 py-0.5 rounded-pill border font-fs text-fs-2xs whitespace-nowrap ' + badgeClassForEntity(ev.entityType) + '">' + ev.entityType + '</span>' +
+                '</div>' +
+                '<span class="font-fs text-fs-2xs text-light-text-3 dark:text-dark-text-3 tabular-nums">' + ev.entityId + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-unit-3 px-unit-3 whitespace-nowrap">' +
+              '<span class="inline-flex items-center px-unit-2.5 py-unit-1 rounded-pill border font-fs text-fs-2xs whitespace-nowrap ' + badgeClassForAction(ev.action) + '">' + ev.action + '</span>' +
+            '</td>' +
+            '<td class="py-unit-3 px-unit-3 font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 tabular-nums">' +
+              '<span class="text-light-text dark:text-dark-text">' + ev.field + ':</span> ' + ev.oldVal + ' → <span class="text-light-text dark:text-dark-text">' + ev.newVal + '</span>' +
+            '</td>' +
+            '<td class="py-unit-3 pl-unit-3 text-right font-fs text-fs-xs text-light-text-2 dark:text-dark-text-2 whitespace-nowrap">' + ev.actor + '</td>';
+
+          tr.addEventListener('click', function () {
+            state.selectedEntityId = ev.entityId;
+            renderInspector();
+            renderTable();
+          });
+          tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              state.selectedEntityId = ev.entityId;
+              renderInspector();
+              renderTable();
+            }
+          });
+          els.tbody.appendChild(tr);
+        });
+      }
+
+      // Entity tab clicks
+      var tabButtons = document.querySelectorAll('.entity-tab');
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.entityType = btn.getAttribute('data-entity-tab');
+          state.isolatedEntityId = null;
+          state.page = 1;
+          tabButtons.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              b.className = 'entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-yellow text-on-yellow font-fs text-fs-xs whitespace-nowrap transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple';
+            } else {
+              b.className = 'entity-tab inline-flex items-center gap-unit-1.5 px-unit-3 py-unit-1.5 rounded-pill bg-light-surface-2 dark:bg-dark-surface-2 text-light-text-2 dark:text-dark-text-2 border border-black/[0.10] dark:border-white/[0.12] font-fs text-fs-xs whitespace-nowrap hover:bg-light-surface-3 dark:hover:bg-dark-surface-3 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple';
+            }
+          });
+          renderTable();
+        });
+      });
+
+      function resetAll() {
+        state.entityType = 'all';
+        state.search = '';
+        state.action = 'all';
+        state.actor = 'all';
+        state.dateDays = 'all';
+        state.sort = 'newest';
+        state.isolatedEntityId = null;
+        state.page = 1;
+        els.search.value = '';
+        els.globalSearch.value = '';
+        els.action.value = 'all';
+        els.actor.value = 'all';
+        els.date.value = 'all';
+        els.sort.value = 'newest';
+        tabButtons[0].click();
+      }
+
+      els.search.addEventListener('input', function () {
+        state.search = els.search.value;
+        state.page = 1;
+        renderTable();
+      });
+      els.globalSearch.addEventListener('input', function () {
+        state.search = els.globalSearch.value;
+        els.search.value = els.globalSearch.value;
+        state.page = 1;
+        renderTable();
+      });
+      els.action.addEventListener('change', function () {
+        state.action = els.action.value;
+        state.page = 1;
+        renderTable();
+      });
+      els.actor.addEventListener('change', function () {
+        state.actor = els.actor.value;
+        state.page = 1;
+        renderTable();
+      });
+      els.date.addEventListener('change', function () {
+        state.dateDays = els.date.value;
+        state.page = 1;
+        renderTable();
+      });
+      els.sort.addEventListener('change', function () {
+        state.sort = els.sort.value;
+        state.page = 1;
+        renderTable();
+      });
+
+      els.resetBtn.addEventListener('click', resetAll);
+      els.emptyResetBtn.addEventListener('click', resetAll);
+      els.clearEntityBtn.addEventListener('click', function () {
+        state.isolatedEntityId = null;
+        state.page = 1;
+        renderInspector();
+        renderTable();
+      });
+
+      els.prevBtn.addEventListener('click', function () {
+        if (state.page > 1) { state.page--; renderTable(); }
+      });
+      els.nextBtn.addEventListener('click', function () {
+        state.page++;
+        renderTable();
+      });
+
+      els.inspectorSelect.addEventListener('change', function () {
+        state.selectedEntityId = els.inspectorSelect.value;
+        renderInspector();
+        renderTable();
+      });
+
+      els.isolateBtn.addEventListener('click', function () {
+        if (state.isolatedEntityId === state.selectedEntityId) {
+          state.isolatedEntityId = null;
+        } else {
+          state.isolatedEntityId = state.selectedEntityId;
+        }
+        state.page = 1;
+        renderInspector();
+        renderTable();
+      });
+
+      els.exportBtn.addEventListener('click', function () {
+        els.exportFeedback.classList.remove('hidden');
+        setTimeout(function () {
+          els.exportFeedback.classList.add('hidden');
+        }, 3000);
+      });
+
+      renderInspector();
+      renderTable();
+    })();
+  </script>
+
+
+</body></html>
