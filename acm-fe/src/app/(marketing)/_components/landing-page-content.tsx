@@ -74,19 +74,19 @@ export function LandingPageContent() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a
-              href="#pricing"
+            <Link
+              href="/sign-in"
               className="text-[13px] font-medium text-[#57554E] hover:text-[#141413] px-3 py-1.5 transition-colors"
             >
               Sign in
-            </a>
-            <a
-              href="#pricing"
+            </Link>
+            <Link
+              href="/sign-in"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#141413] text-[#F7F6F2] text-[13px] font-medium hover:bg-[#2C2C2A] transition-colors"
             >
               <span>Start trial</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
       </header>
@@ -117,13 +117,13 @@ export function LandingPageContent() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href="#pricing"
+                <Link
+                  href="/sign-in"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#141413] text-[#F7F6F2] text-sm font-medium hover:bg-[#2C2C2A] transition-colors"
                 >
                   <span>Start 14-day SaaS trial</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </a>
+                </Link>
                 <a
                   href="#ai-intelligence"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white border border-[#D8D5CD] text-[#141413] text-sm font-medium hover:bg-[#F0EFEA] transition-colors"
@@ -221,12 +221,12 @@ export function LandingPageContent() {
             </p>
 
             <div className="flex flex-col gap-2 pt-1">
-              <a
-                href="#transformation"
+              <Link
+                href="/sign-in"
                 className="w-full text-center py-2.5 px-4 rounded-md bg-[#141413] text-[#F7F6F2] text-sm font-medium hover:bg-[#2C2C2A] transition-colors"
               >
                 Start 14-day free trial
-              </a>
+              </Link>
               <a
                 href="#ai-intelligence"
                 className="w-full text-center py-2.5 px-4 rounded-md bg-[#FAF9F6] border border-[#D8D5CD] text-[#141413] text-sm font-medium hover:bg-[#EFECE4] transition-colors"
@@ -242,9 +242,12 @@ export function LandingPageContent() {
         <div className="max-w-[1280px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#57554E]">
           <span>ACME Pay · Global Compensation Infrastructure</span>
           <div className="flex items-center gap-6">
-            <a href="#pricing" className="hover:text-[#141413] transition-colors">
+            <Link
+              href="/sign-in"
+              className="hover:text-[#141413] transition-colors"
+            >
               HR Manager Sign In
-            </a>
+            </Link>
             <a
               href="#ai-intelligence"
               className="text-[#141413] font-medium hover:underline"
