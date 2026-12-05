@@ -13,6 +13,11 @@ export interface EnvConfig {
   DB_SYNC: boolean;
   CORS_ORIGIN: string;
   LOG_LEVEL: 'error' | 'warn' | 'info' | 'http' | 'debug';
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
+  JWT_ACCESS_EXPIRES_IN: string;
+  JWT_REFRESH_EXPIRES_IN: string;
+  COOKIE_SECURE: boolean;
 }
 
 export const envSchema = Joi.object<EnvConfig>({
@@ -26,8 +31,25 @@ export const envSchema = Joi.object<EnvConfig>({
   DB_DIALECT: Joi.string().valid('postgres').default('postgres'),
   DB_LOGGING: Joi.boolean().truthy('true').falsy('false').default(false),
   DB_SYNC: Joi.boolean().truthy('true').falsy('false').default(false),
-  CORS_ORIGIN: Joi.string().default('*'),
+  CORS_ORIGIN: Joi.string().default('http://localhost:3000'),
   LOG_LEVEL: Joi.string().valid('error', 'warn', 'info', 'http', 'debug').default('info'),
+  JWT_ACCESS_SECRET: Joi.string()
+    .min(32)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.string().default('dev-access-secret-change-in-production-32chars'),
+    }),
+  JWT_REFRESH_SECRET: Joi.string()
+    .min(32)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.string().default('dev-refresh-secret-change-in-production-32chars'),
+    }),
+  JWT_ACCESS_EXPIRES_IN: Joi.string().default('15m'),
+  JWT_REFRESH_EXPIRES_IN: Joi.string().default('7d'),
+  COOKIE_SECURE: Joi.boolean().truthy('true').falsy('false').default(false),
 }).options({
   abortEarly: false,
   allowUnknown: true,
