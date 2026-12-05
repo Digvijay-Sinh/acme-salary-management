@@ -17,6 +17,7 @@ export interface BentoCardProps
   description?: React.ReactNode;
   action?: React.ReactNode;
   footer?: React.ReactNode;
+  contentClassName?: string;
 }
 
 export function BentoCard({
@@ -24,6 +25,7 @@ export function BentoCard({
   description,
   action,
   footer,
+  contentClassName,
   children,
   className,
   ...props
@@ -39,7 +41,7 @@ export function BentoCard({
           {action && <CardAction>{action}</CardAction>}
         </CardHeader>
       )}
-      <CardContent>{children}</CardContent>
+      <CardContent className={contentClassName}>{children}</CardContent>
       {footer && <CardFooter>{footer}</CardFooter>}
     </Card>
   );
