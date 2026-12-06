@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/shared/route-placeholder";
+import { Suspense } from "react";
+import { PayBandsWorkspace } from "@/components/pay-bands/pay-bands-workspace";
 
 export const metadata: Metadata = {
   title: "Pay bands — ACME Pay",
@@ -8,12 +9,14 @@ export const metadata: Metadata = {
 
 export default function PayBandsPage() {
   return (
-    <RoutePlaceholder
-      heading="Pay bands"
-      subtitle="Compensation framework, job levels, and salary ranges."
-      cardTitle="Pay band masters"
-      cardDescription="Minimum, midpoint, and maximum salary ranges per role and level will appear here."
-      body="This protected route is active and ready for pay band management features."
-    />
+    <Suspense
+      fallback={
+        <div className="py-unit-8 text-center text-xs text-text-2">
+          Loading compensation workspace...
+        </div>
+      }
+    >
+      <PayBandsWorkspace />
+    </Suspense>
   );
 }
