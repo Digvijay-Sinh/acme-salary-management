@@ -37,7 +37,6 @@ export function initHrEmployeeModel(sequelize: Sequelize): typeof HrEmployee {
       email: {
         type: DataTypes.STRING(255),
         allowNull: false,
-        unique: true,
       },
       passwordHash: {
         type: DataTypes.STRING(255),
@@ -74,6 +73,13 @@ export function initHrEmployeeModel(sequelize: Sequelize): typeof HrEmployee {
       freezeTableName: true,
       timestamps: true,
       paranoid: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['email'],
+          where: { deletedAt: null },
+        },
+      ],
     }
   );
 

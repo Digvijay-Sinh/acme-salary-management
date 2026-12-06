@@ -31,7 +31,6 @@ export function initOrgLevelModel(sequelize: Sequelize): typeof OrgLevel {
       code: {
         type: DataTypes.STRING(20),
         allowNull: false,
-        unique: true,
       },
       name: {
         type: DataTypes.STRING(100),
@@ -63,6 +62,13 @@ export function initOrgLevelModel(sequelize: Sequelize): typeof OrgLevel {
       freezeTableName: true,
       timestamps: true,
       paranoid: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['code'],
+          where: { deletedAt: null },
+        },
+      ],
     }
   );
 

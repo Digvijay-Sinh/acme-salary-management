@@ -89,6 +89,7 @@ export function initOrgLevelPayBandModel(
         {
           unique: true,
           fields: ['orgLevelId', 'jobGroupId'],
+          where: { deletedAt: null },
         },
       ],
     }

@@ -31,12 +31,10 @@ export function initJobGroupModel(sequelize: Sequelize): typeof JobGroup {
       name: {
         type: DataTypes.STRING(120),
         allowNull: false,
-        unique: true,
       },
       code: {
         type: DataTypes.STRING(30),
         allowNull: false,
-        unique: true,
       },
       description: {
         type: DataTypes.TEXT,
@@ -64,6 +62,18 @@ export function initJobGroupModel(sequelize: Sequelize): typeof JobGroup {
       freezeTableName: true,
       timestamps: true,
       paranoid: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['name'],
+          where: { deletedAt: null },
+        },
+        {
+          unique: true,
+          fields: ['code'],
+          where: { deletedAt: null },
+        },
+      ],
     }
   );
 

@@ -121,6 +121,7 @@ export function initEmployeeSalaryDetailModel(
           fields: ['employeeId'],
           where: {
             isCurrent: true,
+            deletedAt: null,
           },
         },
       ],

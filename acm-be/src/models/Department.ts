@@ -30,12 +30,10 @@ export function initDepartmentModel(sequelize: Sequelize): typeof Department {
       name: {
         type: DataTypes.STRING(120),
         allowNull: false,
-        unique: true,
       },
       code: {
         type: DataTypes.STRING(30),
         allowNull: false,
-        unique: true,
       },
       createdAt: {
         type: DataTypes.DATE,
@@ -59,6 +57,18 @@ export function initDepartmentModel(sequelize: Sequelize): typeof Department {
       freezeTableName: true,
       timestamps: true,
       paranoid: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['name'],
+          where: { deletedAt: null },
+        },
+        {
+          unique: true,
+          fields: ['code'],
+          where: { deletedAt: null },
+        },
+      ],
     }
   );
 
