@@ -217,6 +217,9 @@
   /* Shadows */
   --shadow-card: var(--shadow-card);
 
+  /* Layout Containers */
+  --container-shell: 1440px;
+
   /* Spacing Units */
   --spacing-unit-1: var(--space-1);
   --spacing-unit-2: var(--space-2);

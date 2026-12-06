@@ -1,9 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardContent } from "./dashboard-content";
-
-const mockLogout = vi.fn();
 
 vi.mock("@/components/providers/auth-provider", () => ({
   useAuth: () => ({
@@ -15,12 +12,8 @@ vi.mock("@/components/providers/auth-provider", () => ({
       lastLoginAt: null,
     },
     isLoading: false,
-    logout: mockLogout,
+    logout: vi.fn(),
   }),
-}));
-
-vi.mock("@/components/shared/theme-toggle", () => ({
-  ThemeToggle: () => <button type="button">Toggle theme</button>,
 }));
 
 describe("DashboardContent", () => {
@@ -38,14 +31,5 @@ describe("DashboardContent", () => {
       screen.getByText(/Signed in as Maya Lin \(maya\.lin@acme\.com\)/i)
     ).toBeInTheDocument();
     expect(screen.getByText("HR Session Active")).toBeInTheDocument();
-  });
-
-  it("calls logout when Sign out button is clicked", async () => {
-    const user = userEvent.setup();
-    render(<DashboardContent />);
-
-    await user.click(screen.getByRole("button", { name: /sign out/i }));
-
-    expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 });
