@@ -7,14 +7,18 @@ export interface ValidationSchemas {
   body?: Joi.Schema;
   params?: Joi.Schema;
   query?: Joi.Schema;
+  options?: Joi.ValidationOptions;
 }
 
 export function validate(schemas: ValidationSchemas): RequestHandler {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const errors: FormattedValidationError[] = [];
+    const joiOptions: Joi.ValidationOptions = schemas.options
+      ? { ...JOI_OPTIONS, ...schemas.options }
+      : JOI_OPTIONS;
 
     if (schemas.params) {
-      const { value, error } = schemas.params.validate(req.params, JOI_OPTIONS);
+      const { value, error } = schemas.params.validate(req.params, joiOptions);
       if (error) {
         errors.push(...formatJoiErrors(error));
       } else {
@@ -23,7 +27,7 @@ export function validate(schemas: ValidationSchemas): RequestHandler {
     }
 
     if (schemas.query) {
-      const { value, error } = schemas.query.validate(req.query, JOI_OPTIONS);
+      const { value, error } = schemas.query.validate(req.query, joiOptions);
       if (error) {
         errors.push(...formatJoiErrors(error));
       } else {
@@ -38,7 +42,7 @@ export function validate(schemas: ValidationSchemas): RequestHandler {
     }
 
     if (schemas.body) {
-      const { value, error } = schemas.body.validate(req.body, JOI_OPTIONS);
+      const { value, error } = schemas.body.validate(req.body, joiOptions);
       if (error) {
         errors.push(...formatJoiErrors(error));
       } else {
