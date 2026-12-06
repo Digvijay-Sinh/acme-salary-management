@@ -33,7 +33,6 @@ export function initLocationModel(sequelize: Sequelize): typeof Location {
       country: {
         type: DataTypes.STRING(100),
         allowNull: false,
-        unique: true,
       },
       payMultiplier: {
         type: DataTypes.DECIMAL(6, 4),
@@ -69,6 +68,13 @@ export function initLocationModel(sequelize: Sequelize): typeof Location {
       freezeTableName: true,
       timestamps: true,
       paranoid: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['country'],
+          where: { deletedAt: null },
+        },
+      ],
     }
   );
 

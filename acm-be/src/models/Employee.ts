@@ -43,7 +43,6 @@ export function initEmployeeModel(sequelize: Sequelize): typeof Employee {
       employeeCode: {
         type: DataTypes.STRING(50),
         allowNull: false,
-        unique: true,
       },
       fullName: {
         type: DataTypes.STRING(150),
@@ -52,7 +51,6 @@ export function initEmployeeModel(sequelize: Sequelize): typeof Employee {
       email: {
         type: DataTypes.STRING(255),
         allowNull: true,
-        unique: true,
       },
       departmentId: {
         type: DataTypes.UUID,
@@ -122,6 +120,16 @@ export function initEmployeeModel(sequelize: Sequelize): typeof Employee {
       timestamps: true,
       paranoid: true,
       indexes: [
+        {
+          unique: true,
+          fields: ['employeeCode'],
+          where: { deletedAt: null },
+        },
+        {
+          unique: true,
+          fields: ['email'],
+          where: { deletedAt: null },
+        },
         {
           fields: ['status', 'departmentId', 'orgLevelId', 'locationId'],
         },

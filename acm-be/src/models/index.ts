@@ -1,6 +1,7 @@
 import { Model, ModelStatic } from 'sequelize';
 import { sequelize } from '../config/database';
-import { createAuditModel } from './auditModelFactory';
+import { registerAuditHooks } from './auditHooks';
+import { BaseAuditModel, createAuditModel } from './auditModelFactory';
 import { Currency, initCurrencyModel } from './Currency';
 import { Department, initDepartmentModel } from './Department';
 import { Employee, initEmployeeModel } from './Employee';
@@ -115,11 +116,12 @@ Currency.hasMany(EmployeeSalaryDetail, { foreignKey: 'currencyCode', sourceKey: 
 
 // Audit -> Entity & Actor associations
 const auditMappings: Array<{
-  audit: ModelStatic<Model>;
+  audit: ModelStatic<BaseAuditModel>;
   entity: ModelStatic<Model>;
   key: string;
+  excludeFields?: readonly string[];
 }> = [
-  { audit: HrEmployeeAudit, entity: HrEmployee, key: 'id' },
+  { audit: HrEmployeeAudit, entity: HrEmployee, key: 'id', excludeFields: ['passwordHash'] },
   { audit: CurrencyAudit, entity: Currency, key: 'code' },
   { audit: DepartmentAudit, entity: Department, key: 'id' },
   { audit: OrgLevelAudit, entity: OrgLevel, key: 'id' },
@@ -130,10 +132,11 @@ const auditMappings: Array<{
   { audit: EmployeeSalaryDetailAudit, entity: EmployeeSalaryDetail, key: 'id' },
 ];
 
-for (const { audit, entity, key } of auditMappings) {
+for (const { audit, entity, key, excludeFields } of auditMappings) {
   audit.belongsTo(entity, { foreignKey: 'entityId', targetKey: key, as: 'entity' });
   entity.hasMany(audit, { foreignKey: 'entityId', sourceKey: key, as: 'audits' });
   audit.belongsTo(HrEmployee, { foreignKey: 'changedBy', as: 'changedByUser' });
+  registerAuditHooks(entity, audit, { excludeFields });
 }
 
 export const models = {
