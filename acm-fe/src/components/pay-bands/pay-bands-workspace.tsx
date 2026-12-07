@@ -1,37 +1,52 @@
 "use client";
 
 import * as React from "react";
-import { Briefcase, Layers, MapPin } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AccentTile, BentoCard } from "@/components/shared/bento-card";
 import { Typography } from "@/components/shared/typography";
 import { cn } from "cn";
 import { JobGroupsTab } from "./job-groups-tab";
 import { LocationsTab } from "./locations-tab";
 import { OrgLevelsTab } from "./org-levels-tab";
-import { type PayBandsTab, usePayBandsData } from "./use-pay-bands-data";
+import { PayBandsSummary } from "./pay-bands-summary";
+import { PayBandsTab as PayBandsPanel } from "./pay-bands-tab";
+import {
+  type PayBandsInitialData,
+  type PayBandsTab,
+  usePayBandsData,
+} from "./use-pay-bands-data";
 
 export type { PayBandsTab };
 
 const TABS: Array<{ id: PayBandsTab; label: string }> = [
+  { id: "pay-bands", label: "Pay bands" },
   { id: "org-levels", label: "Org levels" },
   { id: "job-groups", label: "Job groups" },
   { id: "locations", label: "Locations" },
 ];
 
 function parseTab(rawTab: string | null): PayBandsTab {
-  if (rawTab === "job-groups" || rawTab === "locations") {
+  if (
+    rawTab === "pay-bands" ||
+    rawTab === "job-groups" ||
+    rawTab === "locations"
+  ) {
     return rawTab;
   }
   return "org-levels";
 }
 
-export function PayBandsWorkspace() {
+export interface PayBandsWorkspaceProps {
+  initialData?: PayBandsInitialData;
+}
+
+export function PayBandsWorkspace({ initialData }: PayBandsWorkspaceProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const activeTab = parseTab(searchParams.get("tab"));
   const urlSearch = searchParams.get("search") ?? "";
+  const orgLevelFilter = searchParams.get("orgLevelId") ?? "";
+  const jobGroupFilter = searchParams.get("jobGroupId") ?? "";
 
   const [prevUrlSearch, setPrevUrlSearch] = React.useState<string>(urlSearch);
   const [searchInput, setSearchInput] = React.useState<string>(urlSearch);
@@ -41,20 +56,39 @@ export function PayBandsWorkspace() {
   }
 
   const {
+    payBandsState,
     orgLevelsState,
     jobGroupsState,
     locationsState,
     currencies,
+    refreshPayBands,
     refreshOrgLevels,
     refreshJobGroups,
     refreshLocations,
-  } = usePayBandsData(activeTab, urlSearch);
+  } = usePayBandsData(
+    activeTab,
+    urlSearch,
+    orgLevelFilter,
+    jobGroupFilter,
+    initialData
+  );
 
-  function updateUrlParams(nextTab: PayBandsTab, nextSearch: string) {
+  function updateUrlParams(
+    nextTab: PayBandsTab,
+    nextSearch: string,
+    nextOrgLevelId = "",
+    nextJobGroupId = ""
+  ) {
     const params = new URLSearchParams();
     params.set("tab", nextTab);
     if (nextSearch.trim()) {
       params.set("search", nextSearch);
+    }
+    if (nextTab === "pay-bands" && nextOrgLevelId) {
+      params.set("orgLevelId", nextOrgLevelId);
+    }
+    if (nextTab === "pay-bands" && nextJobGroupId) {
+      params.set("jobGroupId", nextJobGroupId);
     }
     router.replace(`/pay-bands?${params.toString()}`);
   }
@@ -66,7 +100,7 @@ export function PayBandsWorkspace() {
 
   function handleSearchChange(nextSearch: string) {
     setSearchInput(nextSearch);
-    updateUrlParams(activeTab, nextSearch);
+    updateUrlParams(activeTab, nextSearch, orgLevelFilter, jobGroupFilter);
   }
 
   return (
@@ -76,74 +110,16 @@ export function PayBandsWorkspace() {
           Pay bands &amp; compensation masters
         </Typography>
         <Typography as="p" variant="xs" tone="secondary">
-          Manage organizational levels, job groups, and country multipliers.
+          Manage pay scales, organizational levels, job groups, and country multipliers.
         </Typography>
       </div>
 
-      <section
-        aria-label="Compensation masters summary"
-        className="grid grid-cols-1 gap-unit-4 md:grid-cols-12"
-      >
-        <BentoCard
-          className="md:col-span-4"
-          title="Org levels"
-          description="Active career ranks"
-          action={
-            <AccentTile tone="purple">
-              <Layers aria-hidden="true" />
-            </AccentTile>
-          }
-        >
-          <Typography
-            as="p"
-            variant="stat"
-            tabular
-            data-testid="org-levels-count"
-          >
-            {orgLevelsState.totalCount ?? 0}
-          </Typography>
-        </BentoCard>
-
-        <BentoCard
-          className="md:col-span-4"
-          title="Job groups"
-          description="Function & role families"
-          action={
-            <AccentTile tone="green">
-              <Briefcase aria-hidden="true" />
-            </AccentTile>
-          }
-        >
-          <Typography
-            as="p"
-            variant="stat"
-            tabular
-            data-testid="job-groups-count"
-          >
-            {jobGroupsState.totalCount ?? 0}
-          </Typography>
-        </BentoCard>
-
-        <BentoCard
-          className="md:col-span-4"
-          title="Locations"
-          description="Countries & pay multipliers"
-          action={
-            <AccentTile tone="orange">
-              <MapPin aria-hidden="true" />
-            </AccentTile>
-          }
-        >
-          <Typography
-            as="p"
-            variant="stat"
-            tabular
-            data-testid="locations-count"
-          >
-            {locationsState.totalCount ?? 0}
-          </Typography>
-        </BentoCard>
-      </section>
+      <PayBandsSummary
+        payBandsCount={payBandsState.totalCount}
+        orgLevelsCount={orgLevelsState.totalCount}
+        jobGroupsCount={jobGroupsState.totalCount}
+        locationsCount={locationsState.totalCount}
+      />
 
       <div className="flex flex-col gap-unit-4">
         <div
@@ -174,6 +150,34 @@ export function PayBandsWorkspace() {
             );
           })}
         </div>
+
+        {activeTab === "pay-bands" && (
+          <div
+            role="tabpanel"
+            id="panel-pay-bands"
+            aria-labelledby="tab-pay-bands"
+          >
+            <PayBandsPanel
+              payBands={payBandsState.items}
+              orgLevels={orgLevelsState.items}
+              jobGroups={jobGroupsState.items}
+              locations={locationsState.items}
+              loading={payBandsState.loading}
+              error={payBandsState.error}
+              searchValue={searchInput}
+              onSearchChange={handleSearchChange}
+              orgLevelFilter={orgLevelFilter}
+              onOrgLevelFilterChange={(val) =>
+                updateUrlParams(activeTab, searchInput, val, jobGroupFilter)
+              }
+              jobGroupFilter={jobGroupFilter}
+              onJobGroupFilterChange={(val) =>
+                updateUrlParams(activeTab, searchInput, orgLevelFilter, val)
+              }
+              onRefresh={refreshPayBands}
+            />
+          </div>
+        )}
 
         {activeTab === "org-levels" && (
           <div

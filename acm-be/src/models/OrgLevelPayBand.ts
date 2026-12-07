@@ -5,6 +5,7 @@ import {
   InferAttributes,
   InferCreationAttributes,
   Model,
+  NonAttribute,
   Sequelize,
 } from 'sequelize';
 import { JobGroup } from './JobGroup';
@@ -20,6 +21,8 @@ export class OrgLevelPayBand extends Model<
   declare minBasePayUsd: string;
   declare midBasePayUsd: string;
   declare maxBasePayUsd: string;
+  declare orgLevel?: NonAttribute<OrgLevel>;
+  declare jobGroup?: NonAttribute<JobGroup>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare deletedAt: CreationOptional<Date | null>;

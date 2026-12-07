@@ -15,6 +15,7 @@ const mockRemove = vi.fn();
 const mockJobGroupsList = vi.fn();
 const mockLocationsList = vi.fn();
 const mockCurrenciesList = vi.fn();
+const mockPayBandsList = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -75,6 +76,21 @@ vi.mock("@/services/currencies.service", () => ({
   },
 }));
 
+vi.mock("@/services/pay-bands.service", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/services/pay-bands.service")
+  >("@/services/pay-bands.service");
+  return {
+    ...actual,
+    payBandsService: {
+      list: (...args: unknown[]) => mockPayBandsList(...args),
+      create: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+    },
+  };
+});
+
 const SAMPLE_ORG_LEVELS = [
   {
     id: "ol-1",
@@ -99,6 +115,7 @@ describe("PayBandsWorkspace", () => {
     vi.clearAllMocks();
     mockSearchParams = new URLSearchParams();
     mockList.mockResolvedValue(SAMPLE_ORG_LEVELS);
+    mockPayBandsList.mockResolvedValue([]);
     mockJobGroupsList.mockResolvedValue([
       {
         id: "jg-1",
@@ -321,5 +338,60 @@ describe("PayBandsWorkspace", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+  });
+
+  it("hydrates from Server Component initialData without firing initial client list fetches", () => {
+    mockSearchParams = new URLSearchParams("tab=pay-bands");
+
+    render(
+      <PayBandsWorkspace
+        initialData={{
+          payBands: [
+            {
+              id: "pb-1",
+              orgLevelId: "ol-1",
+              jobGroupId: "jg-1",
+              minBasePayUsd: 100000,
+              midBasePayUsd: 125000,
+              maxBasePayUsd: 150000,
+              orgLevel: {
+                id: "ol-1",
+                code: "IC4",
+                name: "Senior Engineer",
+                rankOrder: 4,
+              },
+              jobGroup: {
+                id: "jg-1",
+                code: "ENG",
+                name: "Engineering",
+              },
+              createdAt: "2026-01-01T00:00:00.000Z",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+          orgLevels: SAMPLE_ORG_LEVELS,
+          jobGroups: [
+            {
+              id: "jg-1",
+              code: "ENG",
+              name: "Engineering",
+              description: null,
+              createdAt: "2026-01-01T00:00:00.000Z",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+          locations: [],
+          currencies: [],
+        }}
+      />
+    );
+
+    expect(screen.getByTestId("pay-bands-count")).toHaveTextContent("1");
+    expect(screen.getByTestId("org-levels-count")).toHaveTextContent("2");
+    expect(screen.getByText("IC4")).toBeInTheDocument();
+    expect(mockPayBandsList).not.toHaveBeenCalled();
+    expect(mockList).not.toHaveBeenCalled();
+    expect(mockJobGroupsList).not.toHaveBeenCalled();
+    expect(mockLocationsList).not.toHaveBeenCalled();
   });
 });

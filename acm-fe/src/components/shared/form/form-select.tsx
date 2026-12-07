@@ -43,6 +43,7 @@ export interface FormSelectProps<
   size?: "sm" | "default";
   className?: string;
   containerClassName?: string;
+  "aria-label"?: string;
 }
 
 export function FormSelect<
@@ -65,6 +66,7 @@ export function FormSelect<
   size = "default",
   className,
   containerClassName,
+  "aria-label": ariaLabel,
 }: FormSelectProps<TFieldValues, TName>) {
   const generatedId = React.useId();
   const fieldId = id ?? name ?? generatedId;
@@ -82,6 +84,7 @@ export function FormSelect<
 
     return (
       <Select
+        items={options}
         value={currentValue}
         defaultValue={currentValue === undefined ? defaultValue : undefined}
         onValueChange={(val) => handleChange(val ?? "")}
@@ -90,6 +93,7 @@ export function FormSelect<
         <SelectTrigger
           id={fieldId}
           size={size}
+          aria-label={ariaLabel}
           aria-invalid={Boolean(resolvedError) || undefined}
           aria-describedby={describedBy}
           className={cn("w-full", className)}
