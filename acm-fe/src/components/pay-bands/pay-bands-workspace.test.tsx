@@ -12,6 +12,10 @@ const mockCreate = vi.fn();
 const mockUpdate = vi.fn();
 const mockRemove = vi.fn();
 
+const mockJobGroupsList = vi.fn();
+const mockLocationsList = vi.fn();
+const mockCurrenciesList = vi.fn();
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     replace: mockReplace,
@@ -34,6 +38,42 @@ vi.mock("@/services/org-levels.service", async () => {
     },
   };
 });
+
+vi.mock("@/services/job-groups.service", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/services/job-groups.service")
+  >("@/services/job-groups.service");
+  return {
+    ...actual,
+    jobGroupsService: {
+      list: (...args: unknown[]) => mockJobGroupsList(...args),
+      create: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+    },
+  };
+});
+
+vi.mock("@/services/locations.service", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/services/locations.service")
+  >("@/services/locations.service");
+  return {
+    ...actual,
+    locationsService: {
+      list: (...args: unknown[]) => mockLocationsList(...args),
+      create: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+    },
+  };
+});
+
+vi.mock("@/services/currencies.service", () => ({
+  currenciesService: {
+    list: (...args: unknown[]) => mockCurrenciesList(...args),
+  },
+}));
 
 const SAMPLE_ORG_LEVELS = [
   {
@@ -59,16 +99,46 @@ describe("PayBandsWorkspace", () => {
     vi.clearAllMocks();
     mockSearchParams = new URLSearchParams();
     mockList.mockResolvedValue(SAMPLE_ORG_LEVELS);
+    mockJobGroupsList.mockResolvedValue([
+      {
+        id: "jg-1",
+        code: "ENG",
+        name: "Engineering",
+        description: "Software engineering",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]);
+    mockLocationsList.mockResolvedValue([
+      {
+        id: "loc-1",
+        country: "India",
+        payMultiplier: 0.45,
+        currencyCode: "INR",
+        currency: {
+          code: "INR",
+          name: "Indian Rupee",
+          symbol: "₹",
+          usdExchangeRate: 83.5,
+        },
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]);
+    mockCurrenciesList.mockResolvedValue([
+      { code: "INR", name: "Indian Rupee", symbol: "₹", usdExchangeRate: 83.5 },
+      { code: "USD", name: "US Dollar", symbol: "$", usdExchangeRate: 1 },
+    ]);
   });
 
-  it("renders summary bento cards with live org levels count and defaults to Org Levels tab", async () => {
+  it("renders summary bento cards with live counts and defaults to Org Levels tab", async () => {
     render(<PayBandsWorkspace />);
 
     expect(
       await screen.findByTestId("org-levels-count")
     ).toHaveTextContent("2");
-    expect(screen.getByTestId("job-groups-count")).toHaveTextContent("0");
-    expect(screen.getByTestId("locations-count")).toHaveTextContent("0");
+    expect(await screen.findByTestId("job-groups-count")).toHaveTextContent("1");
+    expect(await screen.findByTestId("locations-count")).toHaveTextContent("1");
 
     expect(screen.getByRole("tab", { name: "Org levels" })).toHaveAttribute(
       "aria-selected",
@@ -101,20 +171,19 @@ describe("PayBandsWorkspace", () => {
   });
 
   it("selects tab from URL searchParams and fetches count without search on non-org-levels tab", async () => {
-    mockSearchParams = new URLSearchParams("tab=job-groups&search=Senior+Engineer");
+    mockSearchParams = new URLSearchParams("tab=job-groups&search=ENG");
     render(<PayBandsWorkspace />);
 
     await waitFor(() => {
       expect(mockList).toHaveBeenCalledWith();
+      expect(mockJobGroupsList).toHaveBeenCalledWith("ENG");
     });
 
     expect(screen.getByRole("tab", { name: "Job groups" })).toHaveAttribute(
       "aria-selected",
       "true"
     );
-    expect(
-      screen.getByText(/job groups management will be enabled/i)
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add job group/i })).toBeInTheDocument();
   });
 
   it("validates Add Org Level form, displays 409 server error alert, and creates on valid submit", async () => {

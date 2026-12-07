@@ -3,18 +3,15 @@
 import * as React from "react";
 import { Briefcase, Layers, MapPin } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  AccentTile,
-  BentoCard,
-  InnerPanel,
-} from "@/components/shared/bento-card";
+import { AccentTile, BentoCard } from "@/components/shared/bento-card";
 import { Typography } from "@/components/shared/typography";
-import { getApiErrorMessage } from "@/lib/api-client";
-import { orgLevelsService, type OrgLevel } from "@/services/org-levels.service";
 import { cn } from "cn";
+import { JobGroupsTab } from "./job-groups-tab";
+import { LocationsTab } from "./locations-tab";
 import { OrgLevelsTab } from "./org-levels-tab";
+import { type PayBandsTab, usePayBandsData } from "./use-pay-bands-data";
 
-export type PayBandsTab = "org-levels" | "job-groups" | "locations";
+export type { PayBandsTab };
 
 const TABS: Array<{ id: PayBandsTab; label: string }> = [
   { id: "org-levels", label: "Org levels" },
@@ -43,41 +40,15 @@ export function PayBandsWorkspace() {
     setSearchInput(urlSearch);
   }
 
-  const [orgLevels, setOrgLevels] = React.useState<OrgLevel[]>([]);
-  const [totalOrgLevelsCount, setTotalOrgLevelsCount] = React.useState<number | null>(null);
-  const [loading, setLoading] = React.useState<boolean>(true);
-  const [error, setError] = React.useState<string | null>(null);
-
-  const loadOrgLevels = React.useCallback(async (searchQuery: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const trimmed = searchQuery.trim();
-      const [filtered, all] = await Promise.all([
-        orgLevelsService.list(trimmed),
-        trimmed ? orgLevelsService.list() : Promise.resolve(null),
-      ]);
-      setOrgLevels(filtered);
-      setTotalOrgLevelsCount(all ? all.length : filtered.length);
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to load org levels right now."));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    if (activeTab === "org-levels") {
-      void loadOrgLevels(urlSearch);
-    } else if (totalOrgLevelsCount === null) {
-      orgLevelsService
-        .list()
-        .then((all) => setTotalOrgLevelsCount(all.length))
-        .catch(() => {
-          // Summary card falls back to 0 if initial count fetch fails on another tab
-        });
-    }
-  }, [activeTab, loadOrgLevels, totalOrgLevelsCount, urlSearch]);
+  const {
+    orgLevelsState,
+    jobGroupsState,
+    locationsState,
+    currencies,
+    refreshOrgLevels,
+    refreshJobGroups,
+    refreshLocations,
+  } = usePayBandsData(activeTab, urlSearch);
 
   function updateUrlParams(nextTab: PayBandsTab, nextSearch: string) {
     const params = new URLSearchParams();
@@ -129,7 +100,7 @@ export function PayBandsWorkspace() {
             tabular
             data-testid="org-levels-count"
           >
-            {totalOrgLevelsCount ?? 0}
+            {orgLevelsState.totalCount ?? 0}
           </Typography>
         </BentoCard>
 
@@ -143,8 +114,13 @@ export function PayBandsWorkspace() {
             </AccentTile>
           }
         >
-          <Typography as="p" variant="stat" tabular data-testid="job-groups-count">
-            0
+          <Typography
+            as="p"
+            variant="stat"
+            tabular
+            data-testid="job-groups-count"
+          >
+            {jobGroupsState.totalCount ?? 0}
           </Typography>
         </BentoCard>
 
@@ -158,8 +134,13 @@ export function PayBandsWorkspace() {
             </AccentTile>
           }
         >
-          <Typography as="p" variant="stat" tabular data-testid="locations-count">
-            0
+          <Typography
+            as="p"
+            variant="stat"
+            tabular
+            data-testid="locations-count"
+          >
+            {locationsState.totalCount ?? 0}
           </Typography>
         </BentoCard>
       </section>
@@ -201,12 +182,12 @@ export function PayBandsWorkspace() {
             aria-labelledby="tab-org-levels"
           >
             <OrgLevelsTab
-              orgLevels={orgLevels}
-              loading={loading}
-              error={error}
+              orgLevels={orgLevelsState.items}
+              loading={orgLevelsState.loading}
+              error={orgLevelsState.error}
               searchValue={searchInput}
               onSearchChange={handleSearchChange}
-              onRefresh={() => loadOrgLevels(urlSearch)}
+              onRefresh={refreshOrgLevels}
             />
           </div>
         )}
@@ -217,14 +198,14 @@ export function PayBandsWorkspace() {
             id="panel-job-groups"
             aria-labelledby="tab-job-groups"
           >
-            <BentoCard
-              title="Job groups"
-              description="Compensation job families and descriptions."
-            >
-              <InnerPanel className="text-sm text-text-2">
-                Job Groups management will be enabled here in the next step.
-              </InnerPanel>
-            </BentoCard>
+            <JobGroupsTab
+              jobGroups={jobGroupsState.items}
+              loading={jobGroupsState.loading}
+              error={jobGroupsState.error}
+              searchValue={searchInput}
+              onSearchChange={handleSearchChange}
+              onRefresh={refreshJobGroups}
+            />
           </div>
         )}
 
@@ -234,14 +215,15 @@ export function PayBandsWorkspace() {
             id="panel-locations"
             aria-labelledby="tab-locations"
           >
-            <BentoCard
-              title="Locations"
-              description="Country pay multipliers and local currency links."
-            >
-              <InnerPanel className="text-sm text-text-2">
-                Locations management will be enabled here in the next step.
-              </InnerPanel>
-            </BentoCard>
+            <LocationsTab
+              locations={locationsState.items}
+              currencies={currencies}
+              loading={locationsState.loading}
+              error={locationsState.error}
+              searchValue={searchInput}
+              onSearchChange={handleSearchChange}
+              onRefresh={refreshLocations}
+            />
           </div>
         )}
       </div>

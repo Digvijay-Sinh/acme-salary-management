@@ -5,6 +5,7 @@ import {
   InferAttributes,
   InferCreationAttributes,
   Model,
+  NonAttribute,
   Sequelize,
 } from 'sequelize';
 import { Currency } from './Currency';
@@ -17,6 +18,7 @@ export class Location extends Model<
   declare country: string;
   declare payMultiplier: string;
   declare currencyCode: ForeignKey<Currency['code']>;
+  declare currency?: NonAttribute<Currency>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare deletedAt: CreationOptional<Date | null>;
