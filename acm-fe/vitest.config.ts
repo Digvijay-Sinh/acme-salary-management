@@ -10,6 +10,7 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     clearMocks: true,
+    reporters: ['verbose'],
   },
   resolve: {
     alias: {
