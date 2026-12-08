@@ -68,7 +68,7 @@ describe("ProtectedShell", () => {
     );
     expect(screen.getByRole("link", { name: /add employee/i })).toHaveAttribute(
       "href",
-      "/employees?action=add"
+      "/employees/new"
     );
     expect(screen.getByText("Page body")).toBeInTheDocument();
   });

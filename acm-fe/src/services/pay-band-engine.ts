@@ -92,3 +92,12 @@ export function computeBandSpreadPercent(
   }
   return Math.max(0, Math.round(((maxBasePayUsd - minBasePayUsd) / minBasePayUsd) * 100));
 }
+
+export function mapBandStatusToChip(
+  status: PayBandStatus | null
+): { status: "below-band" | "within-band" | "above-band" | "neutral"; label?: string } {
+  if (status === "BELOW") return { status: "below-band" };
+  if (status === "WITHIN") return { status: "within-band" };
+  if (status === "ABOVE") return { status: "above-band" };
+  return { status: "neutral", label: "No band" };
+}

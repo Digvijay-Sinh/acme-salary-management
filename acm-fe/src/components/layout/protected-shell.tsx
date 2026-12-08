@@ -150,7 +150,7 @@ export function ProtectedShell({ children }: { children: React.ReactNode }) {
             <ThemeToggle />
 
             <Link
-              href="/employees?action=add"
+              href="/employees/new"
               className={buttonVariants({ variant: "default", size: "sm" })}
             >
               <UserPlus aria-hidden="true" />

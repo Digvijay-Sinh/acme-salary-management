@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { Department } from '../models/Department';
 
 const DEPARTMENT_ATTRIBUTES = [
@@ -27,6 +27,13 @@ export const departmentRepository = {
       order: [['name', 'ASC']],
       limit,
       offset,
+    });
+  },
+
+  async findById(id: string, transaction?: Transaction): Promise<Department | null> {
+    return Department.findByPk(id, {
+      attributes: [...DEPARTMENT_ATTRIBUTES],
+      transaction,
     });
   },
 };

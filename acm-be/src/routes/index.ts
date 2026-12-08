@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRoutes from './auth.routes';
 import currencyRoutes from './currency.routes';
 import departmentRoutes from './department.routes';
+import employeeRoutes from './employee.routes';
 import jobGroupRoutes from './jobGroup.routes';
 import locationRoutes from './location.routes';
 import orgLevelRoutes from './orgLevel.routes';
@@ -16,5 +17,6 @@ router.use('/org-levels', orgLevelRoutes);
 router.use('/job-groups', jobGroupRoutes);
 router.use('/locations', locationRoutes);
 router.use('/pay-bands', payBandRoutes);
+router.use('/employees', employeeRoutes);
 
 export default router;

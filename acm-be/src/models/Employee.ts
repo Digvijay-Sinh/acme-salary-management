@@ -5,9 +5,11 @@ import {
   InferAttributes,
   InferCreationAttributes,
   Model,
+  NonAttribute,
   Sequelize,
 } from 'sequelize';
 import { Department } from './Department';
+import type { EmployeeSalaryDetail } from './EmployeeSalaryDetail';
 import { JobGroup } from './JobGroup';
 import { Location } from './Location';
 import { OrgLevel } from './OrgLevel';
@@ -20,6 +22,7 @@ export class Employee extends Model<
   declare employeeCode: string;
   declare fullName: string;
   declare email: CreationOptional<string | null>;
+  declare jobTitle: CreationOptional<string | null>;
   declare departmentId: ForeignKey<Department['id']>;
   declare orgLevelId: ForeignKey<OrgLevel['id']>;
   declare jobGroupId: ForeignKey<JobGroup['id']>;
@@ -27,6 +30,11 @@ export class Employee extends Model<
   declare status: CreationOptional<'ACTIVE' | 'LEFT'>;
   declare joinedAt: CreationOptional<string | null>;
   declare leftAt: CreationOptional<string | null>;
+  declare department?: NonAttribute<Department>;
+  declare orgLevel?: NonAttribute<OrgLevel>;
+  declare jobGroup?: NonAttribute<JobGroup>;
+  declare location?: NonAttribute<Location>;
+  declare salaryDetails?: NonAttribute<EmployeeSalaryDetail[]>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare deletedAt: CreationOptional<Date | null>;
@@ -50,6 +58,10 @@ export function initEmployeeModel(sequelize: Sequelize): typeof Employee {
       },
       email: {
         type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      jobTitle: {
+        type: DataTypes.STRING(150),
         allowNull: true,
       },
       departmentId: {
