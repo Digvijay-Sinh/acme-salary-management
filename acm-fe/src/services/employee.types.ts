@@ -11,6 +11,55 @@ import type { OrgLevel } from "@/services/org-levels.service";
 import type { PayBand } from "@/services/pay-bands.service";
 
 export type EmployeeStatus = "ACTIVE" | "LEFT";
+export type EmployeeStatusFilter = "active" | "left" | "all";
+export type EmployeeBandFilter = "below" | "within" | "above";
+export type EmployeeSortBy =
+  | "name"
+  | "employeeCode"
+  | "salary"
+  | "level"
+  | "joinedAt"
+  | "createdAt";
+export type EmployeeSortOrder = "asc" | "desc";
+
+export interface EmployeeDirectoryQuery {
+  search: string;
+  country: string;
+  department: string;
+  level: string;
+  status: EmployeeStatusFilter;
+  band: EmployeeBandFilter | "";
+  sortBy: EmployeeSortBy;
+  sortOrder: EmployeeSortOrder;
+  page: number;
+  pageSize: 25 | 50 | 100;
+}
+
+export interface EmployeePagination {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+}
+
+export interface EmployeeBandCounts {
+  all: number;
+  within: number;
+  below: number;
+  above: number;
+}
+
+export interface EmployeeDirectorySummary {
+  activeCount: number;
+  leftCount: number;
+  bandCounts: EmployeeBandCounts;
+}
+
+export interface EmployeeDirectoryResponse {
+  employees: Employee[];
+  pagination: EmployeePagination;
+  summary: EmployeeDirectorySummary;
+}
 
 export interface EmployeeCurrencySummary {
   code: string;

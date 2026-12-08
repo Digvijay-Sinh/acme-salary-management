@@ -1,6 +1,16 @@
 import { LocalPayBand, PayBandStatus, PayBandThird } from '../domain/payBandEngine';
 
 export type EmployeeStatus = 'ACTIVE' | 'LEFT';
+export type EmployeeStatusFilter = EmployeeStatus | 'ALL';
+export type EmployeeBandFilter = PayBandStatus;
+export type EmployeeSortBy =
+  | 'name'
+  | 'employeeCode'
+  | 'salary'
+  | 'level'
+  | 'joinedAt'
+  | 'createdAt';
+export type EmployeeSortOrder = 'asc' | 'desc';
 
 export interface CreateEmployeeInput {
   employeeCode: string;
@@ -35,9 +45,42 @@ export interface UpdateEmployeeInput {
 }
 
 export interface ListEmployeesQuery {
-  status?: EmployeeStatus;
-  limit?: number;
-  offset?: number;
+  search?: string;
+  country?: string;
+  department?: string;
+  level?: string;
+  band?: EmployeeBandFilter;
+  status?: EmployeeStatusFilter;
+  sortBy?: EmployeeSortBy;
+  sortOrder?: EmployeeSortOrder;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface EmployeePaginationDto {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+}
+
+export interface EmployeeBandCountsDto {
+  all: number;
+  within: number;
+  below: number;
+  above: number;
+}
+
+export interface EmployeeSummaryDto {
+  activeCount: number;
+  leftCount: number;
+  bandCounts: EmployeeBandCountsDto;
+}
+
+export interface ListEmployeesResult {
+  employees: EmployeeDto[];
+  pagination: EmployeePaginationDto;
+  summary: EmployeeSummaryDto;
 }
 
 export interface EmployeeSalaryDetailDto {

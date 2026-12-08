@@ -110,9 +110,27 @@ const BASE_EMPLOYEE_FIELDS = {
 
 export const listEmployeesValidation: ValidationSchemas = {
   query: Joi.object({
-    status: Joi.string().valid('ACTIVE', 'LEFT').optional(),
-    limit: Joi.number().integer().min(1).max(100).default(100),
-    offset: Joi.number().integer().min(0).default(0),
+    search: Joi.string().trim().max(150).allow('').optional(),
+    country: Joi.string().trim().max(150).allow('').optional(),
+    department: Joi.string().trim().max(150).allow('').optional(),
+    level: Joi.string().trim().max(100).allow('').optional(),
+    band: Joi.string()
+      .trim()
+      .uppercase()
+      .valid('BELOW', 'WITHIN', 'ABOVE', '')
+      .optional(),
+    status: Joi.string()
+      .trim()
+      .uppercase()
+      .valid('ACTIVE', 'LEFT', 'ALL', '')
+      .default('ACTIVE'),
+    sortBy: Joi.string()
+      .trim()
+      .valid('name', 'employeeCode', 'salary', 'level', 'joinedAt', 'createdAt')
+      .default('createdAt'),
+    sortOrder: Joi.string().trim().lowercase().valid('asc', 'desc').optional(),
+    page: Joi.number().integer().min(1).default(1),
+    pageSize: Joi.number().integer().min(1).max(100).default(25),
   }),
   options: STRICT_OPTIONS,
 };

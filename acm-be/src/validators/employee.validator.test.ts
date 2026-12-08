@@ -91,16 +91,50 @@ describe('employee.validator', () => {
   });
 
   describe('listEmployeesValidation & employeeIdValidation', () => {
-    it('applies pagination defaults and validates status filter', () => {
+    it('applies pagination defaults and validates directory query filters', () => {
       const result = listEmployeesValidation.query!.validate({});
       expect(result.error).toBeUndefined();
-      expect(result.value).toEqual({ limit: 100, offset: 0 });
+      expect(result.value).toEqual({
+        status: 'ACTIVE',
+        sortBy: 'createdAt',
+        page: 1,
+        pageSize: 25,
+      });
+
+      const validFull = listEmployeesValidation.query!.validate({
+        search: '  elena  ',
+        country: 'Germany',
+        department: 'ENG',
+        level: 'L4',
+        band: 'below',
+        status: 'all',
+        sortBy: 'salary',
+        sortOrder: 'desc',
+        page: 2,
+        pageSize: 50,
+      });
+      expect(validFull.error).toBeUndefined();
+      expect(validFull.value).toEqual({
+        search: 'elena',
+        country: 'Germany',
+        department: 'ENG',
+        level: 'L4',
+        band: 'BELOW',
+        status: 'ALL',
+        sortBy: 'salary',
+        sortOrder: 'desc',
+        page: 2,
+        pageSize: 50,
+      });
 
       expect(
-        listEmployeesValidation.query!.validate({ status: 'ACTIVE' }).error
-      ).toBeUndefined();
-      expect(
         listEmployeesValidation.query!.validate({ status: 'UNKNOWN' }).error
+      ).toBeDefined();
+      expect(
+        listEmployeesValidation.query!.validate({ band: 'INVALID' }).error
+      ).toBeDefined();
+      expect(
+        listEmployeesValidation.query!.validate({ pageSize: 200 }).error
       ).toBeDefined();
     });
 

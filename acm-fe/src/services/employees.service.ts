@@ -1,19 +1,42 @@
 import { z } from "zod";
 import { apiFetch } from "@/lib/api-client";
+import {
+  buildDirectoryApiQueryString,
+  buildDirectorySearchParams,
+  DEFAULT_DIRECTORY_QUERY,
+  parseDirectoryQueryFromSearchParams,
+} from "./employee-directory-query";
 import type {
   CreateEmployeePayload,
   Employee,
-  EmployeeSalaryDetail,
+  EmployeeDirectoryQuery,
+  EmployeeDirectoryResponse,
   EmployeeStatus,
   UpdateEmployeePayload,
 } from "./employee.types";
 
+export {
+  buildDirectoryApiQueryString,
+  buildDirectorySearchParams,
+  DEFAULT_DIRECTORY_QUERY,
+  parseDirectoryQueryFromSearchParams,
+};
+
 export type {
   CreateEmployeePayload,
   Employee,
+  EmployeeBandCounts,
+  EmployeeBandFilter,
+  EmployeeDirectoryQuery,
+  EmployeeDirectoryResponse,
+  EmployeeDirectorySummary,
   EmployeeMastersData,
+  EmployeePagination,
   EmployeeSalaryDetail,
+  EmployeeSortBy,
+  EmployeeSortOrder,
   EmployeeStatus,
+  EmployeeStatusFilter,
   UpdateEmployeePayload,
 } from "./employee.types";
 
@@ -140,10 +163,6 @@ export function computeUsdEquivalent(
   return Math.round((localAmount / usdExchangeRate) * 100) / 100;
 }
 
-interface EmployeesListResponse {
-  employees: Employee[];
-}
-
 interface EmployeeResponse {
   employee: Employee;
 }
@@ -151,10 +170,21 @@ interface EmployeeResponse {
 export const employeesService = {
   async list(status?: EmployeeStatus): Promise<Employee[]> {
     const qs = status ? `?status=${encodeURIComponent(status)}` : "";
-    const data = await apiFetch<EmployeesListResponse>(`/employees${qs}`, {
+    const data = await apiFetch<EmployeeDirectoryResponse>(`/employees${qs}`, {
       method: "GET",
     });
     return data.employees;
+  },
+
+  async listDirectory(
+    query: EmployeeDirectoryQuery,
+    signal?: AbortSignal
+  ): Promise<EmployeeDirectoryResponse> {
+    const qs = buildDirectoryApiQueryString(query);
+    return apiFetch<EmployeeDirectoryResponse>(`/employees${qs}`, {
+      method: "GET",
+      signal,
+    });
   },
 
   async getById(id: string): Promise<Employee> {

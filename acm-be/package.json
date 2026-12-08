@@ -14,7 +14,8 @@
     "db:migrate:undo": "npx sequelize-cli db:migrate:undo",
     "db:migrate:status": "npx sequelize-cli db:migrate:status",
     "db:seed:hr": "tsx src/db/seedHrEmployee.ts",
-    "db:seed:baseline": "tsx src/db/seedBaseline.ts"
+    "db:seed:baseline": "tsx src/db/seedBaseline.ts",
+    "db:seed:10k": "tsx src/db/seed10k.ts"
   },
   "keywords": [],
   "author": "",

@@ -2,143 +2,131 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Pencil, UserMinus, UserPlus, Users } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { UserPlus, Users } from "lucide-react";
 import { BentoCard } from "@/components/shared/bento-card";
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
-import { StatusChip } from "@/components/shared/status-chip";
+import { DataTable } from "@/components/shared/data-table";
 import { Button, buttonVariants } from "@/components/ui/button";
+import type { Department } from "@/services/departments.service";
 import {
-  computeUsdEquivalent,
+  DEFAULT_DIRECTORY_QUERY,
+  parseDirectoryQueryFromSearchParams,
   type Employee,
+  type EmployeeDirectoryQuery,
+  type EmployeeDirectoryResponse,
+  type EmployeeSortBy,
 } from "@/services/employees.service";
-import {
-  mapBandStatusToChip,
-} from "@/services/pay-band-engine";
-import { formatBandCurrency } from "@/services/pay-bands.service";
+import type { Location } from "@/services/locations.service";
+import type { OrgLevel } from "@/services/org-levels.service";
+import { EmployeesFilterBar } from "./employees-filter-bar";
+import { EmployeesPaginationFooter } from "./employees-pagination-footer";
+import { buildEmployeeColumns } from "./employees-table-columns";
 import { MarkLeftDialog } from "./mark-left-dialog";
+import {
+  buildFallbackDirectoryData,
+  useEmployeeDirectory,
+} from "./use-employee-directory";
 
 export interface EmployeesListWorkspaceProps {
+  initialData?: EmployeeDirectoryResponse;
+  initialQuery?: EmployeeDirectoryQuery;
   initialEmployees?: Employee[];
+  countries?: Location[];
+  departments?: Department[];
+  orgLevels?: OrgLevel[];
 }
 
 export function EmployeesListWorkspace({
+  initialData,
+  initialQuery,
   initialEmployees = [],
+  countries = [],
+  departments = [],
+  orgLevels = [],
 }: EmployeesListWorkspaceProps) {
   const router = useRouter();
-  const [employees, setEmployees] = React.useState<Employee[]>(initialEmployees);
+  const searchParams = useSearchParams();
+
+  const resolvedInitialQuery = React.useMemo(
+    () =>
+      initialQuery ??
+      parseDirectoryQueryFromSearchParams(
+        searchParams ?? new URLSearchParams()
+      ),
+    [initialQuery, searchParams]
+  );
+
+  const resolvedInitialData = React.useMemo(
+    () => initialData ?? buildFallbackDirectoryData(initialEmployees),
+    [initialData, initialEmployees]
+  );
+
+  const { query, directory, setDirectory, isLoading, errorMessage, runQuery } =
+    useEmployeeDirectory(resolvedInitialData, resolvedInitialQuery);
+
+  const [searchInput, setSearchInput] = React.useState(
+    resolvedInitialQuery.search
+  );
   const [markLeftTarget, setMarkLeftTarget] = React.useState<Employee | null>(
     null
   );
+  const searchTimerRef = React.useRef<number | null>(null);
 
-  const columns: DataTableColumn<Employee>[] = [
-    {
-      key: "employee",
-      header: "Employee",
-      cell: (row) => (
-        <div className="flex flex-col">
-          <Link
-            href={`/employees/${row.id}`}
-            className="text-sm font-medium text-text hover:text-purple hover:underline"
-          >
-            {row.fullName}
-          </Link>
-          <span className="fs-2xs text-text-3 tabular-nums">
-            {row.employeeCode}
-            {row.jobTitle ? ` · ${row.jobTitle}` : ""}
-          </span>
-        </div>
-      ),
+  React.useEffect(() => {
+    return () => {
+      if (searchTimerRef.current !== null) {
+        window.clearTimeout(searchTimerRef.current);
+      }
+    };
+  }, []);
+
+  function handleSearchChange(nextValue: string) {
+    setSearchInput(nextValue);
+    if (searchTimerRef.current !== null) {
+      window.clearTimeout(searchTimerRef.current);
+    }
+    const trimmed = nextValue.trim();
+    searchTimerRef.current = window.setTimeout(() => {
+      void runQuery({ ...query, search: trimmed, page: 1 });
+    }, 250);
+  }
+
+  const handleSort = React.useCallback(
+    (column: EmployeeSortBy) => {
+      const nextOrder =
+        query.sortBy === column
+          ? query.sortOrder === "asc"
+            ? "desc"
+            : "asc"
+          : "asc";
+      void runQuery({ ...query, sortBy: column, sortOrder: nextOrder, page: 1 });
     },
-    {
-      key: "org",
-      header: "Country & dept",
-      cell: (row) => (
-        <div className="flex flex-col">
-          <span className="text-sm text-text">{row.location.country}</span>
-          <span className="fs-2xs text-text-2">{row.department.name}</span>
-        </div>
-      ),
-    },
-    {
-      key: "level",
-      header: "Level",
-      cell: (row) => (
-        <span className="text-xs text-text">{row.orgLevel.code}</span>
-      ),
-    },
-    {
-      key: "salary",
-      header: "Yearly salary",
-      cell: (row) => {
-        const sal = row.currentSalary;
-        if (!sal) return <span className="text-xs text-text-3">—</span>;
-        const symbol =
-          sal.currency?.symbol ?? row.location.currency?.symbol ?? "";
-        const usdRate =
-          sal.currency?.usdExchangeRate ??
-          row.location.currency?.usdExchangeRate ??
-          1;
-        const usdEquiv = computeUsdEquivalent(sal.totalPay, usdRate);
-        return (
-          <div className="flex flex-col tabular-nums">
-            <span className="text-sm font-medium text-text">
-              {formatBandCurrency(sal.totalPay, symbol)} {sal.currencyCode}
-            </span>
-            <span className="fs-2xs text-text-2">
-              {formatBandCurrency(usdEquiv, "$")} USD
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      key: "band",
-      header: "Pay band",
-      cell: (row) => {
-        const chip = mapBandStatusToChip(row.bandStatus);
-        return <StatusChip status={chip.status} label={chip.label} />;
-      },
-    },
-    {
-      key: "status",
-      header: "Status",
-      cell: (row) =>
-        row.status === "ACTIVE" ? (
-          <StatusChip status="active" label="Active" />
-        ) : (
-          <StatusChip status="neutral" label="Left" />
-        ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "right",
-      cell: (row) => (
-        <div className="inline-flex items-center justify-end gap-unit-1">
-          <Link
-            href={`/employees/${row.id}`}
-            aria-label={`View or edit ${row.fullName}`}
-            className={buttonVariants({ variant: "outline", size: "icon-sm" })}
-          >
-            <Pencil aria-hidden="true" />
-          </Link>
-          {row.status === "ACTIVE" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={`Mark ${row.fullName} as left`}
-              className="text-orange hover:bg-orange/14"
-              onClick={() => setMarkLeftTarget(row)}
-            >
-              <UserMinus aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-      ),
-    },
-  ];
+    [query, runQuery]
+  );
+
+  function handleClearFilters() {
+    if (searchTimerRef.current !== null) {
+      window.clearTimeout(searchTimerRef.current);
+    }
+    setSearchInput("");
+    void runQuery({ ...DEFAULT_DIRECTORY_QUERY });
+  }
+
+  const columns = buildEmployeeColumns({
+    query,
+    onSort: handleSort,
+    onMarkLeft: setMarkLeftTarget,
+  });
+
+  const { employees, pagination, summary } = directory;
+  const hasActiveFilters = Boolean(
+    query.search ||
+      query.country ||
+      query.department ||
+      query.level ||
+      query.band ||
+      query.status !== "active"
+  );
 
   return (
     <div className="flex flex-col gap-unit-4">
@@ -146,8 +134,11 @@ export function EmployeesListWorkspace({
         <div className="flex flex-col gap-unit-1">
           <h1 className="fs-lg text-text">Employees</h1>
           <p className="text-xs text-text-2 tabular-nums">
-            {employees.length} employee{employees.length === 1 ? "" : "s"} in
-            directory
+            {summary.activeCount.toLocaleString()} active people across{" "}
+            {countries.length || 1} countr
+            {countries.length === 1 ? "y" : "ies"} ·{" "}
+            {summary.leftCount.toLocaleString()} marked as left (history
+            preserved)
           </p>
         </div>
         <Link
@@ -159,30 +150,82 @@ export function EmployeesListWorkspace({
         </Link>
       </div>
 
-      <BentoCard>
+      <EmployeesFilterBar
+        query={query}
+        searchValue={searchInput}
+        countries={countries}
+        departments={departments}
+        orgLevels={orgLevels}
+        bandCounts={summary.bandCounts}
+        onSearchChange={handleSearchChange}
+        onCountryChange={(country) =>
+          void runQuery({ ...query, country, page: 1 })
+        }
+        onDepartmentChange={(department) =>
+          void runQuery({ ...query, department, page: 1 })
+        }
+        onLevelChange={(level) => void runQuery({ ...query, level, page: 1 })}
+        onStatusChange={(status) => void runQuery({ ...query, status, page: 1 })}
+        onBandChange={(band) => void runQuery({ ...query, band, page: 1 })}
+        onClearFilters={handleClearFilters}
+      />
+
+      <BentoCard contentClassName="flex flex-col gap-unit-4">
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-control border border-orange/30 bg-orange/14 px-unit-3 py-unit-2 text-xs text-orange-ink dark:text-orange"
+          >
+            {errorMessage}
+          </div>
+        )}
+
         {employees.length === 0 ? (
-          <div className="flex flex-col items-center gap-unit-2 py-unit-6 text-center">
+          <div className="flex flex-col items-center gap-unit-2 py-unit-8 text-center">
             <Users className="size-6 text-text-3" aria-hidden="true" />
             <p className="text-sm font-medium text-text">No employees found</p>
             <p className="text-xs text-text-2">
-              Add your first employee to check pay bands and track salary
-              history.
+              {hasActiveFilters
+                ? "Try adjusting your search or filter criteria."
+                : "Add your first employee to check pay bands and track salary history."}
             </p>
-            <Link
-              href="/employees/new"
-              className={buttonVariants({ variant: "default", size: "sm" })}
-            >
-              <UserPlus aria-hidden="true" />
-              <span>Add employee</span>
-            </Link>
+            {hasActiveFilters ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleClearFilters}
+              >
+                Clear filters
+              </Button>
+            ) : (
+              <Link
+                href="/employees/new"
+                className={buttonVariants({ variant: "default", size: "sm" })}
+              >
+                <UserPlus aria-hidden="true" />
+                <span>Add employee</span>
+              </Link>
+            )}
           </div>
         ) : (
-          <DataTable
-            columns={columns}
-            data={employees}
-            getRowId={(row) => row.id}
-          />
+          <div className={isLoading ? "opacity-60 bento-transition" : undefined}>
+            <DataTable
+              columns={columns}
+              data={employees}
+              getRowId={(row) => row.id}
+            />
+          </div>
         )}
+
+        <EmployeesPaginationFooter
+          pagination={pagination}
+          statusFilter={query.status}
+          onPageChange={(page) => void runQuery({ ...query, page })}
+          onPageSizeChange={(pageSize) =>
+            void runQuery({ ...query, pageSize, page: 1 })
+          }
+        />
       </BentoCard>
 
       <MarkLeftDialog
@@ -192,9 +235,17 @@ export function EmployeesListWorkspace({
           if (!open) setMarkLeftTarget(null);
         }}
         onMarkedAsLeft={(updated) => {
-          setEmployees((prev) =>
-            prev.map((emp) => (emp.id === updated.id ? updated : emp))
-          );
+          setDirectory((prev) => ({
+            ...prev,
+            employees: prev.employees.map((emp) =>
+              emp.id === updated.id ? updated : emp
+            ),
+            summary: {
+              ...prev.summary,
+              activeCount: Math.max(0, prev.summary.activeCount - 1),
+              leftCount: prev.summary.leftCount + 1,
+            },
+          }));
           router.refresh();
         }}
       />

@@ -10,8 +10,8 @@ import { sendSuccess } from '../utils/apiResponse';
 export const employeeController = {
   async list(req: Request, res: Response): Promise<Response> {
     const query = req.query as ListEmployeesQuery;
-    const employees = await employeeService.listEmployees(query);
-    return sendSuccess(res, { employees }, 'Employees retrieved');
+    const result = await employeeService.listEmployees(query);
+    return sendSuccess(res, result, 'Employees retrieved');
   },
 
   async getById(req: Request, res: Response): Promise<Response> {
