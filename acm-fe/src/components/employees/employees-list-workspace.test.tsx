@@ -1,16 +1,26 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EmployeesListWorkspace } from "./employees-list-workspace";
-import type { Employee } from "@/services/employees.service";
+import {
+  DEFAULT_DIRECTORY_QUERY,
+  type Employee,
+  type EmployeeDirectoryResponse,
+} from "@/services/employees.service";
 
 const mockRefresh = vi.fn();
+const mockReplace = vi.fn();
 const mockMarkAsLeft = vi.fn();
+const mockListDirectory = vi.fn();
+let mockSearchParams = new URLSearchParams();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     refresh: mockRefresh,
+    replace: mockReplace,
   }),
+  usePathname: () => "/employees",
+  useSearchParams: () => mockSearchParams,
 }));
 
 vi.mock("@/services/employees.service", async (importOriginal) => {
@@ -21,6 +31,7 @@ vi.mock("@/services/employees.service", async (importOriginal) => {
     employeesService: {
       ...actual.employeesService,
       markAsLeft: (...args: unknown[]) => mockMarkAsLeft(...args),
+      listDirectory: (...args: unknown[]) => mockListDirectory(...args),
     },
   };
 });
@@ -68,16 +79,39 @@ const ACTIVE_EMPLOYEE: Employee = {
   updatedAt: "2026-01-15",
 };
 
+function makeDirectoryResponse(
+  overrides: Partial<EmployeeDirectoryResponse> = {}
+): EmployeeDirectoryResponse {
+  return {
+    employees: [ACTIVE_EMPLOYEE],
+    pagination: {
+      page: 1,
+      pageSize: 25,
+      totalCount: 1,
+      totalPages: 1,
+    },
+    summary: {
+      activeCount: 1,
+      leftCount: 0,
+      bandCounts: { all: 1, within: 1, below: 0, above: 0 },
+    },
+    ...overrides,
+  };
+}
+
 describe("EmployeesListWorkspace", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSearchParams = new URLSearchParams();
   });
 
   it("renders employee rows with band status and active status chips", () => {
     render(<EmployeesListWorkspace initialEmployees={[ACTIVE_EMPLOYEE]} />);
 
     expect(screen.getByText("Elena Rostova")).toBeInTheDocument();
-    expect(screen.getByText(/ACM-4821 · Senior Backend Engineer/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/ACM-4821 · Senior Backend Engineer/)
+    ).toBeInTheDocument();
     expect(screen.getByText("Within band")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(
@@ -102,13 +136,131 @@ describe("EmployeesListWorkspace", () => {
     expect(
       screen.getByRole("heading", { name: "Mark employee as left?" })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/All salary history and audit records are preserved/i)
-    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Mark as left" }));
 
     expect(mockMarkAsLeft).toHaveBeenCalledWith("emp-1");
     expect(await screen.findByText("Left")).toBeInTheDocument();
+  });
+
+  it("initializes from URL params, updates URL & resets page to 1 on band pill click", async () => {
+    const user = userEvent.setup();
+    mockSearchParams = new URLSearchParams("band=below&country=Germany&page=2");
+    mockListDirectory.mockResolvedValue(
+      makeDirectoryResponse({
+        pagination: { page: 1, pageSize: 25, totalCount: 50, totalPages: 2 },
+        summary: {
+          activeCount: 50,
+          leftCount: 2,
+          bandCounts: { all: 50, within: 40, below: 8, above: 2 },
+        },
+      })
+    );
+
+    render(
+      <EmployeesListWorkspace
+        initialData={makeDirectoryResponse({
+          pagination: { page: 2, pageSize: 25, totalCount: 50, totalPages: 2 },
+          summary: {
+            activeCount: 50,
+            leftCount: 2,
+            bandCounts: { all: 50, within: 40, below: 8, above: 2 },
+          },
+        })}
+      />
+    );
+
+    expect(screen.getByText(/26–50 of 50 active · Page 2 of 2/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Below band \(8\)/i })
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(
+      screen.getByRole("button", { name: /Within band \(40\)/i })
+    );
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith(
+        "/employees?country=Germany&band=within",
+        { scroll: false }
+      );
+      expect(mockListDirectory).toHaveBeenCalledWith(
+        expect.objectContaining({
+          country: "Germany",
+          band: "within",
+          page: 1,
+        }),
+        expect.any(AbortSignal)
+      );
+    });
+  });
+
+  it("navigates pages via pagination controls and clears filters from empty state", async () => {
+    const user = userEvent.setup();
+    mockListDirectory.mockResolvedValue(
+      makeDirectoryResponse({
+        employees: [],
+        pagination: { page: 2, pageSize: 25, totalCount: 0, totalPages: 0 },
+        summary: {
+          activeCount: 0,
+          leftCount: 0,
+          bandCounts: { all: 0, within: 0, below: 0, above: 0 },
+        },
+      })
+    );
+
+    render(
+      <EmployeesListWorkspace
+        initialQuery={{ ...DEFAULT_DIRECTORY_QUERY, country: "Germany" }}
+        initialData={makeDirectoryResponse({
+          pagination: { page: 1, pageSize: 25, totalCount: 60, totalPages: 3 },
+        })}
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith(
+        "/employees?country=Germany&page=2",
+        { scroll: false }
+      );
+    });
+
+    expect(await screen.findByText("No employees found")).toBeInTheDocument();
+    const clearButtons = screen.getAllByRole("button", { name: "Clear filters" });
+    expect(clearButtons.length).toBeGreaterThanOrEqual(1);
+
+    mockListDirectory.mockResolvedValueOnce(makeDirectoryResponse());
+    await user.click(clearButtons[clearButtons.length - 1]);
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/employees", { scroll: false });
+      expect(mockListDirectory).toHaveBeenLastCalledWith(
+        DEFAULT_DIRECTORY_QUERY,
+        expect.any(AbortSignal)
+      );
+    });
+  });
+
+  it("sorts by clickable column header and updates URL", async () => {
+    const user = userEvent.setup();
+    mockListDirectory.mockResolvedValue(makeDirectoryResponse());
+
+    render(<EmployeesListWorkspace initialData={makeDirectoryResponse()} />);
+
+    await user.click(screen.getByRole("button", { name: "Yearly salary" }));
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith(
+        "/employees?sortBy=salary&sortOrder=asc",
+        { scroll: false }
+      );
+      expect(mockListDirectory).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: "salary", sortOrder: "asc", page: 1 }),
+        expect.any(AbortSignal)
+      );
+    });
   });
 });

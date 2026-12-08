@@ -17,6 +17,7 @@ import {
   CreateEmployeeInput,
   EmployeeDto,
   ListEmployeesQuery,
+  ListEmployeesResult,
   UpdateEmployeeInput,
 } from '../types/employee.types';
 import { toEmployeeDto } from './employee.mapper';
@@ -163,9 +164,12 @@ function buildEmployeePatch(
 }
 
 export const employeeService = {
-  async listEmployees(query: ListEmployeesQuery = {}): Promise<EmployeeDto[]> {
-    const [employees, payBands] = await Promise.all([
-      employeeRepository.findAll(query),
+  async listEmployees(query: ListEmployeesQuery = {}): Promise<ListEmployeesResult> {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 25;
+
+    const [{ employees, summary }, payBands] = await Promise.all([
+      employeeRepository.findDirectory({ ...query, page, pageSize }),
       payBandRepository.findAll({ limit: 10000, offset: 0 }),
     ]);
 
@@ -174,9 +178,27 @@ export const employeeService = {
       bandByPair.set(`${band.orgLevelId}:${band.jobGroupId}`, band);
     }
 
-    return employees.map((emp) =>
-      toEmployeeDto(emp, bandByPair.get(`${emp.orgLevelId}:${emp.jobGroupId}`), false)
-    );
+    const totalCount =
+      query.band === 'BELOW'
+        ? summary.bandCounts.below
+        : query.band === 'WITHIN'
+          ? summary.bandCounts.within
+          : query.band === 'ABOVE'
+            ? summary.bandCounts.above
+            : summary.bandCounts.all;
+
+    return {
+      employees: employees.map((emp) =>
+        toEmployeeDto(emp, bandByPair.get(`${emp.orgLevelId}:${emp.jobGroupId}`), false)
+      ),
+      pagination: {
+        page,
+        pageSize,
+        totalCount,
+        totalPages: totalCount === 0 ? 0 : Math.ceil(totalCount / pageSize),
+      },
+      summary,
+    };
   },
 
   async getEmployeeById(id: string): Promise<EmployeeDto> {

@@ -1,9 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import {
+  buildDirectoryApiQueryString,
+  buildDirectorySearchParams,
   computeTotalPayAndMix,
   computeUsdEquivalent,
+  DEFAULT_DIRECTORY_QUERY,
   employeeFormSchema,
   employeesService,
+  parseDirectoryQueryFromSearchParams,
   toEmployeePayload,
   type EmployeeFormValues,
 } from "./employees.service";
@@ -124,6 +128,77 @@ describe("employees.service", () => {
       expect(mockApiFetch).toHaveBeenLastCalledWith("/employees/e1", {
         method: "DELETE",
       });
+
+      await employeesService.listDirectory({
+        ...DEFAULT_DIRECTORY_QUERY,
+        search: "elena",
+        country: "Germany",
+        band: "below",
+        page: 2,
+        pageSize: 50,
+      });
+      expect(mockApiFetch).toHaveBeenLastCalledWith(
+        "/employees?search=elena&country=Germany&status=ACTIVE&band=BELOW&sortBy=createdAt&sortOrder=desc&page=2&pageSize=50",
+        expect.objectContaining({ method: "GET" })
+      );
+    });
+  });
+
+  describe("directory URL query helpers", () => {
+    it("parses defaults and sanitizes invalid searchParams", () => {
+      expect(parseDirectoryQueryFromSearchParams({})).toEqual(
+        DEFAULT_DIRECTORY_QUERY
+      );
+
+      expect(
+        parseDirectoryQueryFromSearchParams({
+          search: "  rohan  ",
+          country: "Germany",
+          band: "BELOW",
+          status: "all",
+          sortBy: "salary",
+          page: "3",
+          pageSize: "50",
+        })
+      ).toEqual({
+        search: "rohan",
+        country: "Germany",
+        department: "",
+        level: "",
+        status: "all",
+        band: "below",
+        sortBy: "salary",
+        sortOrder: "asc",
+        page: 3,
+        pageSize: 50,
+      });
+
+      expect(
+        parseDirectoryQueryFromSearchParams({
+          band: "invalid",
+          page: "-5",
+          pageSize: "999",
+        })
+      ).toEqual(DEFAULT_DIRECTORY_QUERY);
+    });
+
+    it("serializes only non-default URL search params and full API query strings", () => {
+      expect(buildDirectorySearchParams(DEFAULT_DIRECTORY_QUERY).toString()).toBe(
+        ""
+      );
+
+      const custom = {
+        ...DEFAULT_DIRECTORY_QUERY,
+        country: "Germany",
+        band: "below" as const,
+        page: 2,
+      };
+      expect(buildDirectorySearchParams(custom).toString()).toBe(
+        "country=Germany&band=below&page=2"
+      );
+      expect(buildDirectoryApiQueryString(custom)).toBe(
+        "?country=Germany&status=ACTIVE&band=BELOW&sortBy=createdAt&sortOrder=desc&page=2&pageSize=25"
+      );
     });
   });
 });

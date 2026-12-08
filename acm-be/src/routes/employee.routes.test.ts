@@ -18,7 +18,7 @@ const mockHrFindByEmail = vi.fn();
 const mockHrFindActiveById = vi.fn();
 const mockHrUpdateLastLogin = vi.fn();
 
-const mockEmpFindAll = vi.fn();
+const mockEmpFindDirectory = vi.fn();
 const mockEmpFindById = vi.fn();
 const mockEmpFindByCode = vi.fn();
 const mockEmpFindByEmail = vi.fn();
@@ -52,7 +52,7 @@ vi.mock('../repositories/hrEmployee.repository', () => ({
 
 vi.mock('../repositories/employee.repository', () => ({
   employeeRepository: {
-    findAll: (...args: unknown[]) => mockEmpFindAll(...args),
+    findDirectory: (...args: unknown[]) => mockEmpFindDirectory(...args),
     findById: (...args: unknown[]) => mockEmpFindById(...args),
     findByEmployeeCode: (...args: unknown[]) => mockEmpFindByCode(...args),
     findByEmail: (...args: unknown[]) => mockEmpFindByEmail(...args),
@@ -237,19 +237,49 @@ describe('Employee lifecycle HTTP routes (/api/v1/employees)', () => {
     await request(app).get('/api/v1/employees').expect(401);
   });
 
-  it('lists employees with computed localPayBand and bandStatus', async () => {
+  it('lists employees with computed localPayBand, bandStatus, pagination, and summary', async () => {
     const app = createApp();
     const agent = await signInAgent(app);
     // localMin = 80000 * 0.92 = 73600, localMid = 87400, localMax = 101200; basePay 80000 -> WITHIN
-    mockEmpFindAll.mockResolvedValue([makeEmployee()]);
+    mockEmpFindDirectory.mockResolvedValue({
+      employees: [makeEmployee()],
+      summary: {
+        activeCount: 9582,
+        leftCount: 418,
+        bandCounts: { all: 1, within: 1, below: 0, above: 0 },
+      },
+    });
 
-    const res = await agent.get('/api/v1/employees').expect(200);
+    const res = await agent
+      .get('/api/v1/employees?search=elena&country=Germany&band=within&page=1&pageSize=25')
+      .expect(200);
+    expect(mockEmpFindDirectory).toHaveBeenCalledWith(
+      expect.objectContaining({
+        search: 'elena',
+        country: 'Germany',
+        band: 'WITHIN',
+        status: 'ACTIVE',
+        page: 1,
+        pageSize: 25,
+      })
+    );
     expect(res.body.data.employees).toHaveLength(1);
     expect(res.body.data.employees[0]).toMatchObject({
       employeeCode: 'ACM-8842',
       bandStatus: 'WITHIN',
       localPayBand: { localMin: 73600, localMid: 87400, localMax: 101200 },
       currentSalary: { totalPay: 93000 },
+    });
+    expect(res.body.data.pagination).toEqual({
+      page: 1,
+      pageSize: 25,
+      totalCount: 1,
+      totalPages: 1,
+    });
+    expect(res.body.data.summary).toEqual({
+      activeCount: 9582,
+      leftCount: 418,
+      bandCounts: { all: 1, within: 1, below: 0, above: 0 },
     });
   });
 
