@@ -1,43 +1,29 @@
 import * as React from "react";
 import type { Metadata } from "next";
-import { EmployeesPlaceholder } from "@/components/employees/employees-placeholder";
+import { EmployeesListWorkspace } from "@/components/employees/employees-list-workspace";
+import { serverApiGet } from "@/lib/server-api-client";
+import type { Employee } from "@/services/employees.service";
 
 export const metadata: Metadata = {
   title: "Employees — ACME Pay",
   description: "Employee directory and compensation records.",
 };
 
-type SearchParamValue = string | string[] | undefined;
-
-interface EmployeesPageProps {
-  searchParams: Promise<{
-    search?: SearchParamValue;
-    action?: SearchParamValue;
-  }>;
+async function EmployeesSection() {
+  const data = await serverApiGet<{ employees: Employee[] }>("/employees");
+  return <EmployeesListWorkspace initialEmployees={data?.employees ?? []} />;
 }
 
-function firstParam(value: SearchParamValue): string | undefined {
-  return typeof value === "string" ? value : value?.[0];
-}
-
-async function EmployeesSection({ searchParams }: EmployeesPageProps) {
-  const params = await searchParams;
-  return (
-    <EmployeesPlaceholder
-      search={firstParam(params.search)}
-      action={firstParam(params.action)}
-    />
-  );
-}
-
-export default function EmployeesPage({ searchParams }: EmployeesPageProps) {
+export default function EmployeesPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="text-sm text-text-2">Loading employees...</div>
+        <div className="py-unit-8 text-center text-xs text-text-2">
+          Loading employees...
+        </div>
       }
     >
-      <EmployeesSection searchParams={searchParams} />
+      <EmployeesSection />
     </React.Suspense>
   );
 }

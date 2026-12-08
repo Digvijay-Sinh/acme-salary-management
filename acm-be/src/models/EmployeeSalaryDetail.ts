@@ -5,6 +5,7 @@ import {
   InferAttributes,
   InferCreationAttributes,
   Model,
+  NonAttribute,
   Sequelize,
 } from 'sequelize';
 import { Currency } from './Currency';
@@ -17,6 +18,7 @@ export class EmployeeSalaryDetail extends Model<
   declare id: CreationOptional<string>;
   declare employeeId: ForeignKey<Employee['id']>;
   declare currencyCode: ForeignKey<Currency['code']>;
+  declare currency?: NonAttribute<Currency>;
   declare basePay: string;
   declare bonus: CreationOptional<string>;
   declare allowances: CreationOptional<string>;
