@@ -180,6 +180,124 @@ interface SummaryRow {
   aboveCount: string;
 }
 
+interface DirectoryQueryParts {
+  replacements: Record<string, unknown>;
+  baseWhereSql: string;
+  pageWhereSql: string;
+  statusMatchesSql: string;
+  orderSql: string;
+}
+
+function buildDirectoryQueryParts(query: ListEmployeesQuery): DirectoryQueryParts {
+  const status = query.status || 'ACTIVE';
+  const baseClauses: string[] = ['e."deletedAt" IS NULL'];
+  const replacements: Record<string, unknown> = {};
+
+  if (query.search?.trim()) {
+    replacements.searchPattern = `%${escapeLikePattern(query.search.trim())}%`;
+    baseClauses.push(
+      `(e."fullName" ILIKE :searchPattern ESCAPE '\\' OR e."employeeCode" ILIKE :searchPattern ESCAPE '\\' OR COALESCE(e."jobTitle", '') ILIKE :searchPattern ESCAPE '\\')`
+    );
+  }
+
+  if (query.country?.trim()) {
+    const country = query.country.trim();
+    replacements.country = country;
+    if (UUID_REGEX.test(country)) {
+      baseClauses.push('e."locationId" = :country');
+    } else {
+      baseClauses.push('LOWER(loc."country") = LOWER(:country)');
+    }
+  }
+
+  if (query.department?.trim()) {
+    const department = query.department.trim();
+    replacements.department = department;
+    if (UUID_REGEX.test(department)) {
+      baseClauses.push('e."departmentId" = :department');
+    } else {
+      baseClauses.push(
+        '(LOWER(dept."code") = LOWER(:department) OR LOWER(dept."name") = LOWER(:department))'
+      );
+    }
+  }
+
+  if (query.level?.trim()) {
+    const level = query.level.trim();
+    replacements.level = level;
+    if (UUID_REGEX.test(level)) {
+      baseClauses.push('e."orgLevelId" = :level');
+    } else {
+      baseClauses.push(
+        '(LOWER(ol."code") = LOWER(:level) OR LOWER(ol."name") = LOWER(:level))'
+      );
+    }
+  }
+
+  const baseWhereSql = `WHERE ${baseClauses.join(' AND ')}`;
+  const statusMatchesSql = status === 'ALL' ? 'TRUE' : 'e."status" = :statusFilter';
+  if (status !== 'ALL') {
+    replacements.statusFilter = status;
+  }
+
+  const pageClauses = [...baseClauses];
+  if (status !== 'ALL') {
+    pageClauses.push('e."status" = :statusFilter');
+  }
+  if (query.band) {
+    replacements.bandFilter = query.band;
+    pageClauses.push(`(${BAND_STATUS_SQL}) = :bandFilter`);
+  }
+
+  return {
+    replacements,
+    baseWhereSql,
+    pageWhereSql: `WHERE ${pageClauses.join(' AND ')}`,
+    statusMatchesSql,
+    orderSql: resolveSortClause(query.sortBy, query.sortOrder),
+  };
+}
+
+async function hydrateEmployeesInOrder(ids: string[]): Promise<Employee[]> {
+  if (ids.length === 0) {
+    return [];
+  }
+
+  const employees = await Employee.findAll({
+    attributes: [...EMPLOYEE_ATTRIBUTES],
+    include: [
+      ...MASTER_INCLUDES,
+      {
+        model: EmployeeSalaryDetail,
+        as: 'salaryDetails',
+        attributes: [...SALARY_ATTRIBUTES],
+        include: [SALARY_CURRENCY_INCLUDE],
+        where: { isCurrent: true },
+        required: false,
+      },
+    ],
+    where: { id: { [Op.in]: ids } },
+  });
+
+  const byId = new Map(employees.map((emp) => [emp.id, emp]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((emp): emp is Employee => Boolean(emp));
+}
+
+async function bulkInsertInChunks<TRecord, TResult>(
+  records: TRecord[],
+  insertChunk: (chunk: TRecord[]) => Promise<TResult[]>
+): Promise<TResult[]> {
+  const created: TResult[] = [];
+  const chunkSize = 500;
+  for (let i = 0; i < records.length; i += chunkSize) {
+    const batch = await insertChunk(records.slice(i, i + chunkSize));
+    created.push(...batch);
+  }
+  return created;
+}
+
 export const employeeRepository = {
   async findDirectory(
     query: ListEmployeesQuery = {}
@@ -187,69 +305,9 @@ export const employeeRepository = {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 25;
     const offset = (page - 1) * pageSize;
-    const status = query.status || 'ACTIVE';
 
-    const baseClauses: string[] = ['e."deletedAt" IS NULL'];
-    const replacements: Record<string, unknown> = {
-      limit: pageSize,
-      offset,
-    };
-
-    if (query.search?.trim()) {
-      replacements.searchPattern = `%${escapeLikePattern(query.search.trim())}%`;
-      baseClauses.push(
-        `(e."fullName" ILIKE :searchPattern ESCAPE '\\' OR e."employeeCode" ILIKE :searchPattern ESCAPE '\\' OR COALESCE(e."jobTitle", '') ILIKE :searchPattern ESCAPE '\\')`
-      );
-    }
-
-    if (query.country?.trim()) {
-      const country = query.country.trim();
-      replacements.country = country;
-      if (UUID_REGEX.test(country)) {
-        baseClauses.push('e."locationId" = :country');
-      } else {
-        baseClauses.push('LOWER(loc."country") = LOWER(:country)');
-      }
-    }
-
-    if (query.department?.trim()) {
-      const department = query.department.trim();
-      replacements.department = department;
-      if (UUID_REGEX.test(department)) {
-        baseClauses.push('e."departmentId" = :department');
-      } else {
-        baseClauses.push('(LOWER(dept."code") = LOWER(:department) OR LOWER(dept."name") = LOWER(:department))');
-      }
-    }
-
-    if (query.level?.trim()) {
-      const level = query.level.trim();
-      replacements.level = level;
-      if (UUID_REGEX.test(level)) {
-        baseClauses.push('e."orgLevelId" = :level');
-      } else {
-        baseClauses.push('(LOWER(ol."code") = LOWER(:level) OR LOWER(ol."name") = LOWER(:level))');
-      }
-    }
-
-    const baseWhereSql = `WHERE ${baseClauses.join(' AND ')}`;
-    const statusMatchesSql =
-      status === 'ALL' ? 'TRUE' : 'e."status" = :statusFilter';
-    if (status !== 'ALL') {
-      replacements.statusFilter = status;
-    }
-
-    const pageClauses = [...baseClauses];
-    if (status !== 'ALL') {
-      pageClauses.push('e."status" = :statusFilter');
-    }
-    if (query.band) {
-      replacements.bandFilter = query.band;
-      pageClauses.push(`(${BAND_STATUS_SQL}) = :bandFilter`);
-    }
-
-    const pageWhereSql = `WHERE ${pageClauses.join(' AND ')}`;
-    const orderSql = resolveSortClause(query.sortBy, query.sortOrder);
+    const { replacements, baseWhereSql, pageWhereSql, statusMatchesSql, orderSql } =
+      buildDirectoryQueryParts(query);
 
     const summarySql = `
       SELECT
@@ -277,7 +335,7 @@ export const employeeRepository = {
         type: QueryTypes.SELECT,
       }),
       sequelize.query<{ id: string }>(pageIdsSql, {
-        replacements,
+        replacements: { ...replacements, limit: pageSize, offset },
         type: QueryTypes.SELECT,
       }),
     ]);
@@ -294,33 +352,62 @@ export const employeeRepository = {
       },
     };
 
-    const ids = idRows.map((row) => row.id);
-    if (ids.length === 0) {
-      return { employees: [], summary };
-    }
+    const ordered = await hydrateEmployeesInOrder(idRows.map((row) => row.id));
+    return { employees: ordered, summary };
+  },
 
-    const employees = await Employee.findAll({
-      attributes: [...EMPLOYEE_ATTRIBUTES],
-      include: [
-        ...MASTER_INCLUDES,
-        {
-          model: EmployeeSalaryDetail,
-          as: 'salaryDetails',
-          attributes: [...SALARY_ATTRIBUTES],
-          include: [SALARY_CURRENCY_INCLUDE],
-          where: { isCurrent: true },
-          required: false,
-        },
-      ],
-      where: { id: { [Op.in]: ids } },
+  async findForExport(query: ListEmployeesQuery = {}): Promise<Employee[]> {
+    const { replacements, pageWhereSql, orderSql } = buildDirectoryQueryParts(query);
+    const idsSql = `
+      SELECT e."id"
+      ${DIRECTORY_FROM_SQL}
+      ${pageWhereSql}
+      ORDER BY ${orderSql}
+    `;
+
+    const idRows = await sequelize.query<{ id: string }>(idsSql, {
+      replacements,
+      type: QueryTypes.SELECT,
     });
 
-    const byId = new Map(employees.map((emp) => [emp.id, emp]));
-    const ordered = ids
-      .map((id) => byId.get(id))
-      .filter((emp): emp is Employee => Boolean(emp));
+    return hydrateEmployeesInOrder(idRows.map((row) => row.id));
+  },
 
-    return { employees: ordered, summary };
+  async findExistingCodesAndEmails(
+    candidateCodes: string[],
+    candidateEmails: string[],
+    transaction?: Transaction
+  ): Promise<{ codes: Set<string>; emails: Set<string> }> {
+    const codes = new Set<string>();
+    const emails = new Set<string>();
+
+    const normalizedCodes = [...new Set(candidateCodes.map((c) => c.trim().toLowerCase()).filter(Boolean))];
+    const normalizedEmails = [...new Set(candidateEmails.map((e) => e.trim().toLowerCase()).filter(Boolean))];
+
+    const chunkSize = 1000;
+    for (let i = 0; i < normalizedCodes.length; i += chunkSize) {
+      const chunk = normalizedCodes.slice(i, i + chunkSize);
+      const rows = await sequelize.query<{ code: string }>(
+        `SELECT LOWER("employeeCode") AS "code" FROM "employees" WHERE "deletedAt" IS NULL AND LOWER("employeeCode") IN (:chunk)`,
+        { replacements: { chunk }, type: QueryTypes.SELECT, transaction }
+      );
+      for (const row of rows) {
+        codes.add(row.code);
+      }
+    }
+
+    for (let i = 0; i < normalizedEmails.length; i += chunkSize) {
+      const chunk = normalizedEmails.slice(i, i + chunkSize);
+      const rows = await sequelize.query<{ email: string }>(
+        `SELECT LOWER("email") AS "email" FROM "employees" WHERE "deletedAt" IS NULL AND "email" IS NOT NULL AND LOWER("email") IN (:chunk)`,
+        { replacements: { chunk }, type: QueryTypes.SELECT, transaction }
+      );
+      for (const row of rows) {
+        emails.add(row.email);
+      }
+    }
+
+    return { codes, emails };
   },
 
   async findById(id: string, transaction?: Transaction): Promise<Employee | null> {
@@ -375,9 +462,27 @@ export const employeeRepository = {
 
   async createEmployee(
     data: CreateEmployeeRecord,
-    transaction: Transaction
+    transaction: Transaction,
+    options?: { auditAction?: AuditAction }
   ): Promise<Employee> {
-    return Employee.create(data, { transaction });
+    return Employee.create(data, {
+      transaction,
+      auditAction: options?.auditAction,
+    });
+  },
+
+  async bulkCreateEmployees(
+    records: CreateEmployeeRecord[],
+    transaction: Transaction,
+    options?: { auditAction?: AuditAction }
+  ): Promise<Employee[]> {
+    return bulkInsertInChunks(records, (chunk) =>
+      Employee.bulkCreate(chunk, {
+        transaction,
+        individualHooks: true,
+        auditAction: options?.auditAction,
+      })
+    );
   },
 
   async updateEmployee(
@@ -394,9 +499,27 @@ export const employeeRepository = {
 
   async createSalaryDetail(
     data: CreateSalaryDetailRecord,
-    transaction: Transaction
+    transaction: Transaction,
+    options?: { auditAction?: AuditAction }
   ): Promise<EmployeeSalaryDetail> {
-    return EmployeeSalaryDetail.create(data, { transaction });
+    return EmployeeSalaryDetail.create(data, {
+      transaction,
+      auditAction: options?.auditAction,
+    });
+  },
+
+  async bulkCreateSalaryDetails(
+    records: CreateSalaryDetailRecord[],
+    transaction: Transaction,
+    options?: { auditAction?: AuditAction }
+  ): Promise<EmployeeSalaryDetail[]> {
+    return bulkInsertInChunks(records, (chunk) =>
+      EmployeeSalaryDetail.bulkCreate(chunk, {
+        transaction,
+        individualHooks: true,
+        auditAction: options?.auditAction,
+      })
+    );
   },
 
   async closeSalaryDetail(

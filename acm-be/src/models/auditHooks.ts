@@ -6,6 +6,9 @@ declare module 'sequelize' {
   interface CreateOptions {
     auditAction?: AuditAction;
   }
+  interface BulkCreateOptions {
+    auditAction?: AuditAction;
+  }
   interface SaveOptions {
     auditAction?: AuditAction;
   }

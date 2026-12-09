@@ -108,29 +108,43 @@ const BASE_EMPLOYEE_FIELDS = {
   allowances: payAmountSchema('Allowances'),
 };
 
+const LIST_QUERY_FIELDS = {
+  search: Joi.string().trim().max(150).allow('').optional(),
+  country: Joi.string().trim().max(150).allow('').optional(),
+  department: Joi.string().trim().max(150).allow('').optional(),
+  level: Joi.string().trim().max(100).allow('').optional(),
+  band: Joi.string()
+    .trim()
+    .uppercase()
+    .valid('BELOW', 'WITHIN', 'ABOVE', '')
+    .optional(),
+  status: Joi.string()
+    .trim()
+    .uppercase()
+    .valid('ACTIVE', 'LEFT', 'ALL', '')
+    .default('ACTIVE'),
+  sortBy: Joi.string()
+    .trim()
+    .valid('name', 'employeeCode', 'salary', 'level', 'joinedAt', 'createdAt')
+    .default('createdAt'),
+  sortOrder: Joi.string().trim().lowercase().valid('asc', 'desc').optional(),
+};
+
 export const listEmployeesValidation: ValidationSchemas = {
   query: Joi.object({
-    search: Joi.string().trim().max(150).allow('').optional(),
-    country: Joi.string().trim().max(150).allow('').optional(),
-    department: Joi.string().trim().max(150).allow('').optional(),
-    level: Joi.string().trim().max(100).allow('').optional(),
-    band: Joi.string()
-      .trim()
-      .uppercase()
-      .valid('BELOW', 'WITHIN', 'ABOVE', '')
-      .optional(),
-    status: Joi.string()
-      .trim()
-      .uppercase()
-      .valid('ACTIVE', 'LEFT', 'ALL', '')
-      .default('ACTIVE'),
-    sortBy: Joi.string()
-      .trim()
-      .valid('name', 'employeeCode', 'salary', 'level', 'joinedAt', 'createdAt')
-      .default('createdAt'),
-    sortOrder: Joi.string().trim().lowercase().valid('asc', 'desc').optional(),
+    ...LIST_QUERY_FIELDS,
     page: Joi.number().integer().min(1).default(1),
     pageSize: Joi.number().integer().min(1).max(100).default(25),
+  }),
+  options: STRICT_OPTIONS,
+};
+
+export const exportEmployeesValidation: ValidationSchemas = {
+  query: Joi.object({
+    ...LIST_QUERY_FIELDS,
+    scope: Joi.string().trim().lowercase().valid('all', 'filtered').default('filtered'),
+    page: Joi.number().integer().min(1).optional(),
+    pageSize: Joi.number().integer().min(1).max(100).optional(),
   }),
   options: STRICT_OPTIONS,
 };

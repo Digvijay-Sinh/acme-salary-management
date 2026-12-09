@@ -1,24 +1,28 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { UserPlus, Users } from "lucide-react";
 import { BentoCard } from "@/components/shared/bento-card";
 import { DataTable } from "@/components/shared/data-table";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/lib/api-client";
 import type { Department } from "@/services/departments.service";
 import {
   DEFAULT_DIRECTORY_QUERY,
+  employeeExcelService,
   parseDirectoryQueryFromSearchParams,
+  triggerBlobDownload,
   type Employee,
   type EmployeeDirectoryQuery,
   type EmployeeDirectoryResponse,
   type EmployeeSortBy,
+  type ExportEmployeesScope,
 } from "@/services/employees.service";
 import type { Location } from "@/services/locations.service";
 import type { OrgLevel } from "@/services/org-levels.service";
+import { BulkImportModal } from "./bulk-import-modal";
+import { EmployeesEmptyState } from "./employees-empty-state";
 import { EmployeesFilterBar } from "./employees-filter-bar";
+import { EmployeesHeaderActions } from "./employees-header-actions";
 import { EmployeesPaginationFooter } from "./employees-pagination-footer";
 import { buildEmployeeColumns } from "./employees-table-columns";
 import { MarkLeftDialog } from "./mark-left-dialog";
@@ -70,6 +74,11 @@ export function EmployeesListWorkspace({
   const [markLeftTarget, setMarkLeftTarget] = React.useState<Employee | null>(
     null
   );
+  const [isImportOpen, setIsImportOpen] = React.useState(false);
+  const [exportingScope, setExportingScope] =
+    React.useState<ExportEmployeesScope | null>(null);
+  const [actionError, setActionError] = React.useState<string | null>(null);
+  const [importBanner, setImportBanner] = React.useState<string | null>(null);
   const searchTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -112,6 +121,24 @@ export function EmployeesListWorkspace({
     void runQuery({ ...DEFAULT_DIRECTORY_QUERY });
   }
 
+  async function handleExport(scope: ExportEmployeesScope) {
+    setActionError(null);
+    setExportingScope(scope);
+    try {
+      const { blob, filename } = await employeeExcelService.exportExcel(
+        scope,
+        query
+      );
+      triggerBlobDownload(blob, filename);
+    } catch (error) {
+      setActionError(
+        getApiErrorMessage(error, "Unable to export employees to Excel.")
+      );
+    } finally {
+      setExportingScope(null);
+    }
+  }
+
   const columns = buildEmployeeColumns({
     query,
     onSort: handleSort,
@@ -141,14 +168,24 @@ export function EmployeesListWorkspace({
             preserved)
           </p>
         </div>
-        <Link
-          href="/employees/new"
-          className={buttonVariants({ variant: "default", size: "sm" })}
-        >
-          <UserPlus aria-hidden="true" />
-          <span>Add employee</span>
-        </Link>
+        <EmployeesHeaderActions
+          exportingScope={exportingScope}
+          onOpenImport={() => {
+            setActionError(null);
+            setIsImportOpen(true);
+          }}
+          onExport={(scope) => void handleExport(scope)}
+        />
       </div>
+
+      {importBanner && (
+        <div
+          role="status"
+          className="rounded-control border border-green/30 bg-green/14 px-unit-3 py-unit-2 text-xs text-green-ink dark:text-green tabular-nums"
+        >
+          {importBanner}
+        </div>
+      )}
 
       <EmployeesFilterBar
         query={query}
@@ -171,43 +208,20 @@ export function EmployeesListWorkspace({
       />
 
       <BentoCard contentClassName="flex flex-col gap-unit-4">
-        {errorMessage && (
+        {(errorMessage || actionError) && (
           <div
             role="alert"
             className="rounded-control border border-orange/30 bg-orange/14 px-unit-3 py-unit-2 text-xs text-orange-ink dark:text-orange"
           >
-            {errorMessage}
+            {actionError ?? errorMessage}
           </div>
         )}
 
         {employees.length === 0 ? (
-          <div className="flex flex-col items-center gap-unit-2 py-unit-8 text-center">
-            <Users className="size-6 text-text-3" aria-hidden="true" />
-            <p className="text-sm font-medium text-text">No employees found</p>
-            <p className="text-xs text-text-2">
-              {hasActiveFilters
-                ? "Try adjusting your search or filter criteria."
-                : "Add your first employee to check pay bands and track salary history."}
-            </p>
-            {hasActiveFilters ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleClearFilters}
-              >
-                Clear filters
-              </Button>
-            ) : (
-              <Link
-                href="/employees/new"
-                className={buttonVariants({ variant: "default", size: "sm" })}
-              >
-                <UserPlus aria-hidden="true" />
-                <span>Add employee</span>
-              </Link>
-            )}
-          </div>
+          <EmployeesEmptyState
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={handleClearFilters}
+          />
         ) : (
           <div className={isLoading ? "opacity-60 bento-transition" : undefined}>
             <DataTable
@@ -246,6 +260,18 @@ export function EmployeesListWorkspace({
               leftCount: prev.summary.leftCount + 1,
             },
           }));
+          router.refresh();
+        }}
+      />
+
+      <BulkImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        onImportSuccess={(count) => {
+          setImportBanner(
+            `${count} ${count === 1 ? "employee" : "employees"} imported successfully.`
+          );
+          void runQuery({ ...query, page: 1 });
           router.refresh();
         }}
       />

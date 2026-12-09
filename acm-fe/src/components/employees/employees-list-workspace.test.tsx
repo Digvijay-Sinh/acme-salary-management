@@ -12,6 +12,8 @@ const mockRefresh = vi.fn();
 const mockReplace = vi.fn();
 const mockMarkAsLeft = vi.fn();
 const mockListDirectory = vi.fn();
+const mockExportExcel = vi.fn();
+const mockTriggerBlobDownload = vi.fn();
 let mockSearchParams = new URLSearchParams();
 
 vi.mock("next/navigation", () => ({
@@ -33,6 +35,12 @@ vi.mock("@/services/employees.service", async (importOriginal) => {
       markAsLeft: (...args: unknown[]) => mockMarkAsLeft(...args),
       listDirectory: (...args: unknown[]) => mockListDirectory(...args),
     },
+    employeeExcelService: {
+      ...actual.employeeExcelService,
+      exportExcel: (...args: unknown[]) => mockExportExcel(...args),
+    },
+    triggerBlobDownload: (...args: unknown[]) =>
+      mockTriggerBlobDownload(...args),
   };
 });
 
@@ -262,5 +270,66 @@ describe("EmployeesListWorkspace", () => {
         expect.any(AbortSignal)
       );
     });
+  });
+
+  it("renders Bulk import Excel, Export filtered, and Export all buttons and triggers exports", async () => {
+    const user = userEvent.setup();
+    const filteredBlob = new Blob(["filtered"]);
+    const allBlob = new Blob(["all"]);
+    mockExportExcel
+      .mockResolvedValueOnce({
+        blob: filteredBlob,
+        filename: "acme-employees-filtered.xlsx",
+      })
+      .mockResolvedValueOnce({
+        blob: allBlob,
+        filename: "acme-employees-all.xlsx",
+      });
+
+    render(
+      <EmployeesListWorkspace
+        initialQuery={{ ...DEFAULT_DIRECTORY_QUERY, country: "Germany" }}
+        initialData={makeDirectoryResponse()}
+      />
+    );
+
+    const importBtn = screen.getByRole("button", { name: "Bulk import Excel" });
+    const exportFilteredBtn = screen.getByRole("button", {
+      name: "Export filtered",
+    });
+    const exportAllBtn = screen.getByRole("button", { name: "Export all" });
+
+    expect(importBtn).toBeInTheDocument();
+    expect(exportFilteredBtn).toBeInTheDocument();
+    expect(exportAllBtn).toBeInTheDocument();
+
+    await user.click(exportFilteredBtn);
+    await waitFor(() => {
+      expect(mockExportExcel).toHaveBeenCalledWith(
+        "filtered",
+        expect.objectContaining({ country: "Germany" })
+      );
+      expect(mockTriggerBlobDownload).toHaveBeenCalledWith(
+        filteredBlob,
+        "acme-employees-filtered.xlsx"
+      );
+    });
+
+    await user.click(exportAllBtn);
+    await waitFor(() => {
+      expect(mockExportExcel).toHaveBeenCalledWith(
+        "all",
+        expect.objectContaining({ country: "Germany" })
+      );
+      expect(mockTriggerBlobDownload).toHaveBeenCalledWith(
+        allBlob,
+        "acme-employees-all.xlsx"
+      );
+    });
+
+    await user.click(importBtn);
+    expect(
+      screen.getByRole("heading", { name: "Bulk import from Excel" })
+    ).toBeInTheDocument();
   });
 });

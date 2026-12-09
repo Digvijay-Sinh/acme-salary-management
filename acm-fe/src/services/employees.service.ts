@@ -6,6 +6,10 @@ import {
   DEFAULT_DIRECTORY_QUERY,
   parseDirectoryQueryFromSearchParams,
 } from "./employee-directory-query";
+import {
+  employeeExcelService,
+  triggerBlobDownload,
+} from "./employee-excel.service";
 import type {
   CreateEmployeePayload,
   Employee,
@@ -19,10 +23,13 @@ export {
   buildDirectoryApiQueryString,
   buildDirectorySearchParams,
   DEFAULT_DIRECTORY_QUERY,
+  employeeExcelService,
   parseDirectoryQueryFromSearchParams,
+  triggerBlobDownload,
 };
 
 export type {
+  BulkImportResult,
   CreateEmployeePayload,
   Employee,
   EmployeeBandCounts,
@@ -37,6 +44,8 @@ export type {
   EmployeeSortOrder,
   EmployeeStatus,
   EmployeeStatusFilter,
+  ExportEmployeesScope,
+  ImportRowError,
   UpdateEmployeePayload,
 } from "./employee.types";
 
