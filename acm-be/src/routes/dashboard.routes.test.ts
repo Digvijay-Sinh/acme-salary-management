@@ -9,6 +9,10 @@ const mockHrUpdateLastLogin = vi.fn();
 const mockGetKpis = vi.fn();
 const mockGetLatestChanges = vi.fn();
 const mockLoadReferenceLookups = vi.fn();
+const mockGetRecentSalaryChanges = vi.fn();
+const mockGetPayByCountry = vi.fn();
+const mockGetPayByDepartment = vi.fn();
+const mockGetPayByOrgLevel = vi.fn();
 
 vi.mock('../config/database', () => ({
   checkDatabaseHealth: vi.fn().mockResolvedValue(true),
@@ -29,6 +33,11 @@ vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
     getLatestChanges: (...args: unknown[]) => mockGetLatestChanges(...args),
+    getRecentSalaryChanges: (...args: unknown[]) =>
+      mockGetRecentSalaryChanges(...args),
+    getPayByCountry: (...args: unknown[]) => mockGetPayByCountry(...args),
+    getPayByDepartment: (...args: unknown[]) => mockGetPayByDepartment(...args),
+    getPayByOrgLevel: (...args: unknown[]) => mockGetPayByOrgLevel(...args),
   },
 }));
 
@@ -79,6 +88,13 @@ describe('GET /api/v1/dashboard', () => {
       departments: {},
       locations: {},
     });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 0,
+      netCostDeltaUsd: 0,
+    });
+    mockGetPayByCountry.mockResolvedValue([]);
+    mockGetPayByDepartment.mockResolvedValue([]);
+    mockGetPayByOrgLevel.mockResolvedValue([]);
   });
 
   it('returns 401 when unauthenticated', async () => {
@@ -90,7 +106,7 @@ describe('GET /api/v1/dashboard', () => {
     expect(mockGetLatestChanges).not.toHaveBeenCalled();
   });
 
-  it('returns dashboard KPIs and empty latestChanges when no audit rows exist', async () => {
+  it('returns dashboard KPIs, latestChanges, payMix, salarySpread, and breakdowns when authenticated without filters', async () => {
     const cookies = await loginAndGetCookie(app);
     mockGetKpis.mockResolvedValue({
       totalHeadcount: 10000,
@@ -101,7 +117,54 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 312,
       aboveBandCount: 184,
       withinBandCount: 9454,
+      bottomCount: 2269,
+      middleCount: 5105,
+      topCount: 2080,
+      basePayUsd: '690850000.00',
+      bonusUsd: '92675000.00',
+      allowancesUsd: '58975000.00',
+      totalPayUsd: '842500000.00',
+      spreadUnder40k: 820,
+      spread40kTo65k: 2450,
+      spread65kTo90k: 3120,
+      spread90kTo120k: 2140,
+      spread120kTo160k: 1040,
+      spread160kPlus: 380,
     });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 142,
+      netCostDeltaUsd: '1842000.00',
+    });
+    mockGetPayByCountry.mockResolvedValue([
+      {
+        locationId: 'loc-us',
+        country: 'United States',
+        headcount: 4000,
+        averagePayUsd: '132000.50',
+        totalPayUsd: '528002000.00',
+      },
+    ]);
+    mockGetPayByDepartment.mockResolvedValue([
+      {
+        departmentId: 'dept-eng',
+        departmentCode: 'ENG',
+        departmentName: 'Engineering',
+        headcount: 5000,
+        averagePayUsd: '118500.00',
+        totalPayUsd: '592500000.00',
+      },
+    ]);
+    mockGetPayByOrgLevel.mockResolvedValue([
+      {
+        orgLevelId: 'lvl-p1',
+        orgLevelCode: 'P1',
+        orgLevelName: 'Associate',
+        rankOrder: 1,
+        headcount: 1200,
+        averagePayUsd: '62000.00',
+        totalPayUsd: '74400000.00',
+      },
+    ]);
 
     const res = await request(app)
       .get('/api/v1/dashboard')
@@ -121,6 +184,61 @@ describe('GET /api/v1/dashboard', () => {
         withinBandCount: 9454,
       },
       latestChanges: [],
+      bandThirds: {
+        bottomCount: 2269,
+        middleCount: 5105,
+        topCount: 2080,
+        totalWithinCount: 9454,
+      },
+      recentSalaryChanges: {
+        changeCount: 142,
+        netCostDeltaUsd: 1842000,
+        windowDays: 30,
+      },
+      payMix: {
+        basePayUsd: 690850000,
+        bonusUsd: 92675000,
+        allowancesUsd: 58975000,
+        totalPayUsd: 842500000,
+      },
+      salarySpread: [
+        { key: 'under_40k', label: '<$40k', minUsd: 0, maxUsd: 39999.99, count: 820 },
+        { key: '40k_65k', label: '$40–65k', minUsd: 40000, maxUsd: 64999.99, count: 2450 },
+        { key: '65k_90k', label: '$65–90k', minUsd: 65000, maxUsd: 89999.99, count: 3120 },
+        { key: '90k_120k', label: '$90–120k', minUsd: 90000, maxUsd: 119999.99, count: 2140 },
+        { key: '120k_160k', label: '$120–160k', minUsd: 120000, maxUsd: 159999.99, count: 1040 },
+        { key: '160k_plus', label: '$160k+', minUsd: 160000, maxUsd: null, count: 380 },
+      ],
+      byCountry: [
+        {
+          locationId: 'loc-us',
+          country: 'United States',
+          headcount: 4000,
+          averagePayUsd: 132000.5,
+          totalPayUsd: 528002000,
+        },
+      ],
+      byDepartment: [
+        {
+          departmentId: 'dept-eng',
+          departmentCode: 'ENG',
+          departmentName: 'Engineering',
+          headcount: 5000,
+          averagePayUsd: 118500,
+          totalPayUsd: 592500000,
+        },
+      ],
+      byOrgLevel: [
+        {
+          orgLevelId: 'lvl-p1',
+          orgLevelCode: 'P1',
+          orgLevelName: 'Associate',
+          rankOrder: 1,
+          headcount: 1200,
+          averagePayUsd: 62000,
+          totalPayUsd: 74400000,
+        },
+      ],
     });
     expect(mockGetKpis).toHaveBeenCalledWith({
       country: undefined,
@@ -128,6 +246,21 @@ describe('GET /api/v1/dashboard', () => {
       orgLevel: undefined,
     });
     expect(mockGetLatestChanges).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByCountry).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByDepartment).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByOrgLevel).toHaveBeenCalledWith({
       country: undefined,
       department: undefined,
       orgLevel: undefined,
@@ -146,6 +279,13 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 14,
       aboveBandCount: 9,
       withinBandCount: 395,
+      bottomCount: 100,
+      middleCount: 200,
+      topCount: 95,
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 8,
+      netCostDeltaUsd: '64000.00',
     });
 
     const res = await request(app)
@@ -160,6 +300,11 @@ describe('GET /api/v1/dashboard', () => {
       orgLevel: 'P3',
     });
     expect(mockGetLatestChanges).toHaveBeenCalledWith({
+      country: 'India',
+      department: 'ENG',
+      orgLevel: 'P3',
+    });
+    expect(mockGetRecentSalaryChanges).toHaveBeenCalledWith({
       country: 'India',
       department: 'ENG',
       orgLevel: 'P3',
@@ -324,6 +469,13 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 0,
       aboveBandCount: 0,
       withinBandCount: 0,
+      bottomCount: 0,
+      middleCount: 0,
+      topCount: 0,
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 0,
+      netCostDeltaUsd: 0,
     });
 
     const strippedRes = await request(app)
