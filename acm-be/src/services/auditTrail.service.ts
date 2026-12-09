@@ -450,6 +450,109 @@ function computeSummary(items: AuditTrailItem[]): AuditTrailSummary {
   };
 }
 
+const SUMMARY_FIELD_PRIORITY = [
+  'basePay',
+  'totalPay',
+  'bonus',
+  'allowances',
+  'orgLevelId',
+  'jobTitle',
+  'departmentId',
+  'locationId',
+  'jobGroupId',
+  'status',
+];
+
+const MONEY_FIELDS = new Set(['basePay', 'bonus', 'allowances', 'totalPay']);
+
+const INTEGER_NUMBER_FORMATTER = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 0,
+});
+
+function isBlankAuditValue(value: unknown): value is null | undefined | '' {
+  return value === null || value === undefined || value === '';
+}
+
+function formatSummaryMoney(value: unknown, currencyCode?: string): string {
+  const numeric = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(numeric)) {
+    return String(value ?? '—');
+  }
+
+  if (currencyCode) {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currencyCode,
+        maximumFractionDigits: 0,
+      }).format(numeric);
+    } catch {
+      return `${INTEGER_NUMBER_FORMATTER.format(numeric)} ${currencyCode}`;
+    }
+  }
+
+  return INTEGER_NUMBER_FORMATTER.format(numeric);
+}
+
+function formatSummaryFieldValue(
+  field: string,
+  value: unknown,
+  currencyCode?: string
+): string {
+  if (isBlankAuditValue(value)) {
+    return '—';
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No';
+  }
+  if (MONEY_FIELDS.has(field)) {
+    return formatSummaryMoney(value, currencyCode);
+  }
+  return String(value);
+}
+
+function pickPrimaryChange(changes: AuditChangeItem[]): AuditChangeItem | undefined {
+  for (const field of SUMMARY_FIELD_PRIORITY) {
+    const match = changes.find((c) => c.field === field);
+    if (match) {
+      return match;
+    }
+  }
+  return changes[0];
+}
+
+export function formatAuditEventSummary(item: AuditTrailItem): string {
+  if (item.action === 'DELETE' || item.action === 'IMPORT' || item.action === 'CREATE') {
+    return item.actionLabel;
+  }
+
+  const primaryChange = pickPrimaryChange(item.changes);
+  if (!primaryChange) {
+    return item.actionLabel;
+  }
+
+  const rawCurrency = item.newValues?.currencyCode ?? item.oldValues?.currencyCode;
+  const currencyCode =
+    typeof rawCurrency === 'string' && rawCurrency.trim() ? rawCurrency.trim() : undefined;
+
+  const newFormatted = formatSummaryFieldValue(
+    primaryChange.field,
+    primaryChange.newValue,
+    currencyCode
+  );
+
+  if (!isBlankAuditValue(primaryChange.oldValue)) {
+    const oldFormatted = formatSummaryFieldValue(
+      primaryChange.field,
+      primaryChange.oldValue,
+      currencyCode
+    );
+    return `${primaryChange.label}: ${oldFormatted} → ${newFormatted}`;
+  }
+
+  return `${primaryChange.label}: ${newFormatted}`;
+}
+
 export const auditTrailService = {
   async listAuditEvents(query: AuditTrailQuery): Promise<AuditTrailListResponse> {
     let fromDate: Date | undefined;
@@ -573,5 +676,22 @@ export const auditTrailService = {
       },
       events,
     };
+  },
+
+  async formatRawAuditRows(rows: RawAuditRow[]): Promise<AuditTrailItem[]> {
+    if (rows.length === 0) {
+      return [];
+    }
+
+    const lookups = await auditTrailRepository.loadReferenceLookups();
+    const employeeNameMap = buildEmployeeNameMap(rows);
+
+    return rows.map((row) =>
+      mapRawRowToItem(
+        row,
+        lookups,
+        row.recordType === 'Employee' ? employeeNameMap.get(row.entityId) : undefined
+      )
+    );
   },
 };

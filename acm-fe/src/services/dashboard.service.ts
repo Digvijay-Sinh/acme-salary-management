@@ -17,8 +17,26 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export type DashboardLatestChangeAction =
+  | "CREATE"
+  | "UPDATE"
+  | "DELETE"
+  | "IMPORT"
+  | "SALARY_CHANGE";
+
+export interface DashboardLatestChangeItem {
+  auditId: string;
+  entityId: string;
+  entityName: string;
+  action: DashboardLatestChangeAction;
+  summary: string;
+  changedAt: string;
+  changedByName: string;
+}
+
 export interface DashboardData {
   kpis: DashboardKpis;
+  latestChanges: DashboardLatestChangeItem[];
 }
 
 export const EMPTY_DASHBOARD_FILTERS: DashboardFilters = {
@@ -38,6 +56,7 @@ export const EMPTY_DASHBOARD_DATA: DashboardData = {
     aboveBandCount: 0,
     withinBandCount: 0,
   },
+  latestChanges: [],
 };
 
 function appendFilterParams(
@@ -99,4 +118,54 @@ export function formatDashboardInteger(value: number): string {
 
 export function formatDashboardUsd(value: number): string {
   return usdFormatter.format(Number.isFinite(value) ? value : 0);
+}
+
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const monthDayFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
+
+const monthDayYearFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+export function formatDashboardChangeTimestamp(
+  isoString: string,
+  now: Date = new Date()
+): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return isoString;
+  }
+
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  ).getTime();
+  const startOfTarget = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  ).getTime();
+  const dayDiff = Math.round((startOfToday - startOfTarget) / 86_400_000);
+
+  if (dayDiff === 0) {
+    return `Today, ${timeFormatter.format(date)}`;
+  }
+  if (dayDiff === 1) {
+    return "Yesterday";
+  }
+  if (date.getFullYear() === now.getFullYear()) {
+    return monthDayFormatter.format(date);
+  }
+  return monthDayYearFormatter.format(date);
 }

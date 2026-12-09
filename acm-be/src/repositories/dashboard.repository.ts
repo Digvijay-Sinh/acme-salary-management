@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../config/database';
+import { RawAuditRow } from '../types/auditTrail.types';
 import { DashboardQuery, RawDashboardKpiRow } from '../types/dashboard.types';
 
 function buildFilterClauses(filters: DashboardQuery): {
@@ -107,5 +108,74 @@ export const dashboardRepository = {
         withinBandCount: 0,
       }
     );
+  },
+
+  async getLatestChanges(filters: DashboardQuery): Promise<RawAuditRow[]> {
+    const { whereClause, replacements } = buildFilterClauses(filters);
+
+    const sql = `
+      WITH filtered_employee_ids AS (
+        SELECT e."id"
+        FROM "employees" e
+        LEFT JOIN "locations" l ON l."id" = e."locationId" AND l."deletedAt" IS NULL
+        LEFT JOIN "departments" d ON d."id" = e."departmentId" AND d."deletedAt" IS NULL
+        LEFT JOIN "orgLevels" ol ON ol."id" = e."orgLevelId" AND ol."deletedAt" IS NULL
+        WHERE ${whereClause}
+      ),
+      recent_audit AS (
+        SELECT
+          a."auditId"::text AS "auditId",
+          a."entityId"::text AS "entityId",
+          'Employee'::text AS "recordType",
+          'employeesAudit'::text AS "sourceTable",
+          a."action"::text AS "rawAction",
+          a."action"::text AS "action",
+          a."oldValues",
+          a."newValues",
+          a."changedBy"::text AS "changedBy",
+          a."changedAt"
+        FROM "employeesAudit" a
+        INNER JOIN filtered_employee_ids fe ON fe."id"::text = a."entityId"::text
+
+        UNION ALL
+
+        SELECT
+          a."auditId"::text AS "auditId",
+          COALESCE(a."newValues"->>'employeeId', a."oldValues"->>'employeeId', a."entityId"::text) AS "entityId",
+          'Employee'::text AS "recordType",
+          'employeeSalaryDetailsAudit'::text AS "sourceTable",
+          a."action"::text AS "rawAction",
+          'SALARY_CHANGE'::text AS "action",
+          a."oldValues",
+          a."newValues",
+          a."changedBy"::text AS "changedBy",
+          a."changedAt"
+        FROM "employeeSalaryDetailsAudit" a
+        INNER JOIN filtered_employee_ids fe
+          ON fe."id"::text = COALESCE(a."newValues"->>'employeeId', a."oldValues"->>'employeeId')
+      )
+      SELECT
+        u."auditId",
+        u."entityId",
+        u."recordType",
+        u."sourceTable",
+        u."rawAction",
+        u."action",
+        u."oldValues",
+        u."newValues",
+        u."changedBy",
+        u."changedAt",
+        hr."fullName" AS "actorName",
+        hr."email" AS "actorEmail"
+      FROM recent_audit u
+      LEFT JOIN "hrEmployees" hr ON hr."id"::text = u."changedBy"
+      ORDER BY u."changedAt" DESC, u."auditId" DESC
+      LIMIT 5;
+    `;
+
+    return sequelize.query<RawAuditRow>(sql, {
+      replacements,
+      type: QueryTypes.SELECT,
+    });
   },
 };

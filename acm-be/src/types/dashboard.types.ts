@@ -1,3 +1,5 @@
+import { AuditFilterAction } from './auditTrail.types';
+
 export interface DashboardQuery {
   country?: string;
   department?: string;
@@ -15,8 +17,19 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export interface DashboardLatestChangeItem {
+  auditId: string;
+  entityId: string;
+  entityName: string;
+  action: AuditFilterAction;
+  summary: string;
+  changedAt: string;
+  changedByName: string;
+}
+
 export interface DashboardResponse {
   kpis: DashboardKpis;
+  latestChanges: DashboardLatestChangeItem[];
 }
 
 export interface RawDashboardKpiRow {

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-row";
+import { DashboardLatestChangesCard } from "@/components/dashboard/dashboard-latest-changes-card";
 import {
   FormSelect,
   type SelectOption,
@@ -187,6 +188,16 @@ export function DashboardContent({
         filters={filters}
         isLoading={isLoading}
       />
+
+      <section
+        aria-label="Latest activity"
+        className="grid grid-cols-1 items-stretch gap-unit-4 lg:grid-cols-12"
+      >
+        <DashboardLatestChangesCard
+          changes={data.latestChanges}
+          isLoading={isLoading}
+        />
+      </section>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   buildDashboardQueryString,
   buildEmployeesBandHref,
   fetchDashboardData,
+  formatDashboardChangeTimestamp,
   formatDashboardInteger,
   formatDashboardUsd,
 } from "./dashboard.service";
@@ -63,6 +64,7 @@ describe("dashboard.service", () => {
         aboveBandCount: 2,
         withinBandCount: 92,
       },
+      latestChanges: [],
     };
     mockApiFetch.mockResolvedValue(expected);
 
@@ -82,5 +84,22 @@ describe("dashboard.service", () => {
     expect(formatDashboardInteger(10000)).toBe("10,000");
     expect(formatDashboardUsd(842500000)).toBe("$842,500,000");
     expect(formatDashboardUsd(84250.4)).toBe("$84,250");
+  });
+
+  it("formats change timestamps relative to today, yesterday, and earlier dates", () => {
+    const now = new Date(2026, 11, 9, 15, 30);
+    const todayIso = new Date(2026, 11, 9, 14, 20).toISOString();
+    const yesterdayIso = new Date(2026, 11, 8, 11, 5).toISOString();
+    const earlierSameYearIso = new Date(2026, 11, 1, 9, 0).toISOString();
+    const priorYearIso = new Date(2025, 10, 30, 9, 0).toISOString();
+
+    expect(formatDashboardChangeTimestamp(todayIso, now)).toBe("Today, 14:20");
+    expect(formatDashboardChangeTimestamp(yesterdayIso, now)).toBe("Yesterday");
+    expect(formatDashboardChangeTimestamp(earlierSameYearIso, now)).toBe(
+      "Dec 1"
+    );
+    expect(formatDashboardChangeTimestamp(priorYearIso, now)).toBe(
+      "Nov 30, 2025"
+    );
   });
 });
