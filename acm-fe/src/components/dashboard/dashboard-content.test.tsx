@@ -2,7 +2,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardContent } from "./dashboard-content";
-import type { DashboardData } from "@/services/dashboard.service";
+import {
+  EMPTY_DASHBOARD_DATA,
+  type DashboardData,
+} from "@/services/dashboard.service";
 import type { Department } from "@/services/departments.service";
 import type { Location } from "@/services/locations.service";
 import type { OrgLevel } from "@/services/org-levels.service";
@@ -41,6 +44,74 @@ const INITIAL_DATA: DashboardData = {
     netCostDeltaUsd: 1842000,
     windowDays: 30,
   },
+  payMix: {
+    basePayUsd: 690850000,
+    bonusUsd: 92675000,
+    allowancesUsd: 58975000,
+    totalPayUsd: 842500000,
+  },
+  salarySpread: [
+    { key: "under_40k", label: "<$40k", minUsd: 0, maxUsd: 39999.99, count: 820 },
+    { key: "40k_65k", label: "$40–65k", minUsd: 40000, maxUsd: 64999.99, count: 2450 },
+    { key: "65k_90k", label: "$65–90k", minUsd: 65000, maxUsd: 89999.99, count: 3120 },
+    { key: "90k_120k", label: "$90–120k", minUsd: 90000, maxUsd: 119999.99, count: 2140 },
+    { key: "120k_160k", label: "$120–160k", minUsd: 120000, maxUsd: 159999.99, count: 1040 },
+    { key: "160k_plus", label: "$160k+", minUsd: 160000, maxUsd: null, count: 380 },
+  ],
+  byCountry: [
+    {
+      locationId: "loc-1",
+      country: "United States",
+      headcount: 4500,
+      averagePayUsd: 132000,
+      totalPayUsd: 594000000,
+    },
+    {
+      locationId: "loc-2",
+      country: "India",
+      headcount: 5450,
+      averagePayUsd: 45596,
+      totalPayUsd: 248500000,
+    },
+  ],
+  byDepartment: [
+    {
+      departmentId: "dept-1",
+      departmentCode: "ENG",
+      departmentName: "Engineering",
+      headcount: 5200,
+      averagePayUsd: 112000,
+      totalPayUsd: 582400000,
+    },
+    {
+      departmentId: "dept-2",
+      departmentCode: "OPS",
+      departmentName: "Operations",
+      headcount: 4750,
+      averagePayUsd: 54758,
+      totalPayUsd: 260100000,
+    },
+  ],
+  byOrgLevel: [
+    {
+      orgLevelId: "lvl-1",
+      orgLevelCode: "P1",
+      orgLevelName: "Associate",
+      rankOrder: 1,
+      headcount: 3000,
+      averagePayUsd: 52000,
+      totalPayUsd: 156000000,
+    },
+    {
+      orgLevelId: "lvl-2",
+      orgLevelCode: "P3",
+      orgLevelName: "Senior",
+      rankOrder: 3,
+      headcount: 6950,
+      averagePayUsd: 98777,
+      totalPayUsd: 686500000,
+    },
+  ],
 };
 
 const COUNTRIES: Location[] = [
@@ -167,6 +238,31 @@ describe("DashboardContent", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("+$1,842,000")).toHaveClass("text-green-ink");
     expect(screen.getByText("142 changes in last 30 days")).toBeInTheDocument();
+
+    expect(screen.getByText("Pay by country")).toBeInTheDocument();
+    expect(screen.getByText("Pay by department")).toBeInTheDocument();
+    expect(screen.getByText("Pay by level")).toBeInTheDocument();
+
+    const usLink = screen.getByRole("link", { name: /United States/i });
+    expect(usLink).toHaveAttribute("href", "/employees?country=loc-1");
+    expect(usLink).toHaveAttribute(
+      "title",
+      "United States — 4,500 people · Total $594,000,000"
+    );
+
+    const engLink = screen.getByRole("link", { name: /Engineering/i });
+    expect(engLink).toHaveAttribute("href", "/employees?department=dept-1");
+    expect(engLink).toHaveAttribute(
+      "title",
+      "Engineering — 5,200 people · Total $582,400,000"
+    );
+
+    const p1Link = screen.getByRole("link", { name: "P1" });
+    expect(p1Link).toHaveAttribute("href", "/employees?level=lvl-1");
+    expect(p1Link).toHaveAttribute(
+      "title",
+      "P1 · Associate — Avg $52,000 · 3,000 people"
+    );
   });
 
   it("shows hover tooltip on pay inside band segments", async () => {
@@ -196,22 +292,7 @@ describe("DashboardContent", () => {
 
   it("renders negative salary delta and zero-state cleanly", () => {
     const zeroAndNegativeData: DashboardData = {
-      kpis: {
-        totalHeadcount: 0,
-        salariedHeadcount: 0,
-        totalYearlyPayCostUsd: 0,
-        averageTotalPayUsd: 0,
-        medianTotalPayUsd: 0,
-        belowBandCount: 0,
-        aboveBandCount: 0,
-        withinBandCount: 0,
-      },
-      bandThirds: {
-        bottomCount: 0,
-        middleCount: 0,
-        topCount: 0,
-        totalWithinCount: 0,
-      },
+      ...EMPTY_DASHBOARD_DATA,
       recentSalaryChanges: {
         changeCount: 2,
         netCostDeltaUsd: -120000,
@@ -284,6 +365,50 @@ describe("DashboardContent", () => {
         netCostDeltaUsd: 64000,
         windowDays: 30,
       },
+      payMix: {
+        basePayUsd: 28000000,
+        bonusUsd: 4200000,
+        allowancesUsd: 2800000,
+        totalPayUsd: 35000000,
+      },
+      salarySpread: [
+        { key: "under_40k", label: "<$40k", minUsd: 0, maxUsd: 39999.99, count: 20 },
+        { key: "40k_65k", label: "$40–65k", minUsd: 40000, maxUsd: 64999.99, count: 95 },
+        { key: "65k_90k", label: "$65–90k", minUsd: 65000, maxUsd: 89999.99, count: 160 },
+        { key: "90k_120k", label: "$90–120k", minUsd: 90000, maxUsd: 119999.99, count: 98 },
+        { key: "120k_160k", label: "$120–160k", minUsd: 120000, maxUsd: 159999.99, count: 35 },
+        { key: "160k_plus", label: "$160k+", minUsd: 160000, maxUsd: null, count: 10 },
+      ],
+      byCountry: [
+        {
+          locationId: "loc-2",
+          country: "India",
+          headcount: 418,
+          averagePayUsd: 83732,
+          totalPayUsd: 35000000,
+        },
+      ],
+      byDepartment: [
+        {
+          departmentId: "dept-1",
+          departmentCode: "ENG",
+          departmentName: "Engineering",
+          headcount: 418,
+          averagePayUsd: 83732,
+          totalPayUsd: 35000000,
+        },
+      ],
+      byOrgLevel: [
+        {
+          orgLevelId: "lvl-2",
+          orgLevelCode: "P3",
+          orgLevelName: "Senior",
+          rankOrder: 3,
+          headcount: 418,
+          averagePayUsd: 83732,
+          totalPayUsd: 35000000,
+        },
+      ],
     });
 
     render(
@@ -331,6 +456,19 @@ describe("DashboardContent", () => {
     );
     expect(screen.getByText("+$64,000")).toBeInTheDocument();
     expect(screen.getByText("8 changes in last 30 days")).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: /India/i })).toHaveAttribute(
+      "href",
+      "/employees?country=loc-2&department=ENG&level=P3"
+    );
+    expect(screen.getByRole("link", { name: /Engineering/i })).toHaveAttribute(
+      "href",
+      "/employees?country=India&department=dept-1&level=P3"
+    );
+    expect(screen.getByRole("link", { name: "P3" })).toHaveAttribute(
+      "href",
+      "/employees?country=India&department=ENG&level=lvl-2"
+    );
 
     mockFetchDashboardData.mockResolvedValue(INITIAL_DATA);
     await user.click(screen.getByRole("button", { name: "Reset" }));
@@ -393,5 +531,86 @@ describe("DashboardContent", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Failed to load dashboard metrics."
     );
+  });
+
+  it("renders No data empty state in each breakdown card when datasets are empty", () => {
+    render(
+      <DashboardContent
+        initialData={{
+          ...INITIAL_DATA,
+          byCountry: [],
+          byDepartment: [],
+          byOrgLevel: [],
+        }}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getAllByText("No data")).toHaveLength(3);
+  });
+
+  it("renders Pay mix donut, legend, Salary spread histogram, and hover tooltips", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DashboardContent
+        initialData={INITIAL_DATA}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Pay mix" })).toBeInTheDocument();
+    expect(screen.getByText("$842.5M")).toBeInTheDocument();
+    expect(screen.getByText("82% ($690,850,000)")).toBeInTheDocument();
+    expect(screen.getByText("11% ($92,675,000)")).toBeInTheDocument();
+    expect(screen.getByText("7% ($58,975,000)")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", { name: "Salary spread" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("<$40k")).toBeInTheDocument();
+    expect(screen.getByText("$40–65k")).toBeInTheDocument();
+    expect(screen.getByText("$65–90k")).toBeInTheDocument();
+    expect(screen.getByText("$90–120k")).toBeInTheDocument();
+    expect(screen.getByText("$120–160k")).toBeInTheDocument();
+    expect(screen.getByText("$160k+")).toBeInTheDocument();
+
+    const baseSlice = screen.getByLabelText("Base salary: $690,850,000 (82%)");
+    await user.hover(baseSlice);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Base salary: $690,850,000 (82%)"
+    );
+
+    const midBar = screen.getByRole("button", {
+      name: "$65–90k: 3,120 employees",
+    });
+    await user.hover(midBar);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "$65–90k: 3,120 employees"
+    );
+  });
+
+  it("renders No data empty state in Row 2 and Row 3 cards when salariedHeadcount is 0 and breakdowns are empty", () => {
+    render(
+      <DashboardContent
+        initialData={{
+          ...EMPTY_DASHBOARD_DATA,
+          kpis: {
+            ...EMPTY_DASHBOARD_DATA.kpis,
+            totalHeadcount: 5,
+            salariedHeadcount: 0,
+          },
+        }}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getAllByText("No data")).toHaveLength(5);
   });
 });

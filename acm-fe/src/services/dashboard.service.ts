@@ -30,10 +30,65 @@ export interface DashboardRecentSalaryChanges {
   windowDays: number;
 }
 
+export interface CountryPayBreakdown {
+  locationId: string;
+  country: string;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface DepartmentPayBreakdown {
+  departmentId: string;
+  departmentCode: string;
+  departmentName: string;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface OrgLevelPayBreakdown {
+  orgLevelId: string;
+  orgLevelCode: string;
+  orgLevelName: string;
+  rankOrder: number;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface DashboardPayMix {
+  basePayUsd: number;
+  bonusUsd: number;
+  allowancesUsd: number;
+  totalPayUsd: number;
+}
+
+export type SalarySpreadBucketKey =
+  | "under_40k"
+  | "40k_65k"
+  | "65k_90k"
+  | "90k_120k"
+  | "120k_160k"
+  | "160k_plus";
+
+export interface SalarySpreadBucket {
+  key: SalarySpreadBucketKey;
+  label: string;
+  minUsd: number;
+  maxUsd: number | null;
+  count: number;
+}
+
 export interface DashboardData {
   kpis: DashboardKpis;
   bandThirds: DashboardBandThirds;
   recentSalaryChanges: DashboardRecentSalaryChanges;
+  payMix: DashboardPayMix;
+  salarySpread: SalarySpreadBucket[];
+  byCountry: CountryPayBreakdown[];
+  byDepartment: DepartmentPayBreakdown[];
+  byOrgLevel: OrgLevelPayBreakdown[];
 }
 
 export const EMPTY_DASHBOARD_FILTERS: DashboardFilters = {
@@ -64,6 +119,23 @@ export const EMPTY_DASHBOARD_DATA: DashboardData = {
     netCostDeltaUsd: 0,
     windowDays: 30,
   },
+  payMix: {
+    basePayUsd: 0,
+    bonusUsd: 0,
+    allowancesUsd: 0,
+    totalPayUsd: 0,
+  },
+  salarySpread: [
+    { key: "under_40k", label: "<$40k", minUsd: 0, maxUsd: 39999.99, count: 0 },
+    { key: "40k_65k", label: "$40–65k", minUsd: 40000, maxUsd: 64999.99, count: 0 },
+    { key: "65k_90k", label: "$65–90k", minUsd: 65000, maxUsd: 89999.99, count: 0 },
+    { key: "90k_120k", label: "$90–120k", minUsd: 90000, maxUsd: 119999.99, count: 0 },
+    { key: "120k_160k", label: "$120–160k", minUsd: 120000, maxUsd: 159999.99, count: 0 },
+    { key: "160k_plus", label: "$160k+", minUsd: 160000, maxUsd: null, count: 0 },
+  ],
+  byCountry: [],
+  byDepartment: [],
+  byOrgLevel: [],
 };
 
 function appendFilterParams(
@@ -101,6 +173,29 @@ export function buildEmployeesBandHref(
   return `/employees?${params.toString()}`;
 }
 
+export type EmployeesDrillDownDimension =
+  | { country: string }
+  | { department: string }
+  | { level: string };
+
+export function buildEmployeesDrillDownHref(
+  dimension: EmployeesDrillDownDimension,
+  filters: DashboardFilters
+): string {
+  const params = new URLSearchParams();
+  appendFilterParams(params, filters, "level");
+
+  if ("country" in dimension && dimension.country.trim()) {
+    params.set("country", dimension.country.trim());
+  } else if ("department" in dimension && dimension.department.trim()) {
+    params.set("department", dimension.department.trim());
+  } else if ("level" in dimension && dimension.level.trim()) {
+    params.set("level", dimension.level.trim());
+  }
+
+  return `/employees?${params.toString()}`;
+}
+
 export async function fetchDashboardData(
   filters: Partial<DashboardFilters>,
   signal?: AbortSignal
@@ -117,6 +212,13 @@ const usdFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 0,
+});
+
+const compactUsdFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
 });
 
 export function formatDashboardInteger(value: number): string {
@@ -175,4 +277,94 @@ export function computeBandThirdPercentages(
   const topPct = Math.max(0, 100 - bottomPct - middlePct);
 
   return { bottomPct, middlePct, topPct };
+}
+
+export function formatCompactUsd(value: number): string {
+  return compactUsdFormatter.format(Number.isFinite(value) ? value : 0);
+}
+
+export const DONUT_RADIUS = 46;
+export const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+
+export type PayMixSliceKey = "base" | "bonus" | "allowances";
+
+export interface PayMixSlice {
+  key: PayMixSliceKey;
+  label: string;
+  amountUsd: number;
+  percentage: number;
+  dashLength: number;
+  dashOffset: number;
+  tooltipText: string;
+}
+
+const PAY_MIX_SLICE_DEFS: ReadonlyArray<{
+  key: PayMixSliceKey;
+  label: string;
+  field: keyof Pick<
+    DashboardPayMix,
+    "basePayUsd" | "bonusUsd" | "allowancesUsd"
+  >;
+}> = [
+  { key: "base", label: "Base salary", field: "basePayUsd" },
+  { key: "bonus", label: "Bonus", field: "bonusUsd" },
+  { key: "allowances", label: "Allowances", field: "allowancesUsd" },
+];
+
+export function computePayMixSlices(payMix: DashboardPayMix): PayMixSlice[] {
+  const total =
+    payMix.totalPayUsd > 0
+      ? payMix.totalPayUsd
+      : payMix.basePayUsd + payMix.bonusUsd + payMix.allowancesUsd;
+
+  let cumulativeOffset = 0;
+
+  return PAY_MIX_SLICE_DEFS.map((def) => {
+    const amountUsd = Math.max(0, payMix[def.field]);
+    const ratio = total > 0 ? amountUsd / total : 0;
+    const percentage = total > 0 ? Math.round(ratio * 100) : 0;
+    const dashLength = ratio * DONUT_CIRCUMFERENCE;
+    const dashOffset = cumulativeOffset === 0 ? 0 : -cumulativeOffset;
+    cumulativeOffset += dashLength;
+
+    return {
+      key: def.key,
+      label: def.label,
+      amountUsd,
+      percentage,
+      dashLength,
+      dashOffset,
+      tooltipText: `${def.label}: ${formatDashboardUsd(amountUsd)} (${percentage}%)`,
+    };
+  });
+}
+
+export interface HistogramBar {
+  key: SalarySpreadBucketKey;
+  label: string;
+  count: number;
+  heightPercent: number;
+  tooltipText: string;
+}
+
+export function computeHistogramBars(
+  buckets: SalarySpreadBucket[]
+): HistogramBar[] {
+  const maxCount = Math.max(...buckets.map((bucket) => bucket.count), 0);
+
+  return buckets.map((bucket) => {
+    const count = Math.max(0, bucket.count);
+    const heightPercent =
+      count === 0 || maxCount === 0
+        ? 4
+        : Math.max(10, Math.round((count / maxCount) * 100));
+
+    return {
+      key: bucket.key,
+      label: bucket.label,
+      count,
+      heightPercent,
+      tooltipText: `${bucket.label}: ${formatDashboardInteger(count)} employees`,
+    };
+  });
 }

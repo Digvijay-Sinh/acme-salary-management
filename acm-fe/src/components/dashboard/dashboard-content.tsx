@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
+import { DashboardBreakdownRow } from "@/components/dashboard/dashboard-breakdown-row";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-row";
+import { DashboardPayMixRow } from "@/components/dashboard/dashboard-pay-mix-row";
 import { PayInsideBandCard } from "@/components/dashboard/pay-inside-band-card";
 import { RecentSalaryChangesCard } from "@/components/dashboard/recent-salary-changes-card";
 import {
@@ -190,9 +192,24 @@ export function DashboardContent({
         isLoading={isLoading}
       />
 
+      <DashboardPayMixRow
+        kpis={data.kpis}
+        payMix={data.payMix}
+        salarySpread={data.salarySpread}
+        isLoading={isLoading}
+      />
+
+      <DashboardBreakdownRow
+        byCountry={data.byCountry}
+        byDepartment={data.byDepartment}
+        byOrgLevel={data.byOrgLevel}
+        filters={filters}
+        isLoading={isLoading}
+      />
+
       <section
         aria-label="Within-band distribution and recent salary changes"
-        className="grid grid-cols-1 gap-unit-4 lg:grid-cols-12"
+        className="grid grid-cols-1 items-stretch gap-unit-4 lg:grid-cols-12"
       >
         <div className="flex flex-col gap-unit-4 lg:col-span-5">
           <PayInsideBandCard
