@@ -7,6 +7,9 @@ const mockHrFindByEmail = vi.fn();
 const mockHrFindActiveById = vi.fn();
 const mockHrUpdateLastLogin = vi.fn();
 const mockGetKpis = vi.fn();
+const mockGetPayByCountry = vi.fn();
+const mockGetPayByDepartment = vi.fn();
+const mockGetPayByOrgLevel = vi.fn();
 
 vi.mock('../config/database', () => ({
   checkDatabaseHealth: vi.fn().mockResolvedValue(true),
@@ -26,6 +29,9 @@ vi.mock('../repositories/hrEmployee.repository', () => ({
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
+    getPayByCountry: (...args: unknown[]) => mockGetPayByCountry(...args),
+    getPayByDepartment: (...args: unknown[]) => mockGetPayByDepartment(...args),
+    getPayByOrgLevel: (...args: unknown[]) => mockGetPayByOrgLevel(...args),
   },
 }));
 
@@ -62,6 +68,9 @@ describe('GET /api/v1/dashboard', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetPayByCountry.mockResolvedValue([]);
+    mockGetPayByDepartment.mockResolvedValue([]);
+    mockGetPayByOrgLevel.mockResolvedValue([]);
   });
 
   it('returns 401 when unauthenticated', async () => {
@@ -72,7 +81,7 @@ describe('GET /api/v1/dashboard', () => {
     expect(mockGetKpis).not.toHaveBeenCalled();
   });
 
-  it('returns dashboard KPIs, payMix, and salarySpread when authenticated without filters', async () => {
+  it('returns dashboard KPIs, payMix, salarySpread, and breakdowns when authenticated without filters', async () => {
     const cookies = await loginAndGetCookie(app);
     mockGetKpis.mockResolvedValue({
       totalHeadcount: 10000,
@@ -94,6 +103,36 @@ describe('GET /api/v1/dashboard', () => {
       spread120kTo160k: 1040,
       spread160kPlus: 380,
     });
+    mockGetPayByCountry.mockResolvedValue([
+      {
+        locationId: 'loc-us',
+        country: 'United States',
+        headcount: 4000,
+        averagePayUsd: '132000.50',
+        totalPayUsd: '528002000.00',
+      },
+    ]);
+    mockGetPayByDepartment.mockResolvedValue([
+      {
+        departmentId: 'dept-eng',
+        departmentCode: 'ENG',
+        departmentName: 'Engineering',
+        headcount: 5000,
+        averagePayUsd: '118500.00',
+        totalPayUsd: '592500000.00',
+      },
+    ]);
+    mockGetPayByOrgLevel.mockResolvedValue([
+      {
+        orgLevelId: 'lvl-p1',
+        orgLevelCode: 'P1',
+        orgLevelName: 'Associate',
+        rankOrder: 1,
+        headcount: 1200,
+        averagePayUsd: '62000.00',
+        totalPayUsd: '74400000.00',
+      },
+    ]);
 
     const res = await request(app)
       .get('/api/v1/dashboard')
@@ -126,8 +165,53 @@ describe('GET /api/v1/dashboard', () => {
         { key: '120k_160k', label: '$120–160k', minUsd: 120000, maxUsd: 159999.99, count: 1040 },
         { key: '160k_plus', label: '$160k+', minUsd: 160000, maxUsd: null, count: 380 },
       ],
+      byCountry: [
+        {
+          locationId: 'loc-us',
+          country: 'United States',
+          headcount: 4000,
+          averagePayUsd: 132000.5,
+          totalPayUsd: 528002000,
+        },
+      ],
+      byDepartment: [
+        {
+          departmentId: 'dept-eng',
+          departmentCode: 'ENG',
+          departmentName: 'Engineering',
+          headcount: 5000,
+          averagePayUsd: 118500,
+          totalPayUsd: 592500000,
+        },
+      ],
+      byOrgLevel: [
+        {
+          orgLevelId: 'lvl-p1',
+          orgLevelCode: 'P1',
+          orgLevelName: 'Associate',
+          rankOrder: 1,
+          headcount: 1200,
+          averagePayUsd: 62000,
+          totalPayUsd: 74400000,
+        },
+      ],
     });
     expect(mockGetKpis).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByCountry).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByDepartment).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByOrgLevel).toHaveBeenCalledWith({
       country: undefined,
       department: undefined,
       orgLevel: undefined,

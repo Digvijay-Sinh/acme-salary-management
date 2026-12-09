@@ -1,10 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetKpis = vi.fn();
+const mockGetPayByCountry = vi.fn();
+const mockGetPayByDepartment = vi.fn();
+const mockGetPayByOrgLevel = vi.fn();
 
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
+    getPayByCountry: (...args: unknown[]) => mockGetPayByCountry(...args),
+    getPayByDepartment: (...args: unknown[]) => mockGetPayByDepartment(...args),
+    getPayByOrgLevel: (...args: unknown[]) => mockGetPayByOrgLevel(...args),
   },
 }));
 
@@ -13,6 +19,9 @@ import { dashboardService } from './dashboard.service';
 describe('dashboardService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetPayByCountry.mockResolvedValue([]);
+    mockGetPayByDepartment.mockResolvedValue([]);
+    mockGetPayByOrgLevel.mockResolvedValue([]);
   });
 
   it('normalizes blank filter strings to undefined and coerces numeric strings', async () => {
@@ -36,6 +45,36 @@ describe('dashboardService', () => {
       spread120kTo160k: '12',
       spread160kPlus: '6',
     });
+    mockGetPayByCountry.mockResolvedValue([
+      {
+        locationId: 'loc-in',
+        country: 'India',
+        headcount: '115',
+        averagePayUsd: '85652.18',
+        totalPayUsd: '9850000.50',
+      },
+    ]);
+    mockGetPayByDepartment.mockResolvedValue([
+      {
+        departmentId: 'dept-eng',
+        departmentCode: 'ENG',
+        departmentName: 'Engineering',
+        headcount: '115',
+        averagePayUsd: '85652.18',
+        totalPayUsd: '9850000.50',
+      },
+    ]);
+    mockGetPayByOrgLevel.mockResolvedValue([
+      {
+        orgLevelId: 'lvl-p3',
+        orgLevelCode: 'P3',
+        orgLevelName: 'Senior',
+        rankOrder: '3',
+        headcount: '115',
+        averagePayUsd: '85652.18',
+        totalPayUsd: '9850000.50',
+      },
+    ]);
 
     const result = await dashboardService.getDashboard({
       country: '  India  ',
@@ -44,6 +83,11 @@ describe('dashboardService', () => {
     });
 
     expect(mockGetKpis).toHaveBeenCalledWith({
+      country: 'India',
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetPayByCountry).toHaveBeenCalledWith({
       country: 'India',
       department: undefined,
       orgLevel: undefined,
@@ -73,6 +117,36 @@ describe('dashboardService', () => {
         { key: '90k_120k', label: '$90–120k', minUsd: 90000, maxUsd: 119999.99, count: 28 },
         { key: '120k_160k', label: '$120–160k', minUsd: 120000, maxUsd: 159999.99, count: 12 },
         { key: '160k_plus', label: '$160k+', minUsd: 160000, maxUsd: null, count: 6 },
+      ],
+      byCountry: [
+        {
+          locationId: 'loc-in',
+          country: 'India',
+          headcount: 115,
+          averagePayUsd: 85652.18,
+          totalPayUsd: 9850000.5,
+        },
+      ],
+      byDepartment: [
+        {
+          departmentId: 'dept-eng',
+          departmentCode: 'ENG',
+          departmentName: 'Engineering',
+          headcount: 115,
+          averagePayUsd: 85652.18,
+          totalPayUsd: 9850000.5,
+        },
+      ],
+      byOrgLevel: [
+        {
+          orgLevelId: 'lvl-p3',
+          orgLevelCode: 'P3',
+          orgLevelName: 'Senior',
+          rankOrder: 3,
+          headcount: 115,
+          averagePayUsd: 85652.18,
+          totalPayUsd: 9850000.5,
+        },
       ],
     });
   });

@@ -15,6 +15,33 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export interface CountryPayBreakdown {
+  locationId: string;
+  country: string;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface DepartmentPayBreakdown {
+  departmentId: string;
+  departmentCode: string;
+  departmentName: string;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface OrgLevelPayBreakdown {
+  orgLevelId: string;
+  orgLevelCode: string;
+  orgLevelName: string;
+  rankOrder: number;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
 export interface DashboardPayMix {
   basePayUsd: number;
   bonusUsd: number;
@@ -42,6 +69,9 @@ export interface DashboardResponse {
   kpis: DashboardKpis;
   payMix: DashboardPayMix;
   salarySpread: SalarySpreadBucket[];
+  byCountry: CountryPayBreakdown[];
+  byDepartment: DepartmentPayBreakdown[];
+  byOrgLevel: OrgLevelPayBreakdown[];
 }
 
 export interface RawDashboardKpiRow {
@@ -63,4 +93,31 @@ export interface RawDashboardKpiRow {
   spread90kTo120k: number | string;
   spread120kTo160k: number | string;
   spread160kPlus: number | string;
+}
+
+export interface RawCountryPayRow {
+  locationId: string;
+  country: string;
+  headcount: number | string;
+  averagePayUsd: number | string;
+  totalPayUsd: number | string;
+}
+
+export interface RawDepartmentPayRow {
+  departmentId: string;
+  departmentCode: string;
+  departmentName: string;
+  headcount: number | string;
+  averagePayUsd: number | string;
+  totalPayUsd: number | string;
+}
+
+export interface RawOrgLevelPayRow {
+  orgLevelId: string;
+  orgLevelCode: string;
+  orgLevelName: string;
+  rankOrder: number | string;
+  headcount: number | string;
+  averagePayUsd: number | string;
+  totalPayUsd: number | string;
 }

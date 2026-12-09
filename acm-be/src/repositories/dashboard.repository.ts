@@ -1,6 +1,12 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../config/database';
-import { DashboardQuery, RawDashboardKpiRow } from '../types/dashboard.types';
+import {
+  DashboardQuery,
+  RawCountryPayRow,
+  RawDashboardKpiRow,
+  RawDepartmentPayRow,
+  RawOrgLevelPayRow,
+} from '../types/dashboard.types';
 
 function buildFilterClauses(filters: DashboardQuery): {
   whereClause: string;
@@ -34,14 +40,20 @@ function buildFilterClauses(filters: DashboardQuery): {
   };
 }
 
-export const dashboardRepository = {
-  async getKpis(filters: DashboardQuery): Promise<RawDashboardKpiRow> {
-    const { whereClause, replacements } = buildFilterClauses(filters);
-
-    const sql = `
+function buildFilteredEmployeesCte(whereClause: string): string {
+  return `
       WITH base_employees AS (
         SELECT
           e."id",
+          l."id" AS "locationId",
+          l."country" AS "country",
+          d."id" AS "departmentId",
+          d."code" AS "departmentCode",
+          d."name" AS "departmentName",
+          ol."id" AS "orgLevelId",
+          ol."code" AS "orgLevelCode",
+          ol."name" AS "orgLevelName",
+          ol."rankOrder" AS "rankOrder",
           (s."id" IS NOT NULL AND rate."exchangeRate" > 0) AS "hasSalary",
           rate."exchangeRate",
           s."basePay"::numeric AS "basePay",
@@ -67,6 +79,15 @@ export const dashboardRepository = {
       filtered_employees AS (
         SELECT
           "id",
+          "locationId",
+          "country",
+          "departmentId",
+          "departmentCode",
+          "departmentName",
+          "orgLevelId",
+          "orgLevelCode",
+          "orgLevelName",
+          "rankOrder",
           "hasSalary",
           CASE WHEN "hasSalary" THEN ("basePay" / "exchangeRate") ELSE NULL END AS "basePayUsd",
           CASE WHEN "hasSalary" THEN ("bonus" / "exchangeRate") ELSE NULL END AS "bonusUsd",
@@ -82,8 +103,31 @@ export const dashboardRepository = {
             ELSE NULL
           END AS "bandStatus"
         FROM base_employees
-      )
-      SELECT
+      )`;
+}
+
+async function queryFilteredEmployees<T extends object>(
+  filters: DashboardQuery,
+  selectSql: string
+): Promise<T[]> {
+  const { whereClause, replacements } = buildFilterClauses(filters);
+
+  const sql = `
+      ${buildFilteredEmployeesCte(whereClause)}
+      ${selectSql}
+    `;
+
+  return sequelize.query<T>(sql, {
+    replacements,
+    type: QueryTypes.SELECT,
+  });
+}
+
+export const dashboardRepository = {
+  async getKpis(filters: DashboardQuery): Promise<RawDashboardKpiRow> {
+    const rows = await queryFilteredEmployees<RawDashboardKpiRow>(
+      filters,
+      `SELECT
         COUNT(*)::int AS "totalHeadcount",
         COUNT(*) FILTER (WHERE "hasSalary")::int AS "salariedHeadcount",
         COALESCE(ROUND(SUM("totalPayUsd") FILTER (WHERE "hasSalary"), 2), 0) AS "totalYearlyPayCostUsd",
@@ -102,13 +146,8 @@ export const dashboardRepository = {
         COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 90000 AND "totalPayUsd" < 120000)::int AS "spread90kTo120k",
         COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 120000 AND "totalPayUsd" < 160000)::int AS "spread120kTo160k",
         COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 160000)::int AS "spread160kPlus"
-      FROM filtered_employees;
-    `;
-
-    const rows = await sequelize.query<RawDashboardKpiRow>(sql, {
-      replacements,
-      type: QueryTypes.SELECT,
-    });
+      FROM filtered_employees;`
+    );
 
     return (
       rows[0] ?? {
@@ -131,6 +170,57 @@ export const dashboardRepository = {
         spread120kTo160k: 0,
         spread160kPlus: 0,
       }
+    );
+  },
+
+  async getPayByCountry(filters: DashboardQuery): Promise<RawCountryPayRow[]> {
+    return queryFilteredEmployees<RawCountryPayRow>(
+      filters,
+      `SELECT
+        "locationId"::text AS "locationId",
+        "country",
+        COUNT(*)::int AS "headcount",
+        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
+        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
+      FROM filtered_employees
+      WHERE "hasSalary" = true AND "locationId" IS NOT NULL
+      GROUP BY "locationId", "country"
+      ORDER BY "averagePayUsd" DESC, "country" ASC;`
+    );
+  },
+
+  async getPayByDepartment(filters: DashboardQuery): Promise<RawDepartmentPayRow[]> {
+    return queryFilteredEmployees<RawDepartmentPayRow>(
+      filters,
+      `SELECT
+        "departmentId"::text AS "departmentId",
+        "departmentCode",
+        "departmentName",
+        COUNT(*)::int AS "headcount",
+        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
+        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
+      FROM filtered_employees
+      WHERE "hasSalary" = true AND "departmentId" IS NOT NULL
+      GROUP BY "departmentId", "departmentCode", "departmentName"
+      ORDER BY "averagePayUsd" DESC, "departmentName" ASC;`
+    );
+  },
+
+  async getPayByOrgLevel(filters: DashboardQuery): Promise<RawOrgLevelPayRow[]> {
+    return queryFilteredEmployees<RawOrgLevelPayRow>(
+      filters,
+      `SELECT
+        "orgLevelId"::text AS "orgLevelId",
+        "orgLevelCode",
+        "orgLevelName",
+        "rankOrder"::int AS "rankOrder",
+        COUNT(*)::int AS "headcount",
+        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
+        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
+      FROM filtered_employees
+      WHERE "hasSalary" = true AND "orgLevelId" IS NOT NULL
+      GROUP BY "orgLevelId", "orgLevelCode", "orgLevelName", "rankOrder"
+      ORDER BY "rankOrder" ASC, "orgLevelCode" ASC;`
     );
   },
 };

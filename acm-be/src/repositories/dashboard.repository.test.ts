@@ -178,4 +178,107 @@ describe('dashboardRepository', () => {
       spread160kPlus: 0,
     });
   });
+
+  it('queries pay by country grouped by locationId and country sorted by averagePayUsd DESC', async () => {
+    const expectedRows = [
+      {
+        locationId: 'loc-1',
+        country: 'United States',
+        headcount: 100,
+        averagePayUsd: '140000.00',
+        totalPayUsd: '14000000.00',
+      },
+      {
+        locationId: 'loc-2',
+        country: 'India',
+        headcount: 200,
+        averagePayUsd: '45000.00',
+        totalPayUsd: '9000000.00',
+      },
+    ];
+    mockQuery.mockResolvedValue(expectedRows);
+
+    const result = await dashboardRepository.getPayByCountry({ department: 'ENG' });
+
+    expect(result).toEqual(expectedRows);
+    const [sql, options] = mockQuery.mock.calls[0] as [
+      string,
+      { replacements: Record<string, string>; type: QueryTypes },
+    ];
+    expect(sql).toContain('WHERE "hasSalary" = true AND "locationId" IS NOT NULL');
+    expect(sql).toContain('GROUP BY "locationId", "country"');
+    expect(sql).toContain('ORDER BY "averagePayUsd" DESC, "country" ASC');
+    expect(options).toEqual({
+      replacements: { department: 'ENG' },
+      type: QueryTypes.SELECT,
+    });
+  });
+
+  it('queries pay by department grouped and sorted by averagePayUsd DESC', async () => {
+    const expectedRows = [
+      {
+        departmentId: 'dept-1',
+        departmentCode: 'ENG',
+        departmentName: 'Engineering',
+        headcount: 150,
+        averagePayUsd: '125000.00',
+        totalPayUsd: '18750000.00',
+      },
+    ];
+    mockQuery.mockResolvedValue(expectedRows);
+
+    const result = await dashboardRepository.getPayByDepartment({ country: 'India' });
+
+    expect(result).toEqual(expectedRows);
+    const [sql, options] = mockQuery.mock.calls[0] as [
+      string,
+      { replacements: Record<string, string>; type: QueryTypes },
+    ];
+    expect(sql).toContain('WHERE "hasSalary" = true AND "departmentId" IS NOT NULL');
+    expect(sql).toContain('GROUP BY "departmentId", "departmentCode", "departmentName"');
+    expect(sql).toContain('ORDER BY "averagePayUsd" DESC, "departmentName" ASC');
+    expect(options).toEqual({
+      replacements: { country: 'India' },
+      type: QueryTypes.SELECT,
+    });
+  });
+
+  it('queries pay by org level grouped and sorted by rankOrder ASC', async () => {
+    const expectedRows = [
+      {
+        orgLevelId: 'lvl-1',
+        orgLevelCode: 'P1',
+        orgLevelName: 'Associate',
+        rankOrder: 1,
+        headcount: 80,
+        averagePayUsd: '60000.00',
+        totalPayUsd: '4800000.00',
+      },
+      {
+        orgLevelId: 'lvl-2',
+        orgLevelCode: 'P3',
+        orgLevelName: 'Senior',
+        rankOrder: 3,
+        headcount: 40,
+        averagePayUsd: '110000.00',
+        totalPayUsd: '4400000.00',
+      },
+    ];
+    mockQuery.mockResolvedValue(expectedRows);
+
+    const result = await dashboardRepository.getPayByOrgLevel({});
+
+    expect(result).toEqual(expectedRows);
+    const [sql, options] = mockQuery.mock.calls[0] as [
+      string,
+      { replacements: Record<string, string>; type: QueryTypes },
+    ];
+    expect(sql).toContain('WHERE "hasSalary" = true AND "orgLevelId" IS NOT NULL');
+    expect(sql).toContain('GROUP BY "orgLevelId", "orgLevelCode", "orgLevelName", "rankOrder"');
+    expect(sql).toContain('ORDER BY "rankOrder" ASC, "orgLevelCode" ASC');
+    expect(options).toEqual({
+      replacements: {},
+      type: QueryTypes.SELECT,
+    });
+  });
 });

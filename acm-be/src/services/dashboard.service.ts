@@ -35,6 +35,22 @@ function normalizeFilter(value?: string): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
+function toPayBreakdownMetrics(row: {
+  headcount: number | string;
+  averagePayUsd: number | string;
+  totalPayUsd: number | string;
+}): {
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+} {
+  return {
+    headcount: Number(row.headcount ?? 0),
+    averagePayUsd: Number(row.averagePayUsd ?? 0),
+    totalPayUsd: Number(row.totalPayUsd ?? 0),
+  };
+}
+
 function mapSalarySpread(row: RawDashboardKpiRow): SalarySpreadBucket[] {
   return SALARY_SPREAD_BUCKET_DEFS.map((bucket) => ({
     key: bucket.key,
@@ -53,7 +69,12 @@ export const dashboardService = {
       orgLevel: normalizeFilter(query.orgLevel),
     };
 
-    const row = await dashboardRepository.getKpis(filters);
+    const [row, countryRows, departmentRows, orgLevelRows] = await Promise.all([
+      dashboardRepository.getKpis(filters),
+      dashboardRepository.getPayByCountry(filters),
+      dashboardRepository.getPayByDepartment(filters),
+      dashboardRepository.getPayByOrgLevel(filters),
+    ]);
 
     return {
       kpis: {
@@ -73,6 +94,24 @@ export const dashboardService = {
         totalPayUsd: Number(row.totalPayUsd ?? 0),
       },
       salarySpread: mapSalarySpread(row),
+      byCountry: countryRows.map((item) => ({
+        locationId: item.locationId,
+        country: item.country,
+        ...toPayBreakdownMetrics(item),
+      })),
+      byDepartment: departmentRows.map((item) => ({
+        departmentId: item.departmentId,
+        departmentCode: item.departmentCode,
+        departmentName: item.departmentName,
+        ...toPayBreakdownMetrics(item),
+      })),
+      byOrgLevel: orgLevelRows.map((item) => ({
+        orgLevelId: item.orgLevelId,
+        orgLevelCode: item.orgLevelCode,
+        orgLevelName: item.orgLevelName,
+        rankOrder: Number(item.rankOrder ?? 0),
+        ...toPayBreakdownMetrics(item),
+      })),
     };
   },
 };
