@@ -1,9 +1,48 @@
 import { dashboardRepository } from '../repositories/dashboard.repository';
-import { DashboardQuery, DashboardResponse } from '../types/dashboard.types';
+import {
+  DashboardQuery,
+  DashboardResponse,
+  RawDashboardKpiRow,
+  SalarySpreadBucket,
+  SalarySpreadBucketKey,
+} from '../types/dashboard.types';
+
+const SALARY_SPREAD_BUCKET_DEFS: ReadonlyArray<{
+  key: SalarySpreadBucketKey;
+  label: string;
+  minUsd: number;
+  maxUsd: number | null;
+  field: keyof Pick<
+    RawDashboardKpiRow,
+    | 'spreadUnder40k'
+    | 'spread40kTo65k'
+    | 'spread65kTo90k'
+    | 'spread90kTo120k'
+    | 'spread120kTo160k'
+    | 'spread160kPlus'
+  >;
+}> = [
+  { key: 'under_40k', label: '<$40k', minUsd: 0, maxUsd: 39999.99, field: 'spreadUnder40k' },
+  { key: '40k_65k', label: '$40–65k', minUsd: 40000, maxUsd: 64999.99, field: 'spread40kTo65k' },
+  { key: '65k_90k', label: '$65–90k', minUsd: 65000, maxUsd: 89999.99, field: 'spread65kTo90k' },
+  { key: '90k_120k', label: '$90–120k', minUsd: 90000, maxUsd: 119999.99, field: 'spread90kTo120k' },
+  { key: '120k_160k', label: '$120–160k', minUsd: 120000, maxUsd: 159999.99, field: 'spread120kTo160k' },
+  { key: '160k_plus', label: '$160k+', minUsd: 160000, maxUsd: null, field: 'spread160kPlus' },
+];
 
 function normalizeFilter(value?: string): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
+}
+
+function mapSalarySpread(row: RawDashboardKpiRow): SalarySpreadBucket[] {
+  return SALARY_SPREAD_BUCKET_DEFS.map((bucket) => ({
+    key: bucket.key,
+    label: bucket.label,
+    minUsd: bucket.minUsd,
+    maxUsd: bucket.maxUsd,
+    count: Number(row[bucket.field] ?? 0),
+  }));
 }
 
 export const dashboardService = {
@@ -27,6 +66,13 @@ export const dashboardService = {
         aboveBandCount: Number(row.aboveBandCount ?? 0),
         withinBandCount: Number(row.withinBandCount ?? 0),
       },
+      payMix: {
+        basePayUsd: Number(row.basePayUsd ?? 0),
+        bonusUsd: Number(row.bonusUsd ?? 0),
+        allowancesUsd: Number(row.allowancesUsd ?? 0),
+        totalPayUsd: Number(row.totalPayUsd ?? 0),
+      },
+      salarySpread: mapSalarySpread(row),
     };
   },
 };

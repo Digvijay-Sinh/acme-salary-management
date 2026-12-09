@@ -15,8 +15,33 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export interface DashboardPayMix {
+  basePayUsd: number;
+  bonusUsd: number;
+  allowancesUsd: number;
+  totalPayUsd: number;
+}
+
+export type SalarySpreadBucketKey =
+  | 'under_40k'
+  | '40k_65k'
+  | '65k_90k'
+  | '90k_120k'
+  | '120k_160k'
+  | '160k_plus';
+
+export interface SalarySpreadBucket {
+  key: SalarySpreadBucketKey;
+  label: string;
+  minUsd: number;
+  maxUsd: number | null;
+  count: number;
+}
+
 export interface DashboardResponse {
   kpis: DashboardKpis;
+  payMix: DashboardPayMix;
+  salarySpread: SalarySpreadBucket[];
 }
 
 export interface RawDashboardKpiRow {
@@ -28,4 +53,14 @@ export interface RawDashboardKpiRow {
   belowBandCount: number | string;
   aboveBandCount: number | string;
   withinBandCount: number | string;
+  basePayUsd: number | string;
+  bonusUsd: number | string;
+  allowancesUsd: number | string;
+  totalPayUsd: number | string;
+  spreadUnder40k: number | string;
+  spread40kTo65k: number | string;
+  spread65kTo90k: number | string;
+  spread90kTo120k: number | string;
+  spread120kTo160k: number | string;
+  spread160kPlus: number | string;
 }

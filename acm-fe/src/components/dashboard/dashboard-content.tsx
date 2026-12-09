@@ -3,6 +3,7 @@
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-row";
+import { DashboardPayMixRow } from "@/components/dashboard/dashboard-pay-mix-row";
 import {
   FormSelect,
   type SelectOption,
@@ -185,6 +186,13 @@ export function DashboardContent({
       <DashboardKpiRow
         kpis={data.kpis}
         filters={filters}
+        isLoading={isLoading}
+      />
+
+      <DashboardPayMixRow
+        kpis={data.kpis}
+        payMix={data.payMix}
+        salarySpread={data.salarySpread}
         isLoading={isLoading}
       />
     </div>

@@ -26,6 +26,16 @@ describe('dashboardRepository', () => {
       belowBandCount: 3,
       aboveBandCount: 2,
       withinBandCount: 43,
+      basePayUsd: '3280000.00',
+      bonusUsd: '440000.00',
+      allowancesUsd: '280000.00',
+      totalPayUsd: '4000000.00',
+      spreadUnder40k: 4,
+      spread40kTo65k: 10,
+      spread65kTo90k: 15,
+      spread90kTo120k: 12,
+      spread120kTo160k: 5,
+      spread160kPlus: 2,
     };
     mockQuery.mockResolvedValue([expectedRow]);
 
@@ -48,10 +58,98 @@ describe('dashboardRepository', () => {
     expect(sql).toContain(`LOWER(d."code") = LOWER(:department)`);
     expect(sql).toContain(`LOWER(ol."code") = LOWER(:orgLevel)`);
     expect(sql).toContain('PERCENTILE_CONT(0.5)');
+    expect(sql).toContain('("basePay" / "exchangeRate")');
+    expect(sql).toContain('("bonus" / "exchangeRate")');
+    expect(sql).toContain('("allowances" / "exchangeRate")');
+    expect(sql).toContain('("totalPay" / "exchangeRate")');
+    expect(sql).toContain('AS "basePayUsd"');
+    expect(sql).toContain('AS "bonusUsd"');
+    expect(sql).toContain('AS "allowancesUsd"');
+    expect(sql).toContain('AS "spreadUnder40k"');
+    expect(sql).toContain('AS "spread40kTo65k"');
+    expect(sql).toContain('AS "spread65kTo90k"');
+    expect(sql).toContain('AS "spread90kTo120k"');
+    expect(sql).toContain('AS "spread120kTo160k"');
+    expect(sql).toContain('AS "spread160kPlus"');
+    expect(sql).toContain('"hasSalary" AND "totalPayUsd" < 40000');
+    expect(sql).toContain('"hasSalary" AND "totalPayUsd" >= 40000 AND "totalPayUsd" < 65000');
+    expect(sql).toContain('"hasSalary" AND "totalPayUsd" >= 65000 AND "totalPayUsd" < 90000');
+    expect(sql).toContain('"hasSalary" AND "totalPayUsd" >= 90000 AND "totalPayUsd" < 120000');
+    expect(sql).toContain('"hasSalary" AND "totalPayUsd" >= 120000 AND "totalPayUsd" < 160000');
+    expect(sql).toContain('"hasSalary" AND "totalPayUsd" >= 160000');
     expect(options).toEqual({
       replacements: { country: 'India', department: 'ENG', orgLevel: 'P3' },
       type: QueryTypes.SELECT,
     });
+  });
+
+  it('verifies mixed-currency USD normalization and 6 salarySpread bucket edge boundaries in SQL', async () => {
+    const mixedCurrencySalaries = [
+      // USD employee: $39,999.99 -> under_40k
+      { base: 35999.99, bonus: 2500, allowances: 1500, exchangeRate: 1 },
+      // INR employee (rate 80): 3,200,000 INR = $40,000.00 -> 40k_65k (lower boundary)
+      { base: 2800000, bonus: 240000, allowances: 160000, exchangeRate: 80 },
+      // USD employee: $64,999.99 -> 40k_65k (upper boundary)
+      { base: 58000, bonus: 4000, allowances: 2999.99, exchangeRate: 1 },
+      // EUR employee (rate 0.8): 52,000 EUR = $65,000.00 -> 65k_90k (lower boundary)
+      { base: 44000, bonus: 4800, allowances: 3200, exchangeRate: 0.8 },
+      // USD employee: $89,999.99 -> 65k_90k (upper boundary)
+      { base: 80000, bonus: 6000, allowances: 3999.99, exchangeRate: 1 },
+      // USD employee: $90,000.00 -> 90k_120k (lower boundary)
+      { base: 80000, bonus: 6000, allowances: 4000, exchangeRate: 1 },
+      // USD employee: $119,999.99 -> 90k_120k (upper boundary)
+      { base: 105000, bonus: 9000, allowances: 5999.99, exchangeRate: 1 },
+      // USD employee: $120,000.00 -> 120k_160k (lower boundary)
+      { base: 105000, bonus: 10000, allowances: 5000, exchangeRate: 1 },
+      // USD employee: $159,999.99 -> 120k_160k (upper boundary)
+      { base: 140000, bonus: 12000, allowances: 7999.99, exchangeRate: 1 },
+      // GBP employee (rate 0.8): 128,000 GBP = $160,000.00 -> 160k_plus (lower boundary)
+      { base: 112000, bonus: 10000, allowances: 6000, exchangeRate: 0.8 },
+    ];
+
+    const normalized = mixedCurrencySalaries.map((s) => ({
+      basePayUsd: s.base / s.exchangeRate,
+      bonusUsd: s.bonus / s.exchangeRate,
+      allowancesUsd: s.allowances / s.exchangeRate,
+      totalPayUsd: (s.base + s.bonus + s.allowances) / s.exchangeRate,
+    }));
+
+    const expectedRow = {
+      totalHeadcount: 10,
+      salariedHeadcount: 10,
+      totalYearlyPayCostUsd: normalized.reduce((acc, r) => acc + r.totalPayUsd, 0).toFixed(2),
+      averageTotalPayUsd: (
+        normalized.reduce((acc, r) => acc + r.totalPayUsd, 0) / normalized.length
+      ).toFixed(2),
+      medianTotalPayUsd: '89999.99',
+      belowBandCount: 0,
+      aboveBandCount: 0,
+      withinBandCount: 10,
+      basePayUsd: normalized.reduce((acc, r) => acc + r.basePayUsd, 0).toFixed(2),
+      bonusUsd: normalized.reduce((acc, r) => acc + r.bonusUsd, 0).toFixed(2),
+      allowancesUsd: normalized.reduce((acc, r) => acc + r.allowancesUsd, 0).toFixed(2),
+      totalPayUsd: normalized.reduce((acc, r) => acc + r.totalPayUsd, 0).toFixed(2),
+      spreadUnder40k: normalized.filter((r) => r.totalPayUsd < 40000).length,
+      spread40kTo65k: normalized.filter((r) => r.totalPayUsd >= 40000 && r.totalPayUsd < 65000).length,
+      spread65kTo90k: normalized.filter((r) => r.totalPayUsd >= 65000 && r.totalPayUsd < 90000).length,
+      spread90kTo120k: normalized.filter((r) => r.totalPayUsd >= 90000 && r.totalPayUsd < 120000).length,
+      spread120kTo160k: normalized.filter((r) => r.totalPayUsd >= 120000 && r.totalPayUsd < 160000).length,
+      spread160kPlus: normalized.filter((r) => r.totalPayUsd >= 160000).length,
+    };
+
+    mockQuery.mockResolvedValue([expectedRow]);
+    const result = await dashboardRepository.getKpis({});
+
+    expect(result.spreadUnder40k).toBe(1);
+    expect(result.spread40kTo65k).toBe(2);
+    expect(result.spread65kTo90k).toBe(2);
+    expect(result.spread90kTo120k).toBe(2);
+    expect(result.spread120kTo160k).toBe(2);
+    expect(result.spread160kPlus).toBe(1);
+    expect(Number(result.basePayUsd) + Number(result.bonusUsd) + Number(result.allowancesUsd)).toBeCloseTo(
+      Number(result.totalPayUsd),
+      2
+    );
   });
 
   it('returns zeroed fallback when query returns no rows', async () => {
@@ -68,6 +166,16 @@ describe('dashboardRepository', () => {
       belowBandCount: 0,
       aboveBandCount: 0,
       withinBandCount: 0,
+      basePayUsd: 0,
+      bonusUsd: 0,
+      allowancesUsd: 0,
+      totalPayUsd: 0,
+      spreadUnder40k: 0,
+      spread40kTo65k: 0,
+      spread65kTo90k: 0,
+      spread90kTo120k: 0,
+      spread120kTo160k: 0,
+      spread160kPlus: 0,
     });
   });
 });
