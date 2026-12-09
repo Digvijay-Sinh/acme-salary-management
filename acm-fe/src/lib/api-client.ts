@@ -7,12 +7,14 @@ export function getApiBaseUrl(): string {
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
+  public readonly errors?: unknown;
 
-  constructor(status: number, message: string, code = "API_ERROR") {
+  constructor(status: number, message: string, code = "API_ERROR", errors?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.errors = errors;
   }
 }
 
@@ -57,13 +59,15 @@ async function attemptTokenRefresh(): Promise<boolean> {
   return inFlightRefresh;
 }
 
-export async function apiFetch<T>(
+async function fetchWithAuthRetry(
   path: string,
   options: RequestInit = {},
   hasRetried = false
-): Promise<T> {
+): Promise<Response> {
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has("Content-Type")) {
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (options.body && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -78,7 +82,7 @@ export async function apiFetch<T>(
   if (response.status === 401 && !hasRetried && !isAuthBypassPath) {
     const refreshed = await attemptTokenRefresh();
     if (refreshed) {
-      return apiFetch<T>(path, options, true);
+      return fetchWithAuthRetry(path, options, true);
     }
     unauthorizedHandler?.();
   }
@@ -87,15 +91,66 @@ export async function apiFetch<T>(
     unauthorizedHandler?.();
   }
 
-  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
+  return response;
+}
+
+async function parseAndThrowApiError(
+  response: Response,
+  fallbackMessage: string
+): Promise<never> {
+  const payload = (await response.json().catch(() => null)) as
+    | (ApiEnvelope<unknown> & { errors?: unknown })
+    | null;
+  throw new ApiError(
+    response.status,
+    payload?.message ?? fallbackMessage,
+    payload?.code ?? "API_ERROR",
+    payload?.errors
+  );
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options: RequestInit = {},
+  hasRetried = false
+): Promise<T> {
+  const response = await fetchWithAuthRetry(path, options, hasRetried);
+
+  const payload = (await response.json().catch(() => null)) as
+    | (ApiEnvelope<T> & { errors?: unknown })
+    | null;
 
   if (!response.ok || !payload?.success) {
     throw new ApiError(
       response.status,
       payload?.message ?? "Request failed",
-      payload?.code ?? "API_ERROR"
+      payload?.code ?? "API_ERROR",
+      payload?.errors
     );
   }
 
   return payload.data as T;
+}
+
+function parseFilenameFromContentDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const match = /filename\*?=(?:UTF-8''|"?)([^";\n]+)"?/i.exec(header);
+  return match?.[1] ? decodeURIComponent(match[1].replace(/"/g, "")) : null;
+}
+
+export async function apiFetchBlob(
+  path: string,
+  options: RequestInit = {}
+): Promise<{ blob: Blob; filename: string | null }> {
+  const response = await fetchWithAuthRetry(path, options);
+
+  if (!response.ok) {
+    return parseAndThrowApiError(response, "Download failed");
+  }
+
+  const blob = await response.blob();
+  const filename = parseFilenameFromContentDisposition(
+    response.headers.get("Content-Disposition")
+  );
+  return { blob, filename };
 }

@@ -22,6 +22,7 @@ interface ErrorResponsePayload {
   code: string;
   requestId?: string;
   errors?: unknown;
+  importedCount?: number;
   stack?: string;
 }
 
@@ -106,6 +107,10 @@ export function errorMiddleware(
 
   if (!shouldMask && appError.details !== undefined) {
     responseBody.errors = appError.details;
+  }
+
+  if (!shouldMask && appError.errorCode === 'IMPORT_VALIDATION_FAILED') {
+    responseBody.importedCount = 0;
   }
 
   if (isDevelopment) {

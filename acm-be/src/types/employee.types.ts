@@ -152,3 +152,19 @@ export interface EmployeeDto {
   createdAt: string;
   updatedAt: string;
 }
+
+export type ExportEmployeesScope = 'all' | 'filtered';
+
+export interface ExportEmployeesQuery extends ListEmployeesQuery {
+  scope?: ExportEmployeesScope;
+}
+
+export interface ImportRowError {
+  rowNumber: number;
+  field: string;
+  reason: string;
+}
+
+export interface BulkImportResult {
+  importedCount: number;
+}

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import auditTrailRoutes from './auditTrail.routes';
 import authRoutes from './auth.routes';
 import currencyRoutes from './currency.routes';
 import departmentRoutes from './department.routes';
@@ -11,6 +12,7 @@ import payBandRoutes from './payBand.routes';
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/audit-trail', auditTrailRoutes);
 router.use('/currencies', currencyRoutes);
 router.use('/departments', departmentRoutes);
 router.use('/org-levels', orgLevelRoutes);

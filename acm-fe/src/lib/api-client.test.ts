@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiFetch, setUnauthorizedHandler } from "./api-client";
+import {
+  ApiError,
+  apiFetch,
+  apiFetchBlob,
+  setUnauthorizedHandler,
+} from "./api-client";
 
 describe("apiFetch", () => {
   const fetchMock = vi.fn();
@@ -122,5 +127,41 @@ describe("apiFetch", () => {
       String(url).endsWith("/auth/refresh")
     );
     expect(refreshCalls).toHaveLength(1);
+  });
+
+  it("apiFetchBlob returns blob and parsed Content-Disposition filename", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(new Blob(["excel-bytes"]), {
+        status: 200,
+        headers: {
+          "Content-Disposition":
+            'attachment; filename="acme-employees-export.xlsx"',
+        },
+      })
+    );
+
+    const result = await apiFetchBlob("/employees/export");
+    expect(result.filename).toBe("acme-employees-export.xlsx");
+    expect(result.blob).toBeInstanceOf(Blob);
+  });
+
+  it("apiFetchBlob throws ApiError with errors array on failure", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: false,
+          message: "Export failed",
+          code: "EXPORT_ERROR",
+          errors: [{ field: "scope", reason: "invalid" }],
+        }),
+        { status: 400 }
+      )
+    );
+
+    await expect(apiFetchBlob("/employees/export")).rejects.toMatchObject({
+      status: 400,
+      code: "EXPORT_ERROR",
+      errors: [{ field: "scope", reason: "invalid" }],
+    });
   });
 });

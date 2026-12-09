@@ -154,3 +154,15 @@ export interface CreateEmployeePayload {
 }
 
 export type UpdateEmployeePayload = Partial<CreateEmployeePayload>;
+
+export interface ImportRowError {
+  rowNumber: number;
+  field: string;
+  reason: string;
+}
+
+export interface BulkImportResult {
+  importedCount: number;
+}
+
+export type ExportEmployeesScope = "all" | "filtered";
