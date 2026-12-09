@@ -57,7 +57,9 @@ function buildFilteredEmployeesCte(whereClause: string): string {
           (s."id" IS NOT NULL AND rate."exchangeRate" > 0) AS "hasSalary",
           rate."exchangeRate",
           s."basePay"::numeric AS "basePay",
-          COALESCE(s."totalPay", s."basePay" + s."bonus" + s."allowances")::numeric AS "totalPay",
+          COALESCE(s."bonus", 0)::numeric AS "bonus",
+          COALESCE(s."allowances", 0)::numeric AS "allowances",
+          COALESCE(s."totalPay", s."basePay" + COALESCE(s."bonus", 0) + COALESCE(s."allowances", 0))::numeric AS "totalPay",
           pb."id" AS "payBandId",
           ROUND((pb."minBasePayUsd"::numeric * l."payMultiplier"::numeric * rate."exchangeRate"), 2) AS "localMin",
           ROUND((pb."maxBasePayUsd"::numeric * l."payMultiplier"::numeric * rate."exchangeRate"), 2) AS "localMax"
@@ -87,6 +89,9 @@ function buildFilteredEmployeesCte(whereClause: string): string {
           "orgLevelName",
           "rankOrder",
           "hasSalary",
+          CASE WHEN "hasSalary" THEN ("basePay" / "exchangeRate") ELSE NULL END AS "basePayUsd",
+          CASE WHEN "hasSalary" THEN ("bonus" / "exchangeRate") ELSE NULL END AS "bonusUsd",
+          CASE WHEN "hasSalary" THEN ("allowances" / "exchangeRate") ELSE NULL END AS "allowancesUsd",
           CASE WHEN "hasSalary" THEN ("totalPay" / "exchangeRate") ELSE NULL END AS "totalPayUsd",
           CASE
             WHEN "hasSalary" AND "payBandId" IS NOT NULL AND "localMin" IS NOT NULL AND "localMax" IS NOT NULL THEN
@@ -130,7 +135,17 @@ export const dashboardRepository = {
         COALESCE(ROUND((PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY "totalPayUsd") FILTER (WHERE "hasSalary"))::numeric, 2), 0) AS "medianTotalPayUsd",
         COUNT(*) FILTER (WHERE "bandStatus" = 'BELOW')::int AS "belowBandCount",
         COUNT(*) FILTER (WHERE "bandStatus" = 'ABOVE')::int AS "aboveBandCount",
-        COUNT(*) FILTER (WHERE "bandStatus" = 'WITHIN')::int AS "withinBandCount"
+        COUNT(*) FILTER (WHERE "bandStatus" = 'WITHIN')::int AS "withinBandCount",
+        COALESCE(ROUND(SUM("basePayUsd") FILTER (WHERE "hasSalary"), 2), 0) AS "basePayUsd",
+        COALESCE(ROUND(SUM("bonusUsd") FILTER (WHERE "hasSalary"), 2), 0) AS "bonusUsd",
+        COALESCE(ROUND(SUM("allowancesUsd") FILTER (WHERE "hasSalary"), 2), 0) AS "allowancesUsd",
+        COALESCE(ROUND(SUM("totalPayUsd") FILTER (WHERE "hasSalary"), 2), 0) AS "totalPayUsd",
+        COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" < 40000)::int AS "spreadUnder40k",
+        COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 40000 AND "totalPayUsd" < 65000)::int AS "spread40kTo65k",
+        COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 65000 AND "totalPayUsd" < 90000)::int AS "spread65kTo90k",
+        COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 90000 AND "totalPayUsd" < 120000)::int AS "spread90kTo120k",
+        COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 120000 AND "totalPayUsd" < 160000)::int AS "spread120kTo160k",
+        COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 160000)::int AS "spread160kPlus"
       FROM filtered_employees;`
     );
 
@@ -144,6 +159,16 @@ export const dashboardRepository = {
         belowBandCount: 0,
         aboveBandCount: 0,
         withinBandCount: 0,
+        basePayUsd: 0,
+        bonusUsd: 0,
+        allowancesUsd: 0,
+        totalPayUsd: 0,
+        spreadUnder40k: 0,
+        spread40kTo65k: 0,
+        spread65kTo90k: 0,
+        spread90kTo120k: 0,
+        spread120kTo160k: 0,
+        spread160kPlus: 0,
       }
     );
   },

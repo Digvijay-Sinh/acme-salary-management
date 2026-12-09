@@ -2,7 +2,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardContent } from "./dashboard-content";
-import type { DashboardData } from "@/services/dashboard.service";
+import {
+  EMPTY_DASHBOARD_DATA,
+  type DashboardData,
+} from "@/services/dashboard.service";
 import type { Department } from "@/services/departments.service";
 import type { Location } from "@/services/locations.service";
 import type { OrgLevel } from "@/services/org-levels.service";
@@ -30,6 +33,20 @@ const INITIAL_DATA: DashboardData = {
     aboveBandCount: 184,
     withinBandCount: 9454,
   },
+  payMix: {
+    basePayUsd: 690850000,
+    bonusUsd: 92675000,
+    allowancesUsd: 58975000,
+    totalPayUsd: 842500000,
+  },
+  salarySpread: [
+    { key: "under_40k", label: "<$40k", minUsd: 0, maxUsd: 39999.99, count: 820 },
+    { key: "40k_65k", label: "$40–65k", minUsd: 40000, maxUsd: 64999.99, count: 2450 },
+    { key: "65k_90k", label: "$65–90k", minUsd: 65000, maxUsd: 89999.99, count: 3120 },
+    { key: "90k_120k", label: "$90–120k", minUsd: 90000, maxUsd: 119999.99, count: 2140 },
+    { key: "120k_160k", label: "$120–160k", minUsd: 120000, maxUsd: 159999.99, count: 1040 },
+    { key: "160k_plus", label: "$160k+", minUsd: 160000, maxUsd: null, count: 380 },
+  ],
   byCountry: [
     {
       locationId: "loc-1",
@@ -219,6 +236,20 @@ describe("DashboardContent", () => {
         aboveBandCount: 9,
         withinBandCount: 395,
       },
+      payMix: {
+        basePayUsd: 28000000,
+        bonusUsd: 4200000,
+        allowancesUsd: 2800000,
+        totalPayUsd: 35000000,
+      },
+      salarySpread: [
+        { key: "under_40k", label: "<$40k", minUsd: 0, maxUsd: 39999.99, count: 20 },
+        { key: "40k_65k", label: "$40–65k", minUsd: 40000, maxUsd: 64999.99, count: 95 },
+        { key: "65k_90k", label: "$65–90k", minUsd: 65000, maxUsd: 89999.99, count: 160 },
+        { key: "90k_120k", label: "$90–120k", minUsd: 90000, maxUsd: 119999.99, count: 98 },
+        { key: "120k_160k", label: "$120–160k", minUsd: 120000, maxUsd: 159999.99, count: 35 },
+        { key: "160k_plus", label: "$160k+", minUsd: 160000, maxUsd: null, count: 10 },
+      ],
       byCountry: [
         {
           locationId: "loc-2",
@@ -381,5 +412,68 @@ describe("DashboardContent", () => {
     );
 
     expect(screen.getAllByText("No data")).toHaveLength(3);
+  });
+
+  it("renders Pay mix donut, legend, Salary spread histogram, and hover tooltips", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DashboardContent
+        initialData={INITIAL_DATA}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Pay mix" })).toBeInTheDocument();
+    expect(screen.getByText("$842.5M")).toBeInTheDocument();
+    expect(screen.getByText("82% ($690,850,000)")).toBeInTheDocument();
+    expect(screen.getByText("11% ($92,675,000)")).toBeInTheDocument();
+    expect(screen.getByText("7% ($58,975,000)")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", { name: "Salary spread" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("<$40k")).toBeInTheDocument();
+    expect(screen.getByText("$40–65k")).toBeInTheDocument();
+    expect(screen.getByText("$65–90k")).toBeInTheDocument();
+    expect(screen.getByText("$90–120k")).toBeInTheDocument();
+    expect(screen.getByText("$120–160k")).toBeInTheDocument();
+    expect(screen.getByText("$160k+")).toBeInTheDocument();
+
+    const baseSlice = screen.getByLabelText("Base salary: $690,850,000 (82%)");
+    await user.hover(baseSlice);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Base salary: $690,850,000 (82%)"
+    );
+
+    const midBar = screen.getByRole("button", {
+      name: "$65–90k: 3,120 employees",
+    });
+    await user.hover(midBar);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "$65–90k: 3,120 employees"
+    );
+  });
+
+  it("renders No data empty state in Row 2 and Row 3 cards when salariedHeadcount is 0 and breakdowns are empty", () => {
+    render(
+      <DashboardContent
+        initialData={{
+          ...EMPTY_DASHBOARD_DATA,
+          kpis: {
+            ...EMPTY_DASHBOARD_DATA.kpis,
+            totalHeadcount: 5,
+            salariedHeadcount: 0,
+          },
+        }}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getAllByText("No data")).toHaveLength(5);
   });
 });
