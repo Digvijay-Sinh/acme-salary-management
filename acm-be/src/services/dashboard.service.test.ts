@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetKpis = vi.fn();
+const mockGetLatestChanges = vi.fn();
+const mockFormatRawAuditRows = vi.fn();
 const mockGetRecentSalaryChanges = vi.fn();
 const mockGetPayByCountry = vi.fn();
 const mockGetPayByDepartment = vi.fn();
@@ -9,6 +11,7 @@ const mockGetPayByOrgLevel = vi.fn();
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
+    getLatestChanges: (...args: unknown[]) => mockGetLatestChanges(...args),
     getRecentSalaryChanges: (...args: unknown[]) =>
       mockGetRecentSalaryChanges(...args),
     getPayByCountry: (...args: unknown[]) => mockGetPayByCountry(...args),
@@ -17,11 +20,30 @@ vi.mock('../repositories/dashboard.repository', () => ({
   },
 }));
 
+vi.mock('./auditTrail.service', async () => {
+  const actual = await vi.importActual<typeof import('./auditTrail.service')>(
+    './auditTrail.service'
+  );
+  return {
+    ...actual,
+    auditTrailService: {
+      ...actual.auditTrailService,
+      formatRawAuditRows: (...args: unknown[]) => mockFormatRawAuditRows(...args),
+    },
+  };
+});
+
 import { dashboardService } from './dashboard.service';
 
 describe('dashboardService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetLatestChanges.mockResolvedValue([]);
+    mockFormatRawAuditRows.mockResolvedValue([]);
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 0,
+      netCostDeltaUsd: 0,
+    });
     mockGetPayByCountry.mockResolvedValue([]);
     mockGetPayByDepartment.mockResolvedValue([]);
     mockGetPayByOrgLevel.mockResolvedValue([]);
@@ -97,6 +119,11 @@ describe('dashboardService', () => {
       department: undefined,
       orgLevel: undefined,
     });
+    expect(mockGetLatestChanges).toHaveBeenCalledWith({
+      country: 'India',
+      department: undefined,
+      orgLevel: undefined,
+    });
     expect(mockGetRecentSalaryChanges).toHaveBeenCalledWith({
       country: 'India',
       department: undefined,
@@ -119,6 +146,7 @@ describe('dashboardService', () => {
         aboveBandCount: 8,
         withinBandCount: 95,
       },
+      latestChanges: [],
       bandThirds: {
         bottomCount: 23,
         middleCount: 51,
@@ -218,6 +246,7 @@ describe('dashboardService', () => {
       aboveBandCount: 0,
       withinBandCount: 0,
     });
+    expect(result.latestChanges).toEqual([]);
     expect(result.bandThirds).toEqual({
       bottomCount: 0,
       middleCount: 0,
@@ -245,6 +274,70 @@ describe('dashboardService', () => {
       ['160k_plus', 160000, null],
     ]);
     expect(result.salarySpread.every((bucket) => bucket.count === 0)).toBe(true);
+  });
+
+  it('maps formatted audit items to DashboardLatestChangeItem and caps at 5 items', async () => {
+    mockGetKpis.mockResolvedValue({
+      totalHeadcount: 6,
+      salariedHeadcount: 6,
+      totalYearlyPayCostUsd: 600000,
+      averageTotalPayUsd: 100000,
+      medianTotalPayUsd: 100000,
+      belowBandCount: 0,
+      aboveBandCount: 0,
+      withinBandCount: 6,
+      bottomCount: 0,
+      middleCount: 0,
+      topCount: 0,
+      basePayUsd: 0,
+      bonusUsd: 0,
+      allowancesUsd: 0,
+      totalPayUsd: 0,
+      spreadUnder40k: 0,
+      spread40kTo65k: 0,
+      spread65kTo90k: 0,
+      spread90kTo120k: 0,
+      spread120kTo160k: 0,
+      spread160kPlus: 0,
+    });
+
+    const formattedItems = Array.from({ length: 6 }, (_, index) => ({
+      auditId: `aud-${index + 1}`,
+      entityId: `emp-${index + 1}`,
+      recordType: 'Employee',
+      entityName: `Employee ${index + 1}`,
+      action: 'SALARY_CHANGE',
+      actionLabel: 'Salary change',
+      changes: [
+        {
+          field: 'basePay',
+          label: 'Base salary',
+          oldValue: 50000,
+          newValue: 55000 + index * 1000,
+        },
+      ],
+      changedBy: 'hr-1',
+      actorName: 'Maya Lin',
+      actorEmail: 'maya.lin@acme.com',
+      changedAt: `2026-12-0${index + 1}T10:00:00.000Z`,
+      oldValues: { basePay: 50000, currencyCode: 'USD' },
+      newValues: { basePay: 55000 + index * 1000, currencyCode: 'USD' },
+    }));
+
+    mockFormatRawAuditRows.mockResolvedValue(formattedItems);
+
+    const result = await dashboardService.getDashboard({});
+
+    expect(result.latestChanges).toHaveLength(5);
+    expect(result.latestChanges[0]).toEqual({
+      auditId: 'aud-1',
+      entityId: 'emp-1',
+      entityName: 'Employee 1',
+      action: 'SALARY_CHANGE',
+      summary: 'Base salary: $50,000 → $55,000',
+      changedAt: '2026-12-01T10:00:00.000Z',
+      changedByName: 'Maya Lin',
+    });
   });
 
   it('preserves exact decimal precision for mixed-currency payMix totals', async () => {

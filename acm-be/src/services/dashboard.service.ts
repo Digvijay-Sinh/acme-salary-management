@@ -1,11 +1,15 @@
 import { dashboardRepository } from '../repositories/dashboard.repository';
 import {
+  DashboardLatestChangeItem,
   DashboardQuery,
   DashboardResponse,
   RawDashboardKpiRow,
   SalarySpreadBucket,
   SalarySpreadBucketKey,
 } from '../types/dashboard.types';
+import { auditTrailService, formatAuditEventSummary } from './auditTrail.service';
+
+const MAX_LATEST_CHANGES = 5;
 
 const SALARY_SPREAD_BUCKET_DEFS: ReadonlyArray<{
   key: SalarySpreadBucketKey;
@@ -69,14 +73,28 @@ export const dashboardService = {
       orgLevel: normalizeFilter(query.orgLevel),
     };
 
-    const [row, recentChangesRow, countryRows, departmentRows, orgLevelRows] =
+    const [row, latestAuditRows, recentChangesRow, countryRows, departmentRows, orgLevelRows] =
       await Promise.all([
         dashboardRepository.getKpis(filters),
+        dashboardRepository.getLatestChanges(filters),
         dashboardRepository.getRecentSalaryChanges(filters),
         dashboardRepository.getPayByCountry(filters),
         dashboardRepository.getPayByDepartment(filters),
         dashboardRepository.getPayByOrgLevel(filters),
       ]);
+
+    const formattedAuditItems = await auditTrailService.formatRawAuditRows(latestAuditRows);
+    const latestChanges: DashboardLatestChangeItem[] = formattedAuditItems
+      .slice(0, MAX_LATEST_CHANGES)
+      .map((item) => ({
+        auditId: item.auditId,
+        entityId: item.entityId,
+        entityName: item.entityName,
+        action: item.action,
+        summary: formatAuditEventSummary(item),
+        changedAt: item.changedAt,
+        changedByName: item.actorName,
+      }));
 
     return {
       kpis: {
@@ -89,6 +107,7 @@ export const dashboardService = {
         aboveBandCount: Number(row.aboveBandCount ?? 0),
         withinBandCount: Number(row.withinBandCount ?? 0),
       },
+      latestChanges,
       bandThirds: {
         bottomCount: Number(row.bottomCount ?? 0),
         middleCount: Number(row.middleCount ?? 0),

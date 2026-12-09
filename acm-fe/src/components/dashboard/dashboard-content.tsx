@@ -4,6 +4,7 @@ import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import { DashboardBreakdownRow } from "@/components/dashboard/dashboard-breakdown-row";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-row";
+import { DashboardLatestChangesCard } from "@/components/dashboard/dashboard-latest-changes-card";
 import { DashboardPayMixRow } from "@/components/dashboard/dashboard-pay-mix-row";
 import { PayInsideBandCard } from "@/components/dashboard/pay-inside-band-card";
 import { RecentSalaryChangesCard } from "@/components/dashboard/recent-salary-changes-card";
@@ -208,9 +209,14 @@ export function DashboardContent({
       />
 
       <section
-        aria-label="Within-band distribution and recent salary changes"
+        aria-label="Latest activity and band position"
         className="grid grid-cols-1 items-stretch gap-unit-4 lg:grid-cols-12"
       >
+        <DashboardLatestChangesCard
+          changes={data.latestChanges}
+          isLoading={isLoading}
+        />
+
         <div className="flex flex-col gap-unit-4 lg:col-span-5">
           <PayInsideBandCard
             bandThirds={data.bandThirds}

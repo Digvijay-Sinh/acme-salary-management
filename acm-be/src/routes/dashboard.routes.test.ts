@@ -7,6 +7,8 @@ const mockHrFindByEmail = vi.fn();
 const mockHrFindActiveById = vi.fn();
 const mockHrUpdateLastLogin = vi.fn();
 const mockGetKpis = vi.fn();
+const mockGetLatestChanges = vi.fn();
+const mockLoadReferenceLookups = vi.fn();
 const mockGetRecentSalaryChanges = vi.fn();
 const mockGetPayByCountry = vi.fn();
 const mockGetPayByDepartment = vi.fn();
@@ -30,11 +32,18 @@ vi.mock('../repositories/hrEmployee.repository', () => ({
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
+    getLatestChanges: (...args: unknown[]) => mockGetLatestChanges(...args),
     getRecentSalaryChanges: (...args: unknown[]) =>
       mockGetRecentSalaryChanges(...args),
     getPayByCountry: (...args: unknown[]) => mockGetPayByCountry(...args),
     getPayByDepartment: (...args: unknown[]) => mockGetPayByDepartment(...args),
     getPayByOrgLevel: (...args: unknown[]) => mockGetPayByOrgLevel(...args),
+  },
+}));
+
+vi.mock('../repositories/auditTrail.repository', () => ({
+  auditTrailRepository: {
+    loadReferenceLookups: (...args: unknown[]) => mockLoadReferenceLookups(...args),
   },
 }));
 
@@ -71,6 +80,18 @@ describe('GET /api/v1/dashboard', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetLatestChanges.mockResolvedValue([]);
+    mockLoadReferenceLookups.mockResolvedValue({
+      employees: {},
+      orgLevels: {},
+      jobGroups: {},
+      departments: {},
+      locations: {},
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 0,
+      netCostDeltaUsd: 0,
+    });
     mockGetPayByCountry.mockResolvedValue([]);
     mockGetPayByDepartment.mockResolvedValue([]);
     mockGetPayByOrgLevel.mockResolvedValue([]);
@@ -82,9 +103,10 @@ describe('GET /api/v1/dashboard', () => {
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);
     expect(mockGetKpis).not.toHaveBeenCalled();
+    expect(mockGetLatestChanges).not.toHaveBeenCalled();
   });
 
-  it('returns dashboard KPIs, payMix, salarySpread, and breakdowns when authenticated without filters', async () => {
+  it('returns dashboard KPIs, latestChanges, payMix, salarySpread, and breakdowns when authenticated without filters', async () => {
     const cookies = await loginAndGetCookie(app);
     mockGetKpis.mockResolvedValue({
       totalHeadcount: 10000,
@@ -161,6 +183,7 @@ describe('GET /api/v1/dashboard', () => {
         aboveBandCount: 184,
         withinBandCount: 9454,
       },
+      latestChanges: [],
       bandThirds: {
         bottomCount: 2269,
         middleCount: 5105,
@@ -222,6 +245,11 @@ describe('GET /api/v1/dashboard', () => {
       department: undefined,
       orgLevel: undefined,
     });
+    expect(mockGetLatestChanges).toHaveBeenCalledWith({
+      country: undefined,
+      department: undefined,
+      orgLevel: undefined,
+    });
     expect(mockGetPayByCountry).toHaveBeenCalledWith({
       country: undefined,
       department: undefined,
@@ -237,9 +265,10 @@ describe('GET /api/v1/dashboard', () => {
       department: undefined,
       orgLevel: undefined,
     });
+    expect(mockLoadReferenceLookups).not.toHaveBeenCalled();
   });
 
-  it('forwards optional country, department, and orgLevel filters', async () => {
+  it('forwards optional country, department, and orgLevel filters to KPIs and latestChanges', async () => {
     const cookies = await loginAndGetCookie(app);
     mockGetKpis.mockResolvedValue({
       totalHeadcount: 420,
@@ -270,10 +299,162 @@ describe('GET /api/v1/dashboard', () => {
       department: 'ENG',
       orgLevel: 'P3',
     });
+    expect(mockGetLatestChanges).toHaveBeenCalledWith({
+      country: 'India',
+      department: 'ENG',
+      orgLevel: 'P3',
+    });
     expect(mockGetRecentSalaryChanges).toHaveBeenCalledWith({
       country: 'India',
       department: 'ENG',
       orgLevel: 'P3',
+    });
+  });
+
+  it('formats up to 5 latestChanges using auditTrail lookup and summary semantics', async () => {
+    const cookies = await loginAndGetCookie(app);
+    mockGetKpis.mockResolvedValue({
+      totalHeadcount: 10,
+      salariedHeadcount: 10,
+      totalYearlyPayCostUsd: '1000000.00',
+      averageTotalPayUsd: '100000.00',
+      medianTotalPayUsd: '100000.00',
+      belowBandCount: 1,
+      aboveBandCount: 1,
+      withinBandCount: 8,
+    });
+
+    mockLoadReferenceLookups.mockResolvedValue({
+      employees: {
+        'emp-1': 'Priya Nair',
+        'emp-2': 'Elena Rostova',
+      },
+      orgLevels: {
+        'lvl-2': 'P2 · Mid',
+        'lvl-3': 'P3 · Senior',
+      },
+      jobGroups: {},
+      departments: {},
+      locations: {},
+    });
+
+    mockGetLatestChanges.mockResolvedValue([
+      {
+        auditId: 'aud-1',
+        entityId: 'emp-1',
+        recordType: 'Employee',
+        sourceTable: 'employeeSalaryDetailsAudit',
+        rawAction: 'UPDATE',
+        action: 'SALARY_CHANGE',
+        oldValues: { employeeId: 'emp-1', basePay: 36400, currencyCode: 'USD' },
+        newValues: { employeeId: 'emp-1', basePay: 41200, currencyCode: 'USD' },
+        changedBy: HR_ID_1,
+        changedAt: new Date('2026-12-09T14:20:00.000Z'),
+        actorName: 'Maya Lin',
+        actorEmail: 'maya.lin@acme.com',
+      },
+      {
+        auditId: 'aud-2',
+        entityId: 'emp-2',
+        recordType: 'Employee',
+        sourceTable: 'employeeSalaryDetailsAudit',
+        rawAction: 'UPDATE',
+        action: 'SALARY_CHANGE',
+        oldValues: { employeeId: 'emp-2', bonus: 6500, currencyCode: 'USD' },
+        newValues: { employeeId: 'emp-2', bonus: 9800, currencyCode: 'USD' },
+        changedBy: HR_ID_1,
+        changedAt: new Date('2026-12-08T10:00:00.000Z'),
+        actorName: 'Maya Lin',
+        actorEmail: 'maya.lin@acme.com',
+      },
+      {
+        auditId: 'aud-3',
+        entityId: 'emp-3',
+        recordType: 'Employee',
+        sourceTable: 'employeesAudit',
+        rawAction: 'UPDATE',
+        action: 'UPDATE',
+        oldValues: { fullName: 'Kenji Sato', orgLevelId: 'lvl-2' },
+        newValues: { fullName: 'Kenji Sato', orgLevelId: 'lvl-3' },
+        changedBy: null,
+        changedAt: new Date('2026-12-01T09:00:00.000Z'),
+        actorName: null,
+        actorEmail: null,
+      },
+      {
+        auditId: 'aud-4',
+        entityId: 'emp-4',
+        recordType: 'Employee',
+        sourceTable: 'employeesAudit',
+        rawAction: 'CREATE',
+        action: 'CREATE',
+        oldValues: null,
+        newValues: { fullName: 'Oliver Grant' },
+        changedBy: HR_ID_1,
+        changedAt: new Date('2026-11-30T08:00:00.000Z'),
+        actorName: 'Maya Lin',
+        actorEmail: 'maya.lin@acme.com',
+      },
+      {
+        auditId: 'aud-5',
+        entityId: 'emp-5',
+        recordType: 'Employee',
+        sourceTable: 'employeeSalaryDetailsAudit',
+        rawAction: 'CREATE',
+        action: 'SALARY_CHANGE',
+        oldValues: null,
+        newValues: { employeeId: 'emp-5', basePay: 95200, currencyCode: 'USD' },
+        changedBy: HR_ID_1,
+        changedAt: new Date('2026-11-29T08:00:00.000Z'),
+        actorName: 'Maya Lin',
+        actorEmail: 'maya.lin@acme.com',
+      },
+      {
+        auditId: 'aud-6',
+        entityId: 'emp-6',
+        recordType: 'Employee',
+        sourceTable: 'employeesAudit',
+        rawAction: 'CREATE',
+        action: 'CREATE',
+        oldValues: null,
+        newValues: { fullName: 'Should Be Truncated' },
+        changedBy: HR_ID_1,
+        changedAt: new Date('2026-11-28T08:00:00.000Z'),
+        actorName: 'Maya Lin',
+        actorEmail: 'maya.lin@acme.com',
+      },
+    ]);
+
+    const res = await request(app)
+      .get('/api/v1/dashboard')
+      .set('Cookie', cookies);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.latestChanges).toHaveLength(5);
+    expect(res.body.data.latestChanges[0]).toEqual({
+      auditId: 'aud-1',
+      entityId: 'emp-1',
+      entityName: 'Priya Nair',
+      action: 'SALARY_CHANGE',
+      summary: 'Base salary: $36,400 → $41,200',
+      changedAt: '2026-12-09T14:20:00.000Z',
+      changedByName: 'Maya Lin',
+    });
+    expect(res.body.data.latestChanges[1].summary).toBe(
+      'Annual bonus: $6,500 → $9,800'
+    );
+    expect(res.body.data.latestChanges[2]).toMatchObject({
+      entityName: 'Kenji Sato',
+      summary: 'Org level: P2 · Mid → P3 · Senior',
+      changedByName: 'System',
+    });
+    expect(res.body.data.latestChanges[3]).toMatchObject({
+      entityName: 'Oliver Grant',
+      summary: 'Created',
+    });
+    expect(res.body.data.latestChanges[4]).toMatchObject({
+      entityName: 'emp-5',
+      summary: 'Base salary: $95,200',
     });
   });
 

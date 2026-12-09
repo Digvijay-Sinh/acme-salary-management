@@ -33,6 +33,26 @@ const INITIAL_DATA: DashboardData = {
     aboveBandCount: 184,
     withinBandCount: 9454,
   },
+  latestChanges: [
+    {
+      auditId: "aud-1",
+      entityId: "emp-1",
+      entityName: "Priya Nair",
+      action: "SALARY_CHANGE",
+      summary: "Base salary: $36,400 → $41,200",
+      changedAt: "2026-12-01T14:20:00.000Z",
+      changedByName: "Maya Lin",
+    },
+    {
+      auditId: "aud-2",
+      entityId: "emp-2",
+      entityName: "Kenji Sato",
+      action: "UPDATE",
+      summary: "Org level: P2 · Mid → P3 · Senior",
+      changedAt: "2026-11-30T09:00:00.000Z",
+      changedByName: "Maya Lin",
+    },
+  ],
   bandThirds: {
     bottomCount: 2269,
     middleCount: 5105,
@@ -207,6 +227,27 @@ describe("DashboardContent", () => {
       screen.getByRole("link", { name: /Above band/i })
     ).toHaveAttribute("href", "/employees?band=above");
 
+    expect(
+      screen.getByRole("heading", { name: "Latest changes" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute(
+      "href",
+      "/audit-trail"
+    );
+    expect(screen.getByRole("columnheader", { name: "Who" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "What changed" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "When" })).toBeInTheDocument();
+    expect(screen.getByText("Priya Nair")).toBeInTheDocument();
+    expect(
+      screen.getByText("Base salary: $36,400 → $41,200")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Kenji Sato")).toBeInTheDocument();
+    expect(
+      screen.getByText("Org level: P2 · Mid → P3 · Senior")
+    ).toBeInTheDocument();
+
     expect(screen.getByText("Pay inside band")).toBeInTheDocument();
     expect(screen.getByText("Bottom third: 24%")).toBeInTheDocument();
     expect(screen.getByText("Middle third: 54%")).toBeInTheDocument();
@@ -354,6 +395,17 @@ describe("DashboardContent", () => {
         aboveBandCount: 9,
         withinBandCount: 395,
       },
+      latestChanges: [
+        {
+          auditId: "aud-9",
+          entityId: "emp-9",
+          entityName: "Aarav Mehta",
+          action: "SALARY_CHANGE",
+          summary: "Annual bonus: $6,500 → $9,800",
+          changedAt: "2026-12-01T10:00:00.000Z",
+          changedByName: "Maya Lin",
+        },
+      ],
       bandThirds: {
         bottomCount: 99,
         middleCount: 197,
@@ -435,6 +487,10 @@ describe("DashboardContent", () => {
     expect(screen.getByText("$35,000,000")).toBeInTheDocument();
     expect(screen.getByText("14")).toBeInTheDocument();
     expect(screen.getByText("9")).toBeInTheDocument();
+    expect(screen.getByText("Aarav Mehta")).toBeInTheDocument();
+    expect(
+      screen.getByText("Annual bonus: $6,500 → $9,800")
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole("link", { name: /Below band/i })
@@ -531,6 +587,23 @@ describe("DashboardContent", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Failed to load dashboard metrics."
     );
+  });
+
+  it("renders 'No recent changes' empty state when latestChanges is empty", () => {
+    render(
+      <DashboardContent
+        initialData={{ ...INITIAL_DATA, latestChanges: [] }}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getByText("No recent changes")).toBeInTheDocument();
+    expect(
+      screen.getByText("No employee or salary updates match the active filters.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("renders No data empty state in each breakdown card when datasets are empty", () => {
