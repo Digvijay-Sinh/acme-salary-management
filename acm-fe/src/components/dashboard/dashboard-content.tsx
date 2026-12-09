@@ -5,6 +5,8 @@ import { RotateCcw } from "lucide-react";
 import { DashboardBreakdownRow } from "@/components/dashboard/dashboard-breakdown-row";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-row";
 import { DashboardPayMixRow } from "@/components/dashboard/dashboard-pay-mix-row";
+import { PayInsideBandCard } from "@/components/dashboard/pay-inside-band-card";
+import { RecentSalaryChangesCard } from "@/components/dashboard/recent-salary-changes-card";
 import {
   FormSelect,
   type SelectOption,
@@ -204,6 +206,23 @@ export function DashboardContent({
         filters={filters}
         isLoading={isLoading}
       />
+
+      <section
+        aria-label="Within-band distribution and recent salary changes"
+        className="grid grid-cols-1 items-stretch gap-unit-4 lg:grid-cols-12"
+      >
+        <div className="flex flex-col gap-unit-4 lg:col-span-5">
+          <PayInsideBandCard
+            bandThirds={data.bandThirds}
+            filters={filters}
+            isLoading={isLoading}
+          />
+          <RecentSalaryChangesCard
+            recentSalaryChanges={data.recentSalaryChanges}
+            isLoading={isLoading}
+          />
+        </div>
+      </section>
     </div>
   );
 }

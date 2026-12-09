@@ -69,12 +69,14 @@ export const dashboardService = {
       orgLevel: normalizeFilter(query.orgLevel),
     };
 
-    const [row, countryRows, departmentRows, orgLevelRows] = await Promise.all([
-      dashboardRepository.getKpis(filters),
-      dashboardRepository.getPayByCountry(filters),
-      dashboardRepository.getPayByDepartment(filters),
-      dashboardRepository.getPayByOrgLevel(filters),
-    ]);
+    const [row, recentChangesRow, countryRows, departmentRows, orgLevelRows] =
+      await Promise.all([
+        dashboardRepository.getKpis(filters),
+        dashboardRepository.getRecentSalaryChanges(filters),
+        dashboardRepository.getPayByCountry(filters),
+        dashboardRepository.getPayByDepartment(filters),
+        dashboardRepository.getPayByOrgLevel(filters),
+      ]);
 
     return {
       kpis: {
@@ -86,6 +88,17 @@ export const dashboardService = {
         belowBandCount: Number(row.belowBandCount ?? 0),
         aboveBandCount: Number(row.aboveBandCount ?? 0),
         withinBandCount: Number(row.withinBandCount ?? 0),
+      },
+      bandThirds: {
+        bottomCount: Number(row.bottomCount ?? 0),
+        middleCount: Number(row.middleCount ?? 0),
+        topCount: Number(row.topCount ?? 0),
+        totalWithinCount: Number(row.withinBandCount ?? 0),
+      },
+      recentSalaryChanges: {
+        changeCount: Number(recentChangesRow.changeCount ?? 0),
+        netCostDeltaUsd: Number(recentChangesRow.netCostDeltaUsd ?? 0),
+        windowDays: 30,
       },
       payMix: {
         basePayUsd: Number(row.basePayUsd ?? 0),

@@ -15,6 +15,19 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export interface DashboardBandThirds {
+  bottomCount: number;
+  middleCount: number;
+  topCount: number;
+  totalWithinCount: number;
+}
+
+export interface DashboardRecentSalaryChanges {
+  changeCount: number;
+  netCostDeltaUsd: number;
+  windowDays: number;
+}
+
 export interface CountryPayBreakdown {
   locationId: string;
   country: string;
@@ -67,6 +80,8 @@ export interface SalarySpreadBucket {
 
 export interface DashboardResponse {
   kpis: DashboardKpis;
+  bandThirds: DashboardBandThirds;
+  recentSalaryChanges: DashboardRecentSalaryChanges;
   payMix: DashboardPayMix;
   salarySpread: SalarySpreadBucket[];
   byCountry: CountryPayBreakdown[];
@@ -83,6 +98,9 @@ export interface RawDashboardKpiRow {
   belowBandCount: number | string;
   aboveBandCount: number | string;
   withinBandCount: number | string;
+  bottomCount: number | string;
+  middleCount: number | string;
+  topCount: number | string;
   basePayUsd: number | string;
   bonusUsd: number | string;
   allowancesUsd: number | string;
@@ -93,6 +111,11 @@ export interface RawDashboardKpiRow {
   spread90kTo120k: number | string;
   spread120kTo160k: number | string;
   spread160kPlus: number | string;
+}
+
+export interface RawRecentSalaryChangesRow {
+  changeCount: number | string;
+  netCostDeltaUsd: number | string;
 }
 
 export interface RawCountryPayRow {
