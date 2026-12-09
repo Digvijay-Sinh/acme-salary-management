@@ -9,6 +9,7 @@ vi.mock("@/lib/api-client", () => ({
 import {
   buildDashboardQueryString,
   buildEmployeesBandHref,
+  buildEmployeesDrillDownHref,
   fetchDashboardData,
   formatDashboardInteger,
   formatDashboardUsd,
@@ -50,6 +51,29 @@ describe("dashboard.service", () => {
     );
   });
 
+  it("builds employees drill-down href merging clicked dimension with active filters", () => {
+    expect(
+      buildEmployeesDrillDownHref(
+        { country: "loc-us" },
+        { country: "", department: "ENG", orgLevel: "P3" }
+      )
+    ).toBe("/employees?department=ENG&level=P3&country=loc-us");
+
+    expect(
+      buildEmployeesDrillDownHref(
+        { department: "dept-eng" },
+        { country: "India", department: "OPS", orgLevel: "P2" }
+      )
+    ).toBe("/employees?country=India&department=dept-eng&level=P2");
+
+    expect(
+      buildEmployeesDrillDownHref(
+        { level: "lvl-p4" },
+        { country: "India", department: "", orgLevel: "P1" }
+      )
+    ).toBe("/employees?country=India&level=lvl-p4");
+  });
+
   it("calls apiFetch with query string and AbortSignal", async () => {
     const controller = new AbortController();
     const expected = {
@@ -63,6 +87,9 @@ describe("dashboard.service", () => {
         aboveBandCount: 2,
         withinBandCount: 92,
       },
+      byCountry: [],
+      byDepartment: [],
+      byOrgLevel: [],
     };
     mockApiFetch.mockResolvedValue(expected);
 

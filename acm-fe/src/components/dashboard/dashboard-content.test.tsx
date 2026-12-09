@@ -30,6 +30,60 @@ const INITIAL_DATA: DashboardData = {
     aboveBandCount: 184,
     withinBandCount: 9454,
   },
+  byCountry: [
+    {
+      locationId: "loc-1",
+      country: "United States",
+      headcount: 4500,
+      averagePayUsd: 132000,
+      totalPayUsd: 594000000,
+    },
+    {
+      locationId: "loc-2",
+      country: "India",
+      headcount: 5450,
+      averagePayUsd: 45596,
+      totalPayUsd: 248500000,
+    },
+  ],
+  byDepartment: [
+    {
+      departmentId: "dept-1",
+      departmentCode: "ENG",
+      departmentName: "Engineering",
+      headcount: 5200,
+      averagePayUsd: 112000,
+      totalPayUsd: 582400000,
+    },
+    {
+      departmentId: "dept-2",
+      departmentCode: "OPS",
+      departmentName: "Operations",
+      headcount: 4750,
+      averagePayUsd: 54758,
+      totalPayUsd: 260100000,
+    },
+  ],
+  byOrgLevel: [
+    {
+      orgLevelId: "lvl-1",
+      orgLevelCode: "P1",
+      orgLevelName: "Associate",
+      rankOrder: 1,
+      headcount: 3000,
+      averagePayUsd: 52000,
+      totalPayUsd: 156000000,
+    },
+    {
+      orgLevelId: "lvl-2",
+      orgLevelCode: "P3",
+      orgLevelName: "Senior",
+      rankOrder: 3,
+      headcount: 6950,
+      averagePayUsd: 98777,
+      totalPayUsd: 686500000,
+    },
+  ],
 };
 
 const COUNTRIES: Location[] = [
@@ -124,6 +178,31 @@ describe("DashboardContent", () => {
     expect(
       screen.getByRole("link", { name: /Above band/i })
     ).toHaveAttribute("href", "/employees?band=above");
+
+    expect(screen.getByText("Pay by country")).toBeInTheDocument();
+    expect(screen.getByText("Pay by department")).toBeInTheDocument();
+    expect(screen.getByText("Pay by level")).toBeInTheDocument();
+
+    const usLink = screen.getByRole("link", { name: /United States/i });
+    expect(usLink).toHaveAttribute("href", "/employees?country=loc-1");
+    expect(usLink).toHaveAttribute(
+      "title",
+      "United States — 4,500 people · Total $594,000,000"
+    );
+
+    const engLink = screen.getByRole("link", { name: /Engineering/i });
+    expect(engLink).toHaveAttribute("href", "/employees?department=dept-1");
+    expect(engLink).toHaveAttribute(
+      "title",
+      "Engineering — 5,200 people · Total $582,400,000"
+    );
+
+    const p1Link = screen.getByRole("link", { name: "P1" });
+    expect(p1Link).toHaveAttribute("href", "/employees?level=lvl-1");
+    expect(p1Link).toHaveAttribute(
+      "title",
+      "P1 · Associate — Avg $52,000 · 3,000 people"
+    );
   });
 
   it("refetches dashboard metrics when filters change, preserves links, and resets filters", async () => {
@@ -140,6 +219,36 @@ describe("DashboardContent", () => {
         aboveBandCount: 9,
         withinBandCount: 395,
       },
+      byCountry: [
+        {
+          locationId: "loc-2",
+          country: "India",
+          headcount: 418,
+          averagePayUsd: 83732,
+          totalPayUsd: 35000000,
+        },
+      ],
+      byDepartment: [
+        {
+          departmentId: "dept-1",
+          departmentCode: "ENG",
+          departmentName: "Engineering",
+          headcount: 418,
+          averagePayUsd: 83732,
+          totalPayUsd: 35000000,
+        },
+      ],
+      byOrgLevel: [
+        {
+          orgLevelId: "lvl-2",
+          orgLevelCode: "P3",
+          orgLevelName: "Senior",
+          rankOrder: 3,
+          headcount: 418,
+          averagePayUsd: 83732,
+          totalPayUsd: 35000000,
+        },
+      ],
     });
 
     render(
@@ -178,6 +287,19 @@ describe("DashboardContent", () => {
     ).toHaveAttribute(
       "href",
       "/employees?band=above&country=India&department=ENG&level=P3"
+    );
+
+    expect(screen.getByRole("link", { name: /India/i })).toHaveAttribute(
+      "href",
+      "/employees?country=loc-2&department=ENG&level=P3"
+    );
+    expect(screen.getByRole("link", { name: /Engineering/i })).toHaveAttribute(
+      "href",
+      "/employees?country=India&department=dept-1&level=P3"
+    );
+    expect(screen.getByRole("link", { name: "P3" })).toHaveAttribute(
+      "href",
+      "/employees?country=India&department=ENG&level=lvl-2"
     );
 
     mockFetchDashboardData.mockResolvedValue(INITIAL_DATA);
@@ -241,5 +363,23 @@ describe("DashboardContent", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Failed to load dashboard metrics."
     );
+  });
+
+  it("renders No data empty state in each breakdown card when datasets are empty", () => {
+    render(
+      <DashboardContent
+        initialData={{
+          ...INITIAL_DATA,
+          byCountry: [],
+          byDepartment: [],
+          byOrgLevel: [],
+        }}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getAllByText("No data")).toHaveLength(3);
   });
 });

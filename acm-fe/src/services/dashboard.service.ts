@@ -17,8 +17,38 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export interface CountryPayBreakdown {
+  locationId: string;
+  country: string;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface DepartmentPayBreakdown {
+  departmentId: string;
+  departmentCode: string;
+  departmentName: string;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
+export interface OrgLevelPayBreakdown {
+  orgLevelId: string;
+  orgLevelCode: string;
+  orgLevelName: string;
+  rankOrder: number;
+  headcount: number;
+  averagePayUsd: number;
+  totalPayUsd: number;
+}
+
 export interface DashboardData {
   kpis: DashboardKpis;
+  byCountry: CountryPayBreakdown[];
+  byDepartment: DepartmentPayBreakdown[];
+  byOrgLevel: OrgLevelPayBreakdown[];
 }
 
 export const EMPTY_DASHBOARD_FILTERS: DashboardFilters = {
@@ -38,6 +68,9 @@ export const EMPTY_DASHBOARD_DATA: DashboardData = {
     aboveBandCount: 0,
     withinBandCount: 0,
   },
+  byCountry: [],
+  byDepartment: [],
+  byOrgLevel: [],
 };
 
 function appendFilterParams(
@@ -72,6 +105,29 @@ export function buildEmployeesBandHref(
   const params = new URLSearchParams();
   params.set("band", band);
   appendFilterParams(params, filters, "level");
+  return `/employees?${params.toString()}`;
+}
+
+export type EmployeesDrillDownDimension =
+  | { country: string }
+  | { department: string }
+  | { level: string };
+
+export function buildEmployeesDrillDownHref(
+  dimension: EmployeesDrillDownDimension,
+  filters: DashboardFilters
+): string {
+  const params = new URLSearchParams();
+  appendFilterParams(params, filters, "level");
+
+  if ("country" in dimension && dimension.country.trim()) {
+    params.set("country", dimension.country.trim());
+  } else if ("department" in dimension && dimension.department.trim()) {
+    params.set("department", dimension.department.trim());
+  } else if ("level" in dimension && dimension.level.trim()) {
+    params.set("level", dimension.level.trim());
+  }
+
   return `/employees?${params.toString()}`;
 }
 

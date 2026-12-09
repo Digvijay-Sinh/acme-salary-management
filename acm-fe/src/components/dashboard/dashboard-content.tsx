@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
+import { DashboardBreakdownRow } from "@/components/dashboard/dashboard-breakdown-row";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-row";
 import {
   FormSelect,
@@ -184,6 +185,14 @@ export function DashboardContent({
 
       <DashboardKpiRow
         kpis={data.kpis}
+        filters={filters}
+        isLoading={isLoading}
+      />
+
+      <DashboardBreakdownRow
+        byCountry={data.byCountry}
+        byDepartment={data.byDepartment}
+        byOrgLevel={data.byOrgLevel}
         filters={filters}
         isLoading={isLoading}
       />
