@@ -72,7 +72,7 @@ describe('GET /api/v1/dashboard', () => {
     expect(mockGetKpis).not.toHaveBeenCalled();
   });
 
-  it('returns dashboard KPIs when authenticated without filters', async () => {
+  it('returns dashboard KPIs, payMix, and salarySpread when authenticated without filters', async () => {
     const cookies = await loginAndGetCookie(app);
     mockGetKpis.mockResolvedValue({
       totalHeadcount: 10000,
@@ -83,6 +83,16 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 312,
       aboveBandCount: 184,
       withinBandCount: 9454,
+      basePayUsd: '690850000.00',
+      bonusUsd: '92675000.00',
+      allowancesUsd: '58975000.00',
+      totalPayUsd: '842500000.00',
+      spreadUnder40k: 820,
+      spread40kTo65k: 2450,
+      spread65kTo90k: 3120,
+      spread90kTo120k: 2140,
+      spread120kTo160k: 1040,
+      spread160kPlus: 380,
     });
 
     const res = await request(app)
@@ -102,6 +112,20 @@ describe('GET /api/v1/dashboard', () => {
         aboveBandCount: 184,
         withinBandCount: 9454,
       },
+      payMix: {
+        basePayUsd: 690850000,
+        bonusUsd: 92675000,
+        allowancesUsd: 58975000,
+        totalPayUsd: 842500000,
+      },
+      salarySpread: [
+        { key: 'under_40k', label: '<$40k', minUsd: 0, maxUsd: 39999.99, count: 820 },
+        { key: '40k_65k', label: '$40–65k', minUsd: 40000, maxUsd: 64999.99, count: 2450 },
+        { key: '65k_90k', label: '$65–90k', minUsd: 65000, maxUsd: 89999.99, count: 3120 },
+        { key: '90k_120k', label: '$90–120k', minUsd: 90000, maxUsd: 119999.99, count: 2140 },
+        { key: '120k_160k', label: '$120–160k', minUsd: 120000, maxUsd: 159999.99, count: 1040 },
+        { key: '160k_plus', label: '$160k+', minUsd: 160000, maxUsd: null, count: 380 },
+      ],
     });
     expect(mockGetKpis).toHaveBeenCalledWith({
       country: undefined,
