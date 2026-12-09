@@ -30,6 +30,17 @@ const INITIAL_DATA: DashboardData = {
     aboveBandCount: 184,
     withinBandCount: 9454,
   },
+  bandThirds: {
+    bottomCount: 2269,
+    middleCount: 5105,
+    topCount: 2080,
+    totalWithinCount: 9454,
+  },
+  recentSalaryChanges: {
+    changeCount: 142,
+    netCostDeltaUsd: 1842000,
+    windowDays: 30,
+  },
 };
 
 const COUNTRIES: Location[] = [
@@ -124,6 +135,128 @@ describe("DashboardContent", () => {
     expect(
       screen.getByRole("link", { name: /Above band/i })
     ).toHaveAttribute("href", "/employees?band=above");
+
+    expect(screen.getByText("Pay inside band")).toBeInTheDocument();
+    expect(screen.getByText("Bottom third: 24%")).toBeInTheDocument();
+    expect(screen.getByText("Middle third: 54%")).toBeInTheDocument();
+    expect(screen.getByText("Top third: 22%")).toBeInTheDocument();
+
+    const bottomSegment = screen.getByRole("link", {
+      name: "Bottom third: 2,269 people (24%)",
+    });
+    expect(bottomSegment).toHaveAttribute("href", "/employees?band=within");
+    expect(bottomSegment).toHaveClass("bg-orange");
+    expect(bottomSegment).toHaveStyle({ width: "24%" });
+
+    const middleSegment = screen.getByRole("link", {
+      name: "Middle third: 5,105 people (54%)",
+    });
+    expect(middleSegment).toHaveAttribute("href", "/employees?band=within");
+    expect(middleSegment).toHaveClass("bg-green");
+    expect(middleSegment).toHaveStyle({ width: "54%" });
+
+    const topSegment = screen.getByRole("link", {
+      name: "Top third: 2,080 people (22%)",
+    });
+    expect(topSegment).toHaveAttribute("href", "/employees?band=within");
+    expect(topSegment).toHaveClass("bg-purple");
+    expect(topSegment).toHaveStyle({ width: "22%" });
+
+    expect(
+      screen.getByText("Recent salary changes (last 30 days)")
+    ).toBeInTheDocument();
+    expect(screen.getByText("+$1,842,000")).toHaveClass("text-green-ink");
+    expect(screen.getByText("142 changes in last 30 days")).toBeInTheDocument();
+  });
+
+  it("shows hover tooltip on pay inside band segments", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DashboardContent
+        initialData={INITIAL_DATA}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    const middleSegment = screen.getByRole("link", {
+      name: "Middle third: 5,105 people (54%)",
+    });
+    await user.hover(middleSegment);
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Middle third: 5,105 people (54%)"
+    );
+
+    await user.unhover(middleSegment);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("renders negative salary delta and zero-state cleanly", () => {
+    const zeroAndNegativeData: DashboardData = {
+      kpis: {
+        totalHeadcount: 0,
+        salariedHeadcount: 0,
+        totalYearlyPayCostUsd: 0,
+        averageTotalPayUsd: 0,
+        medianTotalPayUsd: 0,
+        belowBandCount: 0,
+        aboveBandCount: 0,
+        withinBandCount: 0,
+      },
+      bandThirds: {
+        bottomCount: 0,
+        middleCount: 0,
+        topCount: 0,
+        totalWithinCount: 0,
+      },
+      recentSalaryChanges: {
+        changeCount: 2,
+        netCostDeltaUsd: -120000,
+        windowDays: 30,
+      },
+    };
+
+    const { unmount } = render(
+      <DashboardContent
+        initialData={zeroAndNegativeData}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(screen.getByText("Bottom third: 0%")).toBeInTheDocument();
+    expect(screen.getByText("Middle third: 0%")).toBeInTheDocument();
+    expect(screen.getByText("Top third: 0%")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Bottom third: 0 people (0%)" })
+    ).toHaveStyle({ width: "0%" });
+    expect(screen.getByText("-$120,000")).toHaveClass("text-orange-ink");
+    expect(screen.getByText("2 changes in last 30 days")).toBeInTheDocument();
+
+    unmount();
+
+    const { container } = render(
+      <DashboardContent
+        initialData={{
+          ...zeroAndNegativeData,
+          recentSalaryChanges: {
+            changeCount: 0,
+            netCostDeltaUsd: 0,
+            windowDays: 30,
+          },
+        }}
+        countries={COUNTRIES}
+        departments={DEPARTMENTS}
+        orgLevels={ORG_LEVELS}
+      />
+    );
+
+    expect(container.querySelector("#kpi-recent-cost")).toHaveTextContent("$0");
+    expect(screen.getByText("0 changes in last 30 days")).toBeInTheDocument();
   });
 
   it("refetches dashboard metrics when filters change, preserves links, and resets filters", async () => {
@@ -139,6 +272,17 @@ describe("DashboardContent", () => {
         belowBandCount: 14,
         aboveBandCount: 9,
         withinBandCount: 395,
+      },
+      bandThirds: {
+        bottomCount: 99,
+        middleCount: 197,
+        topCount: 99,
+        totalWithinCount: 395,
+      },
+      recentSalaryChanges: {
+        changeCount: 8,
+        netCostDeltaUsd: 64000,
+        windowDays: 30,
       },
     });
 
@@ -179,6 +323,14 @@ describe("DashboardContent", () => {
       "href",
       "/employees?band=above&country=India&department=ENG&level=P3"
     );
+    expect(
+      screen.getByRole("link", { name: /Bottom third: 99 people/i })
+    ).toHaveAttribute(
+      "href",
+      "/employees?band=within&country=India&department=ENG&level=P3"
+    );
+    expect(screen.getByText("+$64,000")).toBeInTheDocument();
+    expect(screen.getByText("8 changes in last 30 days")).toBeInTheDocument();
 
     mockFetchDashboardData.mockResolvedValue(INITIAL_DATA);
     await user.click(screen.getByRole("button", { name: "Reset" }));

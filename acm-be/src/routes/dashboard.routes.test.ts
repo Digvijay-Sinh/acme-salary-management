@@ -7,6 +7,7 @@ const mockHrFindByEmail = vi.fn();
 const mockHrFindActiveById = vi.fn();
 const mockHrUpdateLastLogin = vi.fn();
 const mockGetKpis = vi.fn();
+const mockGetRecentSalaryChanges = vi.fn();
 
 vi.mock('../config/database', () => ({
   checkDatabaseHealth: vi.fn().mockResolvedValue(true),
@@ -26,6 +27,8 @@ vi.mock('../repositories/hrEmployee.repository', () => ({
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
+    getRecentSalaryChanges: (...args: unknown[]) =>
+      mockGetRecentSalaryChanges(...args),
   },
 }));
 
@@ -83,6 +86,13 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 312,
       aboveBandCount: 184,
       withinBandCount: 9454,
+      bottomCount: 2269,
+      middleCount: 5105,
+      topCount: 2080,
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 142,
+      netCostDeltaUsd: '1842000.00',
     });
 
     const res = await request(app)
@@ -101,6 +111,17 @@ describe('GET /api/v1/dashboard', () => {
         belowBandCount: 312,
         aboveBandCount: 184,
         withinBandCount: 9454,
+      },
+      bandThirds: {
+        bottomCount: 2269,
+        middleCount: 5105,
+        topCount: 2080,
+        totalWithinCount: 9454,
+      },
+      recentSalaryChanges: {
+        changeCount: 142,
+        netCostDeltaUsd: 1842000,
+        windowDays: 30,
       },
     });
     expect(mockGetKpis).toHaveBeenCalledWith({
@@ -121,6 +142,13 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 14,
       aboveBandCount: 9,
       withinBandCount: 395,
+      bottomCount: 100,
+      middleCount: 200,
+      topCount: 95,
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 8,
+      netCostDeltaUsd: '64000.00',
     });
 
     const res = await request(app)
@@ -130,6 +158,11 @@ describe('GET /api/v1/dashboard', () => {
 
     expect(res.status).toBe(200);
     expect(mockGetKpis).toHaveBeenCalledWith({
+      country: 'India',
+      department: 'ENG',
+      orgLevel: 'P3',
+    });
+    expect(mockGetRecentSalaryChanges).toHaveBeenCalledWith({
       country: 'India',
       department: 'ENG',
       orgLevel: 'P3',
@@ -147,6 +180,13 @@ describe('GET /api/v1/dashboard', () => {
       belowBandCount: 0,
       aboveBandCount: 0,
       withinBandCount: 0,
+      bottomCount: 0,
+      middleCount: 0,
+      topCount: 0,
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: 0,
+      netCostDeltaUsd: 0,
     });
 
     const strippedRes = await request(app)

@@ -9,9 +9,11 @@ vi.mock("@/lib/api-client", () => ({
 import {
   buildDashboardQueryString,
   buildEmployeesBandHref,
+  computeBandThirdPercentages,
   fetchDashboardData,
   formatDashboardInteger,
   formatDashboardUsd,
+  formatSignedDashboardUsd,
 } from "./dashboard.service";
 
 describe("dashboard.service", () => {
@@ -48,6 +50,13 @@ describe("dashboard.service", () => {
     ).toBe(
       "/employees?band=above&country=United+States&department=ENG&level=P4"
     );
+    expect(
+      buildEmployeesBandHref("within", {
+        country: "India",
+        department: "ENG",
+        orgLevel: "P3",
+      })
+    ).toBe("/employees?band=within&country=India&department=ENG&level=P3");
   });
 
   it("calls apiFetch with query string and AbortSignal", async () => {
@@ -62,6 +71,17 @@ describe("dashboard.service", () => {
         belowBandCount: 4,
         aboveBandCount: 2,
         withinBandCount: 92,
+      },
+      bandThirds: {
+        bottomCount: 22,
+        middleCount: 50,
+        topCount: 20,
+        totalWithinCount: 92,
+      },
+      recentSalaryChanges: {
+        changeCount: 12,
+        netCostDeltaUsd: 145000,
+        windowDays: 30,
       },
     };
     mockApiFetch.mockResolvedValue(expected);
@@ -82,5 +102,60 @@ describe("dashboard.service", () => {
     expect(formatDashboardInteger(10000)).toBe("10,000");
     expect(formatDashboardUsd(842500000)).toBe("$842,500,000");
     expect(formatDashboardUsd(84250.4)).toBe("$84,250");
+  });
+
+  it("formats signed USD deltas for positive, negative, and zero values", () => {
+    expect(formatSignedDashboardUsd(1842000)).toBe("+$1,842,000");
+    expect(formatSignedDashboardUsd(-120000)).toBe("-$120,000");
+    expect(formatSignedDashboardUsd(0)).toBe("$0");
+    expect(formatSignedDashboardUsd(-0.2)).toBe("$0");
+  });
+
+  it("computes band third percentages and handles zero within-band count", () => {
+    expect(
+      computeBandThirdPercentages({
+        bottomCount: 24,
+        middleCount: 54,
+        topCount: 22,
+        totalWithinCount: 100,
+      })
+    ).toEqual({ bottomPct: 24, middlePct: 54, topPct: 22 });
+
+    expect(
+      computeBandThirdPercentages({
+        bottomCount: 1,
+        middleCount: 1,
+        topCount: 1,
+        totalWithinCount: 3,
+      })
+    ).toEqual({ bottomPct: 33, middlePct: 33, topPct: 34 });
+
+    expect(
+      computeBandThirdPercentages({
+        bottomCount: 0,
+        middleCount: 0,
+        topCount: 0,
+        totalWithinCount: 0,
+      })
+    ).toEqual({ bottomPct: 0, middlePct: 0, topPct: 0 });
+
+    // Edge case: topCount === 0 where naive rounding of halves could exceed 100%
+    expect(
+      computeBandThirdPercentages({
+        bottomCount: 1,
+        middleCount: 1,
+        topCount: 0,
+        totalWithinCount: 2,
+      })
+    ).toEqual({ bottomPct: 50, middlePct: 50, topPct: 0 });
+
+    expect(
+      computeBandThirdPercentages({
+        bottomCount: 2,
+        middleCount: 2,
+        topCount: 0,
+        totalWithinCount: 3,
+      })
+    ).toEqual({ bottomPct: 67, middlePct: 33, topPct: 0 });
   });
 });

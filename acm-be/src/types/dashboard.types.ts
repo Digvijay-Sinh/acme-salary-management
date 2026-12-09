@@ -15,8 +15,23 @@ export interface DashboardKpis {
   withinBandCount: number;
 }
 
+export interface DashboardBandThirds {
+  bottomCount: number;
+  middleCount: number;
+  topCount: number;
+  totalWithinCount: number;
+}
+
+export interface DashboardRecentSalaryChanges {
+  changeCount: number;
+  netCostDeltaUsd: number;
+  windowDays: number;
+}
+
 export interface DashboardResponse {
   kpis: DashboardKpis;
+  bandThirds: DashboardBandThirds;
+  recentSalaryChanges: DashboardRecentSalaryChanges;
 }
 
 export interface RawDashboardKpiRow {
@@ -28,4 +43,12 @@ export interface RawDashboardKpiRow {
   belowBandCount: number | string;
   aboveBandCount: number | string;
   withinBandCount: number | string;
+  bottomCount: number | string;
+  middleCount: number | string;
+  topCount: number | string;
+}
+
+export interface RawRecentSalaryChangesRow {
+  changeCount: number | string;
+  netCostDeltaUsd: number | string;
 }

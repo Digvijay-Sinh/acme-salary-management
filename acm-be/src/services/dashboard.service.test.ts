@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetKpis = vi.fn();
+const mockGetRecentSalaryChanges = vi.fn();
 
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
+    getRecentSalaryChanges: (...args: unknown[]) =>
+      mockGetRecentSalaryChanges(...args),
   },
 }));
 
@@ -25,6 +28,13 @@ describe('dashboardService', () => {
       belowBandCount: '12',
       aboveBandCount: '8',
       withinBandCount: '95',
+      bottomCount: '23',
+      middleCount: '51',
+      topCount: '21',
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: '14',
+      netCostDeltaUsd: '184200.75',
     });
 
     const result = await dashboardService.getDashboard({
@@ -34,6 +44,11 @@ describe('dashboardService', () => {
     });
 
     expect(mockGetKpis).toHaveBeenCalledWith({
+      country: 'India',
+      department: undefined,
+      orgLevel: undefined,
+    });
+    expect(mockGetRecentSalaryChanges).toHaveBeenCalledWith({
       country: 'India',
       department: undefined,
       orgLevel: undefined,
@@ -50,10 +65,21 @@ describe('dashboardService', () => {
         aboveBandCount: 8,
         withinBandCount: 95,
       },
+      bandThirds: {
+        bottomCount: 23,
+        middleCount: 51,
+        topCount: 21,
+        totalWithinCount: 95,
+      },
+      recentSalaryChanges: {
+        changeCount: 14,
+        netCostDeltaUsd: 184200.75,
+        windowDays: 30,
+      },
     });
   });
 
-  it('defaults missing or zero metrics safely', async () => {
+  it('defaults missing or zero metrics safely and preserves negative deltas', async () => {
     mockGetKpis.mockResolvedValue({
       totalHeadcount: 0,
       salariedHeadcount: 0,
@@ -63,6 +89,13 @@ describe('dashboardService', () => {
       belowBandCount: 0,
       aboveBandCount: 0,
       withinBandCount: 0,
+      bottomCount: 0,
+      middleCount: 0,
+      topCount: 0,
+    });
+    mockGetRecentSalaryChanges.mockResolvedValue({
+      changeCount: '3',
+      netCostDeltaUsd: '-120000.00',
     });
 
     const result = await dashboardService.getDashboard({});
@@ -76,6 +109,17 @@ describe('dashboardService', () => {
       belowBandCount: 0,
       aboveBandCount: 0,
       withinBandCount: 0,
+    });
+    expect(result.bandThirds).toEqual({
+      bottomCount: 0,
+      middleCount: 0,
+      topCount: 0,
+      totalWithinCount: 0,
+    });
+    expect(result.recentSalaryChanges).toEqual({
+      changeCount: 3,
+      netCostDeltaUsd: -120000,
+      windowDays: 30,
     });
   });
 });
