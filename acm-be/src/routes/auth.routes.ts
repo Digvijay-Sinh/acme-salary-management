@@ -9,7 +9,7 @@ import { validate } from '../validators/validation.middleware';
 
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 100,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (_req, _res, next) => {
