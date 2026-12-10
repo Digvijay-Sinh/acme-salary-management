@@ -7,9 +7,11 @@ import { asyncHandler } from '../utils/asyncHandler';
 import { loginValidation } from '../validators/auth.validator';
 import { validate } from '../validators/validation.middleware';
 
+const parsedLoginRateLimit = Number(process.env.LOGIN_RATE_LIMIT);
+
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: Number.isFinite(parsedLoginRateLimit) && parsedLoginRateLimit > 0 ? parsedLoginRateLimit : 10,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (_req, _res, next) => {

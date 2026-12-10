@@ -75,16 +75,8 @@ export function useAuditTrail(initialQuery: AuditTrailQuery) {
     []
   );
 
-  const fetchList = React.useCallback(
-    async (nextQuery: AuditTrailQuery, shouldSyncUrl = true) => {
-      const seq = ++listSeqRef.current;
-      setQuery(nextQuery);
-      if (shouldSyncUrl) {
-        syncUrl(nextQuery);
-      }
-      setIsLoadingList(true);
-      setErrorMessage(null);
-
+  const loadList = React.useCallback(
+    async (nextQuery: AuditTrailQuery, seq: number) => {
       try {
         const res = await auditTrailService.list(nextQuery);
         if (seq !== listSeqRef.current) return;
@@ -108,7 +100,21 @@ export function useAuditTrail(initialQuery: AuditTrailQuery) {
         }
       }
     },
-    [fetchTimeline, syncUrl]
+    [fetchTimeline]
+  );
+
+  const fetchList = React.useCallback(
+    async (nextQuery: AuditTrailQuery, shouldSyncUrl = true) => {
+      const seq = ++listSeqRef.current;
+      setQuery(nextQuery);
+      if (shouldSyncUrl) {
+        syncUrl(nextQuery);
+      }
+      setIsLoadingList(true);
+      setErrorMessage(null);
+      await loadList(nextQuery, seq);
+    },
+    [loadList, syncUrl]
   );
 
   const selectEntity = React.useCallback(
@@ -120,7 +126,8 @@ export function useAuditTrail(initialQuery: AuditTrailQuery) {
   );
 
   React.useEffect(() => {
-    void fetchList(initialQuery, false);
+    const seq = ++listSeqRef.current;
+    void loadList(initialQuery, seq);
     void auditTrailService
       .getFilters()
       .then((res) => {
