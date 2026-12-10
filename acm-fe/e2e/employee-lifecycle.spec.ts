@@ -26,10 +26,19 @@ test.describe("Single Employee Lifecycle", () => {
     await page.getByRole("textbox", { name: "Work email" }).fill(email);
     await main.getByLabel("Job title").fill("Senior Product Designer");
 
-    const baseInput = main.getByLabel("Base salary (yearly)");
+    await main.getByRole("combobox", { name: "Job group" }).click();
+    await page
+      .getByRole("option")
+      .filter({ hasNotText: /^E2EJ/ })
+      .first()
+      .click();
+
+    const baseInput = main.getByRole("spinbutton", {
+      name: "Base salary (yearly)",
+    });
     await baseInput.fill("80000");
-    await main.getByLabel("Annual bonus").fill("8000");
-    await main.getByLabel("Allowances").fill("5000");
+    await main.getByRole("spinbutton", { name: "Annual bonus" }).fill("8000");
+    await main.getByRole("spinbutton", { name: "Allowances" }).fill("5000");
 
     await expect(main.getByTestId("total-yearly-pay")).toBeVisible();
     await expect(main.getByTestId("usd-reporting-value")).toBeVisible();

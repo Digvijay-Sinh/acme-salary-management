@@ -95,9 +95,17 @@ test.describe("Audit Trail & Record Timeline Inspector", () => {
     await expect(timelineList.getByText(/By Maya Lin/).first()).toBeVisible();
 
     // 6. Verify Filter table to entity isolation toggle
+    const isolateResPromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/v1/audit-trail") &&
+        res.url().includes("entityId=") &&
+        res.status() === 200
+    );
     await inspector
       .getByRole("button", { name: "Filter table to entity" })
       .click();
+    await isolateResPromise;
+    await page.waitForURL(/entityId=/);
     await expect(
       page.getByRole("button", { name: /Entity: .* \(Clear\)/ })
     ).toBeVisible();
@@ -105,7 +113,14 @@ test.describe("Audit Trail & Record Timeline Inspector", () => {
       inspector.getByRole("button", { name: "Show all entities" })
     ).toBeVisible();
 
+    const showAllResPromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/v1/audit-trail") &&
+        !res.url().includes("entityId=") &&
+        res.status() === 200
+    );
     await inspector.getByRole("button", { name: "Show all entities" }).click();
+    await showAllResPromise;
     await expect(
       page.getByRole("button", { name: /Entity: .* \(Clear\)/ })
     ).not.toBeVisible();
