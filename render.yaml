@@ -1,0 +1,44 @@
+databases:
+  - name: acm-postgres
+    plan: free
+    region: oregon
+    databaseName: acm_db
+    user: acm_user
+
+services:
+  - type: web
+    name: acm-be
+    runtime: docker
+    dockerfilePath: ./acm-be/Dockerfile
+    dockerContext: ./acm-be
+    region: oregon
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: DB_DIALECT
+        value: postgres
+      - key: DB_SSL
+        value: "true"
+      - key: DB_LOGGING
+        value: "false"
+      - key: DB_SYNC
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: acm-postgres
+          property: connectionString

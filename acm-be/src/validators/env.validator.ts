@@ -3,12 +3,14 @@ import Joi from 'joi';
 export interface EnvConfig {
   NODE_ENV: 'development' | 'production' | 'test';
   PORT: number;
+  DATABASE_URL?: string;
   DB_HOST: string;
   DB_PORT: number;
-  DB_NAME: string;
-  DB_USER: string;
-  DB_PASSWORD: string;
+  DB_NAME?: string;
+  DB_USER?: string;
+  DB_PASSWORD?: string;
   DB_DIALECT: 'postgres';
+  DB_SSL: boolean;
   DB_LOGGING: boolean;
   DB_SYNC: boolean;
   CORS_ORIGIN: string;
@@ -23,12 +25,22 @@ export interface EnvConfig {
 export const envSchema = Joi.object<EnvConfig>({
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
   PORT: Joi.number().port().default(4000),
+  DATABASE_URL: Joi.string()
+    .uri({ scheme: ['postgres', 'postgresql'] })
+    .optional(),
   DB_HOST: Joi.string().hostname().default('localhost'),
   DB_PORT: Joi.number().port().default(5432),
-  DB_NAME: Joi.string().min(1).required(),
-  DB_USER: Joi.string().min(1).required(),
-  DB_PASSWORD: Joi.string().allow('').required(),
+  DB_NAME: Joi.string()
+    .min(1)
+    .when('DATABASE_URL', { is: Joi.exist(), then: Joi.optional(), otherwise: Joi.required() }),
+  DB_USER: Joi.string()
+    .min(1)
+    .when('DATABASE_URL', { is: Joi.exist(), then: Joi.optional(), otherwise: Joi.required() }),
+  DB_PASSWORD: Joi.string()
+    .allow('')
+    .when('DATABASE_URL', { is: Joi.exist(), then: Joi.optional(), otherwise: Joi.required() }),
   DB_DIALECT: Joi.string().valid('postgres').default('postgres'),
+  DB_SSL: Joi.boolean().truthy('true').falsy('false').default(false),
   DB_LOGGING: Joi.boolean().truthy('true').falsy('false').default(false),
   DB_SYNC: Joi.boolean().truthy('true').falsy('false').default(false),
   CORS_ORIGIN: Joi.string().default('http://localhost:3000'),
