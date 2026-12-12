@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { hashPasswordSync } from '../utils/password';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Currency } from '../models/Currency';
@@ -53,7 +53,7 @@ function makeHrEmployee(): HrEmployee {
     id: 'hr-uuid-1',
     fullName: 'Maya Lin',
     email: 'maya.lin@acme.com',
-    passwordHash: bcrypt.hashSync('AcmeHr2026!', 4),
+    passwordHash: hashPasswordSync('AcmeHr2026!'),
     isActive: true,
     lastLoginAt: null,
   } as HrEmployee;

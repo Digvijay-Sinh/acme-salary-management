@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { hashPasswordSync } from '../utils/password';
 import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '../config/env';
@@ -20,7 +20,7 @@ vi.mock('../repositories/hrEmployee.repository', () => ({
 import { authService } from './auth.service';
 
 function makeHrEmployee(overrides: Partial<HrEmployee> = {}): HrEmployee {
-  const passwordHash = bcrypt.hashSync('CorrectPass123!', 4);
+  const passwordHash = hashPasswordSync('CorrectPass123!');
   return {
     id: 'hr-uuid-1',
     fullName: 'Maya Lin',

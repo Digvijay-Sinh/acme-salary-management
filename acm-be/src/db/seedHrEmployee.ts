@@ -1,7 +1,7 @@
-import bcrypt from 'bcryptjs';
 import { closeDatabase, connectDatabase } from '../config/database';
 import { HrEmployee } from '../models';
 import { logger } from '../utils/logger';
+import { hashPassword } from '../utils/password';
 
 async function seedHrEmployee(): Promise<void> {
   const email = (process.env.SEED_HR_EMAIL ?? 'hr.manager@acme.com').trim().toLowerCase();
@@ -16,7 +16,7 @@ async function seedHrEmployee(): Promise<void> {
     return;
   }
 
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await hashPassword(password);
   await HrEmployee.create({
     fullName,
     email,

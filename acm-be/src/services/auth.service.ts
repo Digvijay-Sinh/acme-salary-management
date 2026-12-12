@@ -1,9 +1,9 @@
-import bcrypt from 'bcryptjs';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { env } from '../config/env';
 import { UnauthorizedError } from '../errors';
 import { HrEmployee } from '../models/HrEmployee';
 import { hrEmployeeRepository } from '../repositories/hrEmployee.repository';
+import { verifyPassword } from '../utils/password';
 import {
   AuthenticatedUser,
   AuthUserProfile,
@@ -82,7 +82,7 @@ export const authService = {
       throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
     }
 
-    const passwordMatches = await bcrypt.compare(password, hrEmployee.passwordHash);
+    const passwordMatches = await verifyPassword(password, hrEmployee.passwordHash);
     if (!passwordMatches) {
       throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
     }
