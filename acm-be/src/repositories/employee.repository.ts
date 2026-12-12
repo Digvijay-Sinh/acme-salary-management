@@ -125,20 +125,29 @@ export interface CreateSalaryDetailRecord {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const BAND_STATUS_SQL = `
-  CASE
-    WHEN pb."id" IS NULL OR sal."id" IS NULL OR COALESCE(salCur."usdExchangeRate", locCur."usdExchangeRate") IS NULL THEN NULL
-    WHEN sal."basePay" < ROUND((pb."minBasePayUsd" * loc."payMultiplier" * COALESCE(salCur."usdExchangeRate", locCur."usdExchangeRate"))::numeric, 2) THEN 'BELOW'
-    WHEN sal."basePay" > ROUND((pb."maxBasePayUsd" * loc."payMultiplier" * COALESCE(salCur."usdExchangeRate", locCur."usdExchangeRate"))::numeric, 2) THEN 'ABOVE'
-    ELSE 'WITHIN'
-  END
+const BAND_LATERAL_SQL = `
+  CROSS JOIN LATERAL (
+    SELECT COALESCE(salCur."usdExchangeRate", locCur."usdExchangeRate") AS "exchangeRate"
+  ) rate
+  CROSS JOIN LATERAL (
+    SELECT CASE
+      WHEN pb."id" IS NULL OR sal."id" IS NULL OR rate."exchangeRate" IS NULL THEN NULL
+      WHEN sal."basePay" < ROUND((pb."minBasePayUsd" * loc."payMultiplier" * rate."exchangeRate")::numeric, 2) THEN 'BELOW'
+      WHEN sal."basePay" > ROUND((pb."maxBasePayUsd" * loc."payMultiplier" * rate."exchangeRate")::numeric, 2) THEN 'ABOVE'
+      ELSE 'WITHIN'
+    END AS "status"
+  ) band
 `;
 
-const DIRECTORY_FROM_SQL = `
+const DIRECTORY_MASTER_FROM_SQL = `
   FROM "employees" e
   INNER JOIN "departments" dept ON dept."id" = e."departmentId" AND dept."deletedAt" IS NULL
   INNER JOIN "orgLevels" ol ON ol."id" = e."orgLevelId" AND ol."deletedAt" IS NULL
   INNER JOIN "locations" loc ON loc."id" = e."locationId" AND loc."deletedAt" IS NULL
+`;
+
+const DIRECTORY_FROM_SQL = `
+  ${DIRECTORY_MASTER_FROM_SQL}
   LEFT JOIN "currencies" locCur ON locCur."code" = loc."currencyCode" AND locCur."deletedAt" IS NULL
   LEFT JOIN "employeeSalaryDetails" sal ON sal."employeeId" = e."id" AND sal."isCurrent" = true AND sal."deletedAt" IS NULL
   LEFT JOIN "currencies" salCur ON salCur."code" = sal."currencyCode" AND salCur."deletedAt" IS NULL
@@ -186,6 +195,7 @@ interface DirectoryQueryParts {
   pageWhereSql: string;
   statusMatchesSql: string;
   orderSql: string;
+  needsSalaryOrBandJoin: boolean;
 }
 
 function buildDirectoryQueryParts(query: ListEmployeesQuery): DirectoryQueryParts {
@@ -246,7 +256,7 @@ function buildDirectoryQueryParts(query: ListEmployeesQuery): DirectoryQueryPart
   }
   if (query.band) {
     replacements.bandFilter = query.band;
-    pageClauses.push(`(${BAND_STATUS_SQL}) = :bandFilter`);
+    pageClauses.push(`band."status" = :bandFilter`);
   }
 
   return {
@@ -255,6 +265,7 @@ function buildDirectoryQueryParts(query: ListEmployeesQuery): DirectoryQueryPart
     pageWhereSql: `WHERE ${pageClauses.join(' AND ')}`,
     statusMatchesSql,
     orderSql: resolveSortClause(query.sortBy, query.sortOrder),
+    needsSalaryOrBandJoin: Boolean(query.band) || query.sortBy === 'salary',
   };
 }
 
@@ -306,24 +317,36 @@ export const employeeRepository = {
     const pageSize = query.pageSize ?? 25;
     const offset = (page - 1) * pageSize;
 
-    const { replacements, baseWhereSql, pageWhereSql, statusMatchesSql, orderSql } =
-      buildDirectoryQueryParts(query);
+    const {
+      replacements,
+      baseWhereSql,
+      pageWhereSql,
+      statusMatchesSql,
+      orderSql,
+      needsSalaryOrBandJoin,
+    } = buildDirectoryQueryParts(query);
 
     const summarySql = `
       SELECT
         COUNT(*) FILTER (WHERE e."status" = 'ACTIVE') AS "activeCount",
         COUNT(*) FILTER (WHERE e."status" = 'LEFT') AS "leftCount",
         COUNT(*) FILTER (WHERE ${statusMatchesSql}) AS "allBandCount",
-        COUNT(*) FILTER (WHERE ${statusMatchesSql} AND (${BAND_STATUS_SQL}) = 'WITHIN') AS "withinCount",
-        COUNT(*) FILTER (WHERE ${statusMatchesSql} AND (${BAND_STATUS_SQL}) = 'BELOW') AS "belowCount",
-        COUNT(*) FILTER (WHERE ${statusMatchesSql} AND (${BAND_STATUS_SQL}) = 'ABOVE') AS "aboveCount"
+        COUNT(*) FILTER (WHERE ${statusMatchesSql} AND band."status" = 'WITHIN') AS "withinCount",
+        COUNT(*) FILTER (WHERE ${statusMatchesSql} AND band."status" = 'BELOW') AS "belowCount",
+        COUNT(*) FILTER (WHERE ${statusMatchesSql} AND band."status" = 'ABOVE') AS "aboveCount"
       ${DIRECTORY_FROM_SQL}
+      ${BAND_LATERAL_SQL}
       ${baseWhereSql}
     `;
 
+    // Paginate on employees + master tables first unless band filter or salary sort requires salary/pay-band joins
+    const pageFromSql = needsSalaryOrBandJoin
+      ? `${DIRECTORY_FROM_SQL}\n      ${query.band ? BAND_LATERAL_SQL : ''}`
+      : DIRECTORY_MASTER_FROM_SQL;
+
     const pageIdsSql = `
       SELECT e."id"
-      ${DIRECTORY_FROM_SQL}
+      ${pageFromSql}
       ${pageWhereSql}
       ORDER BY ${orderSql}
       LIMIT :limit OFFSET :offset
@@ -357,10 +380,14 @@ export const employeeRepository = {
   },
 
   async findForExport(query: ListEmployeesQuery = {}): Promise<Employee[]> {
-    const { replacements, pageWhereSql, orderSql } = buildDirectoryQueryParts(query);
+    const { replacements, pageWhereSql, orderSql, needsSalaryOrBandJoin } =
+      buildDirectoryQueryParts(query);
+    const exportFromSql = needsSalaryOrBandJoin
+      ? `${DIRECTORY_FROM_SQL}\n      ${query.band ? BAND_LATERAL_SQL : ''}`
+      : DIRECTORY_MASTER_FROM_SQL;
     const idsSql = `
       SELECT e."id"
-      ${DIRECTORY_FROM_SQL}
+      ${exportFromSql}
       ${pageWhereSql}
       ORDER BY ${orderSql}
     `;
