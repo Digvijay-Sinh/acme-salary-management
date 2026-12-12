@@ -31,6 +31,15 @@ vi.mock('../repositories/hrEmployee.repository', () => ({
 
 vi.mock('../repositories/dashboard.repository', () => ({
   dashboardRepository: {
+    getAggregatedMetrics: async (filters: unknown) => {
+      const [kpis, byCountry, byDepartment, byOrgLevel] = await Promise.all([
+        mockGetKpis(filters),
+        mockGetPayByCountry(filters),
+        mockGetPayByDepartment(filters),
+        mockGetPayByOrgLevel(filters),
+      ]);
+      return { kpis, byCountry, byDepartment, byOrgLevel };
+    },
     getKpis: (...args: unknown[]) => mockGetKpis(...args),
     getLatestChanges: (...args: unknown[]) => mockGetLatestChanges(...args),
     getRecentSalaryChanges: (...args: unknown[]) =>
