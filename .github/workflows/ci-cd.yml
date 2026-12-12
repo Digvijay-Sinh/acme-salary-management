@@ -63,7 +63,7 @@ jobs:
           cache-dependency-path: acm-fe/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Lint
         run: npm run lint
