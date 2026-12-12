@@ -1,0 +1,92 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-ci:
+    name: Backend CI (acm-be)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: acm-be
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: acm-be/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Run unit & integration tests
+        env:
+          NODE_ENV: test
+          DB_NAME: acm_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          JWT_ACCESS_SECRET: ci-test-access-secret-minimum-32-characters
+          JWT_REFRESH_SECRET: ci-test-refresh-secret-minimum-32-characters
+        run: npm test
+
+  frontend-ci:
+    name: Frontend CI (acm-fe)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: acm-fe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: acm-fe/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Next.js app
+        env:
+          BACKEND_API_URL: http://localhost:4000
+        run: npm run build
+
+  deploy:
+    name: Trigger Production Deploys
+    needs: [backend-ci, frontend-ci]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Trigger Vercel Deploy Hook
+        if: ${{ secrets.VERCEL_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsSL -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"

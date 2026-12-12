@@ -1,7 +1,22 @@
-const DEFAULT_API_BASE_URL = "http://localhost:4000/api/v1";
+const DEFAULT_BROWSER_API_BASE_URL = "/api/v1";
+const DEFAULT_SERVER_BACKEND_ORIGIN = "http://localhost:4000";
 
 export function getApiBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_BASE_URL;
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+
+  if (typeof window !== "undefined") {
+    return DEFAULT_BROWSER_API_BASE_URL;
+  }
+
+  const origin = (
+    process.env.BACKEND_API_URL ??
+    process.env.API_BASE_URL ??
+    DEFAULT_SERVER_BACKEND_ORIGIN
+  ).replace(/\/+$/, "");
+
+  return `${origin}/api/v1`;
 }
 
 export class ApiError extends Error {

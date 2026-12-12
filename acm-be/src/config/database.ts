@@ -1,10 +1,10 @@
-import { Sequelize } from 'sequelize';
+import { Options, Sequelize } from 'sequelize';
 import { env } from './env';
 import { logger } from '../utils/logger';
 
-export const sequelize = new Sequelize(env.DB_NAME, env.DB_USER, env.DB_PASSWORD, {
-  host: env.DB_HOST,
-  port: env.DB_PORT,
+const useSsl = env.DB_SSL || (env.NODE_ENV === 'production' && Boolean(env.DATABASE_URL));
+
+const commonOptions: Options = {
   dialect: env.DB_DIALECT,
   logging: env.DB_LOGGING ? (sql: string) => logger.debug(sql) : false,
   pool: {
@@ -13,7 +13,25 @@ export const sequelize = new Sequelize(env.DB_NAME, env.DB_USER, env.DB_PASSWORD
     acquire: 30000,
     idle: 10000,
   },
-});
+  ...(useSsl
+    ? {
+        dialectOptions: {
+          ssl: {
+            require: true,
+            rejectUnauthorized: false,
+          },
+        },
+      }
+    : {}),
+};
+
+export const sequelize = env.DATABASE_URL
+  ? new Sequelize(env.DATABASE_URL, commonOptions)
+  : new Sequelize(env.DB_NAME!, env.DB_USER!, env.DB_PASSWORD!, {
+      ...commonOptions,
+      host: env.DB_HOST,
+      port: env.DB_PORT,
+    });
 
 export async function connectDatabase(): Promise<void> {
   await sequelize.authenticate();

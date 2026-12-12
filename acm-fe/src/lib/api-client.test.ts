@@ -31,7 +31,7 @@ describe("apiFetch", () => {
 
     expect(data).toEqual({ id: "1", email: "hr@acme.com" });
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:4000/api/v1/auth/me",
+      "/api/v1/auth/me",
       expect.objectContaining({ credentials: "include" })
     );
   });
@@ -60,7 +60,7 @@ describe("apiFetch", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      "http://localhost:4000/api/v1/auth/refresh",
+      "/api/v1/auth/refresh",
       expect.objectContaining({ method: "POST", credentials: "include" })
     );
   });
