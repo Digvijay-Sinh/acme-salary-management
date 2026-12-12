@@ -349,7 +349,11 @@ export function computeBandThirdPercentages(
 }
 
 export function formatCompactUsd(value: number): string {
-  return compactUsdFormatter.format(Number.isFinite(value) ? value : 0);
+  const safeValue = Number.isFinite(value) ? value : 0;
+  if (Math.abs(safeValue) < 1000) {
+    return usdFormatter.format(safeValue);
+  }
+  return compactUsdFormatter.format(safeValue);
 }
 
 export const DONUT_RADIUS = 46;

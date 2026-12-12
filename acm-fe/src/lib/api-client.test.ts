@@ -131,7 +131,7 @@ describe("apiFetch", () => {
 
   it("apiFetchBlob returns blob and parsed Content-Disposition filename", async () => {
     fetchMock.mockResolvedValueOnce(
-      new Response(new Blob(["excel-bytes"]), {
+      new Response("excel-bytes", {
         status: 200,
         headers: {
           "Content-Disposition":
