@@ -157,3 +157,10 @@ export interface RawOrgLevelPayRow {
   averagePayUsd: number | string;
   totalPayUsd: number | string;
 }
+
+export interface RawDashboardAggregatedMetrics {
+  kpis: RawDashboardKpiRow;
+  byCountry: RawCountryPayRow[];
+  byDepartment: RawDepartmentPayRow[];
+  byOrgLevel: RawOrgLevelPayRow[];
+}

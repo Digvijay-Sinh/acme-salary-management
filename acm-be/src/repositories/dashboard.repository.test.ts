@@ -333,4 +333,95 @@ describe('dashboardRepository', () => {
       type: QueryTypes.SELECT,
     });
   });
+
+  it('queries KPIs and all pay breakdowns in a single materialized CTE pass via getAggregatedMetrics', async () => {
+    const expected = {
+      kpis: {
+        totalHeadcount: 100,
+        salariedHeadcount: 95,
+        totalYearlyPayCostUsd: '8500000.00',
+        averageTotalPayUsd: '89473.68',
+        medianTotalPayUsd: '82000.00',
+        belowBandCount: 10,
+        aboveBandCount: 5,
+        withinBandCount: 80,
+        bottomCount: 20,
+        middleCount: 40,
+        topCount: 20,
+        basePayUsd: '7000000.00',
+        bonusUsd: '900000.00',
+        allowancesUsd: '600000.00',
+        totalPayUsd: '8500000.00',
+        spreadUnder40k: 5,
+        spread40kTo65k: 15,
+        spread65kTo90k: 30,
+        spread90kTo120k: 25,
+        spread120kTo160k: 15,
+        spread160kPlus: 5,
+      },
+      byCountry: [
+        {
+          locationId: 'loc-1',
+          country: 'India',
+          headcount: 95,
+          averagePayUsd: '89473.68',
+          totalPayUsd: '8500000.00',
+        },
+      ],
+      byDepartment: [
+        {
+          departmentId: 'dept-1',
+          departmentCode: 'ENG',
+          departmentName: 'Engineering',
+          headcount: 95,
+          averagePayUsd: '89473.68',
+          totalPayUsd: '8500000.00',
+        },
+      ],
+      byOrgLevel: [
+        {
+          orgLevelId: 'lvl-1',
+          orgLevelCode: 'P3',
+          orgLevelName: 'Senior',
+          rankOrder: 3,
+          headcount: 95,
+          averagePayUsd: '89473.68',
+          totalPayUsd: '8500000.00',
+        },
+      ],
+    };
+    mockQuery.mockResolvedValue([expected]);
+
+    const result = await dashboardRepository.getAggregatedMetrics({
+      country: 'India',
+    });
+
+    expect(result).toEqual(expected);
+    expect(mockQuery).toHaveBeenCalledTimes(1);
+    const [sql, options] = mockQuery.mock.calls[0] as [
+      string,
+      { replacements: Record<string, string>; type: QueryTypes },
+    ];
+    expect(sql).toContain('filtered_employees AS MATERIALIZED');
+    expect(sql).toContain('row_to_json(kpi_row)');
+    expect(sql).toContain('json_agg(country_row)');
+    expect(sql).toContain('json_agg(dept_row)');
+    expect(sql).toContain('json_agg(org_row)');
+    expect(options).toEqual({
+      replacements: { country: 'India' },
+      type: QueryTypes.SELECT,
+    });
+  });
+
+  it('returns zeroed KPIs and empty breakdown arrays when getAggregatedMetrics returns no rows', async () => {
+    mockQuery.mockResolvedValue([]);
+
+    const result = await dashboardRepository.getAggregatedMetrics({});
+
+    expect(result.kpis.totalHeadcount).toBe(0);
+    expect(result.kpis.medianTotalPayUsd).toBe(0);
+    expect(result.byCountry).toEqual([]);
+    expect(result.byDepartment).toEqual([]);
+    expect(result.byOrgLevel).toEqual([]);
+  });
 });

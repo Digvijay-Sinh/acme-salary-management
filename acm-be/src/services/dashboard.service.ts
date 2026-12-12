@@ -73,15 +73,14 @@ export const dashboardService = {
       orgLevel: normalizeFilter(query.orgLevel),
     };
 
-    const [row, latestAuditRows, recentChangesRow, countryRows, departmentRows, orgLevelRows] =
-      await Promise.all([
-        dashboardRepository.getKpis(filters),
-        dashboardRepository.getLatestChanges(filters),
-        dashboardRepository.getRecentSalaryChanges(filters),
-        dashboardRepository.getPayByCountry(filters),
-        dashboardRepository.getPayByDepartment(filters),
-        dashboardRepository.getPayByOrgLevel(filters),
-      ]);
+    const [aggregatedMetrics, latestAuditRows, recentChangesRow] = await Promise.all([
+      dashboardRepository.getAggregatedMetrics(filters),
+      dashboardRepository.getLatestChanges(filters),
+      dashboardRepository.getRecentSalaryChanges(filters),
+    ]);
+
+    const { kpis: row, byCountry: countryRows, byDepartment: departmentRows, byOrgLevel: orgLevelRows } =
+      aggregatedMetrics;
 
     const formattedAuditItems = await auditTrailService.formatRawAuditRows(latestAuditRows);
     const latestChanges: DashboardLatestChangeItem[] = formattedAuditItems

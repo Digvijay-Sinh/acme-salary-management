@@ -4,6 +4,7 @@ import { RawAuditRow } from '../types/auditTrail.types';
 import {
   DashboardQuery,
   RawCountryPayRow,
+  RawDashboardAggregatedMetrics,
   RawDashboardKpiRow,
   RawDepartmentPayRow,
   RawOrgLevelPayRow,
@@ -78,7 +79,7 @@ function buildFilteredEmployeesCte(whereClause: string): string {
         ) rate
         WHERE ${whereClause}
       ),
-      filtered_employees AS (
+      filtered_employees AS MATERIALIZED (
         SELECT
           "id",
           "locationId",
@@ -141,11 +142,31 @@ async function queryFilteredEmployees<T extends object>(
   });
 }
 
-export const dashboardRepository = {
-  async getKpis(filters: DashboardQuery): Promise<RawDashboardKpiRow> {
-    const rows = await queryFilteredEmployees<RawDashboardKpiRow>(
-      filters,
-      `SELECT
+const DEFAULT_KPI_ROW: RawDashboardKpiRow = {
+  totalHeadcount: 0,
+  salariedHeadcount: 0,
+  totalYearlyPayCostUsd: 0,
+  averageTotalPayUsd: 0,
+  medianTotalPayUsd: 0,
+  belowBandCount: 0,
+  aboveBandCount: 0,
+  withinBandCount: 0,
+  bottomCount: 0,
+  middleCount: 0,
+  topCount: 0,
+  basePayUsd: 0,
+  bonusUsd: 0,
+  allowancesUsd: 0,
+  totalPayUsd: 0,
+  spreadUnder40k: 0,
+  spread40kTo65k: 0,
+  spread65kTo90k: 0,
+  spread90kTo120k: 0,
+  spread120kTo160k: 0,
+  spread160kPlus: 0,
+};
+
+const KPI_SELECT_SQL = `SELECT
         COUNT(*)::int AS "totalHeadcount",
         COUNT(*) FILTER (WHERE "hasSalary")::int AS "salariedHeadcount",
         COALESCE(ROUND(SUM("totalPayUsd") FILTER (WHERE "hasSalary"), 2), 0) AS "totalYearlyPayCostUsd",
@@ -167,34 +188,73 @@ export const dashboardRepository = {
         COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 90000 AND "totalPayUsd" < 120000)::int AS "spread90kTo120k",
         COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 120000 AND "totalPayUsd" < 160000)::int AS "spread120kTo160k",
         COUNT(*) FILTER (WHERE "hasSalary" AND "totalPayUsd" >= 160000)::int AS "spread160kPlus"
-      FROM filtered_employees;`
+      FROM filtered_employees`;
+
+const COUNTRY_PAY_SELECT_SQL = `SELECT
+        "locationId"::text AS "locationId",
+        "country",
+        COUNT(*)::int AS "headcount",
+        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
+        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
+      FROM filtered_employees
+      WHERE "hasSalary" = true AND "locationId" IS NOT NULL
+      GROUP BY "locationId", "country"
+      ORDER BY "averagePayUsd" DESC, "country" ASC`;
+
+const DEPARTMENT_PAY_SELECT_SQL = `SELECT
+        "departmentId"::text AS "departmentId",
+        "departmentCode",
+        "departmentName",
+        COUNT(*)::int AS "headcount",
+        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
+        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
+      FROM filtered_employees
+      WHERE "hasSalary" = true AND "departmentId" IS NOT NULL
+      GROUP BY "departmentId", "departmentCode", "departmentName"
+      ORDER BY "averagePayUsd" DESC, "departmentName" ASC`;
+
+const ORG_LEVEL_PAY_SELECT_SQL = `SELECT
+        "orgLevelId"::text AS "orgLevelId",
+        "orgLevelCode",
+        "orgLevelName",
+        "rankOrder"::int AS "rankOrder",
+        COUNT(*)::int AS "headcount",
+        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
+        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
+      FROM filtered_employees
+      WHERE "hasSalary" = true AND "orgLevelId" IS NOT NULL
+      GROUP BY "orgLevelId", "orgLevelCode", "orgLevelName", "rankOrder"
+      ORDER BY "rankOrder" ASC, "orgLevelCode" ASC`;
+
+export const dashboardRepository = {
+  async getAggregatedMetrics(filters: DashboardQuery): Promise<RawDashboardAggregatedMetrics> {
+    const rows = await queryFilteredEmployees<{
+      kpis: RawDashboardKpiRow | null;
+      byCountry: RawCountryPayRow[] | null;
+      byDepartment: RawDepartmentPayRow[] | null;
+      byOrgLevel: RawOrgLevelPayRow[] | null;
+    }>(
+      filters,
+      `SELECT
+        (SELECT row_to_json(kpi_row) FROM (${KPI_SELECT_SQL}) kpi_row) AS "kpis",
+        (SELECT COALESCE(json_agg(country_row), '[]'::json) FROM (${COUNTRY_PAY_SELECT_SQL}) country_row) AS "byCountry",
+        (SELECT COALESCE(json_agg(dept_row), '[]'::json) FROM (${DEPARTMENT_PAY_SELECT_SQL}) dept_row) AS "byDepartment",
+        (SELECT COALESCE(json_agg(org_row), '[]'::json) FROM (${ORG_LEVEL_PAY_SELECT_SQL}) org_row) AS "byOrgLevel";`
     );
 
-    return (
-      rows[0] ?? {
-        totalHeadcount: 0,
-        salariedHeadcount: 0,
-        totalYearlyPayCostUsd: 0,
-        averageTotalPayUsd: 0,
-        medianTotalPayUsd: 0,
-        belowBandCount: 0,
-        aboveBandCount: 0,
-        withinBandCount: 0,
-        bottomCount: 0,
-        middleCount: 0,
-        topCount: 0,
-        basePayUsd: 0,
-        bonusUsd: 0,
-        allowancesUsd: 0,
-        totalPayUsd: 0,
-        spreadUnder40k: 0,
-        spread40kTo65k: 0,
-        spread65kTo90k: 0,
-        spread90kTo120k: 0,
-        spread120kTo160k: 0,
-        spread160kPlus: 0,
-      }
-    );
+    const result = rows[0];
+    return {
+      kpis: result?.kpis ?? DEFAULT_KPI_ROW,
+      byCountry: result?.byCountry ?? [],
+      byDepartment: result?.byDepartment ?? [],
+      byOrgLevel: result?.byOrgLevel ?? [],
+    };
+  },
+
+  async getKpis(filters: DashboardQuery): Promise<RawDashboardKpiRow> {
+    const rows = await queryFilteredEmployees<RawDashboardKpiRow>(filters, `${KPI_SELECT_SQL};`);
+
+    return rows[0] ?? DEFAULT_KPI_ROW;
   },
 
   async getLatestChanges(filters: DashboardQuery): Promise<RawAuditRow[]> {
@@ -317,53 +377,14 @@ export const dashboardRepository = {
   },
 
   async getPayByCountry(filters: DashboardQuery): Promise<RawCountryPayRow[]> {
-    return queryFilteredEmployees<RawCountryPayRow>(
-      filters,
-      `SELECT
-        "locationId"::text AS "locationId",
-        "country",
-        COUNT(*)::int AS "headcount",
-        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
-        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
-      FROM filtered_employees
-      WHERE "hasSalary" = true AND "locationId" IS NOT NULL
-      GROUP BY "locationId", "country"
-      ORDER BY "averagePayUsd" DESC, "country" ASC;`
-    );
+    return queryFilteredEmployees<RawCountryPayRow>(filters, `${COUNTRY_PAY_SELECT_SQL};`);
   },
 
   async getPayByDepartment(filters: DashboardQuery): Promise<RawDepartmentPayRow[]> {
-    return queryFilteredEmployees<RawDepartmentPayRow>(
-      filters,
-      `SELECT
-        "departmentId"::text AS "departmentId",
-        "departmentCode",
-        "departmentName",
-        COUNT(*)::int AS "headcount",
-        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
-        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
-      FROM filtered_employees
-      WHERE "hasSalary" = true AND "departmentId" IS NOT NULL
-      GROUP BY "departmentId", "departmentCode", "departmentName"
-      ORDER BY "averagePayUsd" DESC, "departmentName" ASC;`
-    );
+    return queryFilteredEmployees<RawDepartmentPayRow>(filters, `${DEPARTMENT_PAY_SELECT_SQL};`);
   },
 
   async getPayByOrgLevel(filters: DashboardQuery): Promise<RawOrgLevelPayRow[]> {
-    return queryFilteredEmployees<RawOrgLevelPayRow>(
-      filters,
-      `SELECT
-        "orgLevelId"::text AS "orgLevelId",
-        "orgLevelCode",
-        "orgLevelName",
-        "rankOrder"::int AS "rankOrder",
-        COUNT(*)::int AS "headcount",
-        ROUND(AVG("totalPayUsd"), 2) AS "averagePayUsd",
-        ROUND(SUM("totalPayUsd"), 2) AS "totalPayUsd"
-      FROM filtered_employees
-      WHERE "hasSalary" = true AND "orgLevelId" IS NOT NULL
-      GROUP BY "orgLevelId", "orgLevelCode", "orgLevelName", "rankOrder"
-      ORDER BY "rankOrder" ASC, "orgLevelCode" ASC;`
-    );
+    return queryFilteredEmployees<RawOrgLevelPayRow>(filters, `${ORG_LEVEL_PAY_SELECT_SQL};`);
   },
 };
