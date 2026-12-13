@@ -93,4 +93,32 @@ describe("authService", () => {
       method: "POST",
     });
   });
+
+  it("warmUp fetches /api/health with no-store and returns true when ok", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    const controller = new AbortController();
+
+    const ok = await authService.warmUp(controller.signal);
+
+    expect(fetchSpy).toHaveBeenCalledWith("/api/health", {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    expect(ok).toBe(true);
+    fetchSpy.mockRestore();
+  });
+
+  it("warmUp returns false when health endpoint responds non-ok", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+
+    const ok = await authService.warmUp();
+
+    expect(ok).toBe(false);
+    fetchSpy.mockRestore();
+  });
 });

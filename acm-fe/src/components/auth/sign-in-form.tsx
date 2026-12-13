@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,40 @@ export function SignInForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [isWakingServer, setIsWakingServer] = React.useState(false);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    let retryTimerId: ReturnType<typeof setTimeout> | undefined;
+    const slowTimerId = setTimeout(() => {
+      if (!controller.signal.aborted) {
+        setIsWakingServer(true);
+      }
+    }, 2000);
+
+    const pingHealth = async () => {
+      try {
+        const ok = await authService.warmUp(controller.signal);
+        if (controller.signal.aborted) return;
+        if (ok) {
+          clearTimeout(slowTimerId);
+          setIsWakingServer(false);
+          return;
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+      }
+      retryTimerId = setTimeout(pingHealth, 4000);
+    };
+
+    void pingHealth();
+
+    return () => {
+      clearTimeout(slowTimerId);
+      if (retryTimerId) clearTimeout(retryTimerId);
+      controller.abort();
+    };
+  }, []);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -135,6 +169,19 @@ export function SignInForm() {
           >
             <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
             <span>{displayError}</span>
+          </div>
+        )}
+
+        {isWakingServer && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-unit-2 rounded-inner border border-border bg-surface-2 px-unit-3 py-unit-2 text-xs text-text-2"
+          >
+            <Clock className="size-4 shrink-0 text-text-3" aria-hidden="true" />
+            <span>
+              Waking up server — first load after idle may take up to 45 seconds.
+            </span>
           </div>
         )}
 

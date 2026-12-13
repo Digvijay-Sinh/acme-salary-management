@@ -1,11 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api-client";
 import { SignInForm } from "./sign-in-form";
 
 const mockReplace = vi.fn();
 const mockLogin = vi.fn();
+const mockWarmUp = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mockReplace }),
@@ -18,6 +19,7 @@ vi.mock("@/services/auth.service", async (importOriginal) => {
     authService: {
       ...actual.authService,
       login: (...args: unknown[]) => mockLogin(...args),
+      warmUp: (...args: unknown[]) => mockWarmUp(...args),
     },
   };
 });
@@ -25,6 +27,11 @@ vi.mock("@/services/auth.service", async (importOriginal) => {
 describe("SignInForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockWarmUp.mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("shows validation error when submitted empty", async () => {
@@ -87,5 +94,51 @@ describe("SignInForm", () => {
       });
       expect(mockReplace).toHaveBeenCalledWith("/dashboard");
     });
+  });
+
+  it("shows non-blocking waking banner after 2s and clears it once server responds", async () => {
+    vi.useFakeTimers();
+    let resolveWarmUp!: (value: boolean) => void;
+    mockWarmUp.mockReturnValueOnce(
+      new Promise<boolean>((resolve) => {
+        resolveWarmUp = resolve;
+      })
+    );
+
+    render(<SignInForm />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(/waking up server/i);
+    expect(screen.getByRole("button", { name: /sign in to workspace/i })).toBeEnabled();
+
+    await act(async () => {
+      resolveWarmUp(true);
+    });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("keeps waking banner until retry returns true after an initial non-ok response", async () => {
+    vi.useFakeTimers();
+    mockWarmUp.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
+    render(<SignInForm />);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(/waking up server/i);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mockWarmUp).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
