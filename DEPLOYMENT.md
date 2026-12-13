@@ -65,6 +65,17 @@ DATABASE_URL="postgresql://<user>:<password>@<external-host>/<db>?sslmode=requir
 4. Click **Deploy**.
 5. Copy the resulting `https://<your-app>.vercel.app` URL and set it as `CORS_ORIGIN` in Render's `acm-be` environment variables.
 
-### 4. Optional: Enable GitHub Actions Deploy Hooks
+### 4. Prevent Cold Starts During Review (Recommended)
+Render's free web service spins down after 15 minutes of inactivity (~30–50s cold start). To keep the submission responsive for reviewers at $0:
+
+1. **External Keep-Warm Monitor**:
+   - Create a free HTTP monitor on [UptimeRobot](https://uptimerobot.com/) or [cron-job.org](https://cron-job.org/).
+   - Set the URL to `https://<your-render-service>.onrender.com/health` (`GET`, every **5–10 minutes**).
+   - `GET /health` runs `checkDatabaseHealth()`, keeping both the Express container and the PostgreSQL connection warm. Pause or delete the monitor once the review window ends.
+2. **Frontend Defense-in-Depth**:
+   - `acm-fe/next.config.ts` rewrites `/api/health` to `${BACKEND_API_URL}/health`.
+   - `SignInForm` fires a background `/api/health` warm-up ping on mount and displays a non-blocking *"Waking up server..."* status banner if the backend takes longer than 2 seconds to respond.
+
+### 5. Optional: Enable GitHub Actions Deploy Hooks
 To have [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) trigger deploys only after CI passes:
 - Disable auto-deploy in Render/Vercel if desired, and add `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` in **GitHub Repo → Settings → Secrets and variables → Actions**.

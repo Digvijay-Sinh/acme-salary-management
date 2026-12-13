@@ -47,4 +47,14 @@ export const authService = {
       method: "POST",
     });
   },
+
+  /** Pings the same-origin health rewrite to wake a cold-started instance. */
+  async warmUp(signal?: AbortSignal): Promise<boolean> {
+    const response = await fetch("/api/health", {
+      method: "GET",
+      cache: "no-store",
+      signal,
+    });
+    return response.ok;
+  },
 };
