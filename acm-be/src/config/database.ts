@@ -1,12 +1,34 @@
 import { Options, Sequelize } from 'sequelize';
 import { env } from './env';
 import { logger } from '../utils/logger';
+import { getQueryTracker } from '../utils/requestContext';
 
 const useSsl = env.DB_SSL || (env.NODE_ENV === 'production' && Boolean(env.DATABASE_URL));
 
+function handleSequelizeLog(sql: string, timingMs?: number): void {
+  if (env.DB_LOGGING) {
+    logger.debug(sql, timingMs !== undefined ? { durationMs: timingMs } : undefined);
+  }
+
+  const tracker = getQueryTracker();
+  if (!tracker) {
+    return;
+  }
+
+  const recorded = tracker.recordQuery(sql, timingMs ?? 0);
+  logger.info('DB query executed', {
+    route: tracker.route,
+    queryIndex: recorded.queryIndex,
+    operation: recorded.operation,
+    dbDurationMs: recorded.durationMs,
+    sqlPreview: recorded.sqlPreview,
+  });
+}
+
 const commonOptions: Options = {
   dialect: env.DB_DIALECT,
-  logging: env.DB_LOGGING ? (sql: string) => logger.debug(sql) : false,
+  benchmark: true,
+  logging: handleSequelizeLog,
   pool: {
     max: 10,
     min: 0,

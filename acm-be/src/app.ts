@@ -11,6 +11,7 @@ import apiRoutes from './routes';
 import { sendSuccess } from './utils/apiResponse';
 import { asyncHandler } from './utils/asyncHandler';
 import { logger } from './utils/logger';
+import { getQueryTracker } from './utils/requestContext';
 
 export function createApp(): Application {
   const app = express();
@@ -33,13 +34,28 @@ export function createApp(): Application {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   app.use((req: Request, res: Response, next: NextFunction) => {
-    const startTime = Date.now();
+    const startTime = performance.now();
     res.on('finish', () => {
-      const durationMs = Date.now() - startTime;
-      logger.info(`${req.method} ${req.originalUrl}`, {
-        statusCode: res.statusCode,
-        durationMs,
-      });
+      const durationMs = Math.round((performance.now() - startTime) * 100) / 100;
+      const tracker = getQueryTracker();
+      if (tracker) {
+        const perf = tracker.getSummary(durationMs);
+        logger.info(`${req.method} ${req.originalUrl}`, {
+          statusCode: res.statusCode,
+          durationMs: perf.totalMs,
+          beTimeMs: perf.beTimeMs,
+          dbWallTimeMs: perf.dbWallTimeMs,
+          dbTotalQueryMs: perf.dbTotalQueryMs,
+          dbQueryCount: perf.dbQueryCount,
+          bePercent: perf.bePercent,
+          dbPercent: perf.dbPercent,
+        });
+      } else {
+        logger.info(`${req.method} ${req.originalUrl}`, {
+          statusCode: res.statusCode,
+          durationMs,
+        });
+      }
     });
     next();
   });
