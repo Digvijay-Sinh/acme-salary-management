@@ -20,6 +20,7 @@ export interface EnvConfig {
   JWT_ACCESS_EXPIRES_IN: string;
   JWT_REFRESH_EXPIRES_IN: string;
   COOKIE_SECURE: boolean;
+  TRUST_PROXY_HOPS: number;
 }
 
 export const envSchema = Joi.object<EnvConfig>({
@@ -62,6 +63,7 @@ export const envSchema = Joi.object<EnvConfig>({
   JWT_ACCESS_EXPIRES_IN: Joi.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: Joi.string().default('7d'),
   COOKIE_SECURE: Joi.boolean().truthy('true').falsy('false').default(false),
+  TRUST_PROXY_HOPS: Joi.number().integer().min(0).default(1),
 }).options({
   abortEarly: false,
   allowUnknown: true,
