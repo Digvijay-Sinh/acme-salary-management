@@ -2,6 +2,8 @@
 
 This document captures how AI coding tools were used **intentionally and systematically** to design, specify, build, review, and optimize **ACME Salary Management (`ACME Pay`)**—without sacrificing engineering rigor, correctness, or code readability.
 
+> **Complete Prompt Log:** All **297 chronological prompts** across **55 sessions** (`2026-12-02 07:01 IST` → `2026-12-16 06:56 IST`, prior to `07:00 IST`) are preserved in [`docs/PROMPT_HISTORY.md`](./PROMPT_HISTORY.md).
+
 ---
 
 ## 1. End-to-End AI Workflow
