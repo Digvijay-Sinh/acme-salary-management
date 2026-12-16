@@ -20,7 +20,7 @@ Web-based employee salary management platform built for ACME's HR Manager to rep
 | **Design System & UI Prototypes** | Soft Bento tokens, light/dark themes, 8 Stitch HTML prototypes | [`DESIGN.md`](./DESIGN.md) · [`acm-design/`](./acm-design/) |
 | **Planning & Vertical Slices** | End-to-end build roadmap & feature specs/tickets | [`VERTICAL_SLICES.md`](./VERTICAL_SLICES.md) · [`.scratch/`](./.scratch/) |
 | **Architecture & ER Diagrams** | System flow, 18-table DB ERD, AWS deployment, multi-tenant HLD | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/aws-architecture.drawio.png`](./docs/aws-architecture.drawio.png) · [`docs/multi-tenant-saas-hld.drawio.png`](./docs/multi-tenant-saas-hld.drawio.png) |
-| **AI Workflow & Prompts** | Intentional 6-stage AI workflow, repo rules/skills, complete prompt log (297 prompts) | [`docs/AI_WORKFLOW.md`](./docs/AI_WORKFLOW.md) · [`docs/PROMPT_HISTORY.md`](./docs/PROMPT_HISTORY.md) · [`AGENTS.md`](./AGENTS.md) · [`.agents/`](./.agents/) |
+| **AI Workflow & Prompts** | Intentional 6-stage AI workflow, repo rules/skills, prompt log (290 prompts) | [`docs/AI_WORKFLOW.md`](./docs/AI_WORKFLOW.md) · [`docs/PROMPT_HISTORY.md`](./docs/PROMPT_HISTORY.md) · [`AGENTS.md`](./AGENTS.md) · [`.agents/`](./.agents/) |
 | **Performance & Benchmarks** | 10k-scale indexes, SQL CTE & paginate-first fixes, before/after timings | [`docs/PERFORMANCE.md`](./docs/PERFORMANCE.md) |
 | **Deployment Guides** | AWS Free Tier (EC2 + RDS + Caddy) & Render + Vercel PaaS guides | [`AWS_DEPLOYMENT.md`](./AWS_DEPLOYMENT.md) · [`DEPLOYMENT.md`](./DEPLOYMENT.md) |
 
@@ -74,7 +74,7 @@ See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the full ER diagram, re
 2. **Rule-Guarded TDD (`/tdd` + `/implement`)**: Built under strict project standards (`AGENTS.md`, `.agents/rules/*`, `.agents/skills/testing-strategy`) with parallel subagents for independent slices.
 3. **Dual-Axis `/code-review` & Live Perf Diagnosis**: Verified every slice on both **spec compliance** and **engineering standards**, then profiled and optimized live 10k-row queries.
 
-Full details, representative prompt patterns, and the complete sanitized chronological log of all **297 prompts** (`2026-12-02` – `2026-12-16 07:00 IST`): [`docs/AI_WORKFLOW.md`](./docs/AI_WORKFLOW.md) · [`docs/PROMPT_HISTORY.md`](./docs/PROMPT_HISTORY.md).
+Full details, representative prompt patterns, and the chronological log of **290 prompts** (`2026-12-02` – `2026-12-16 07:00 IST`, sensitive prompts omitted): [`docs/AI_WORKFLOW.md`](./docs/AI_WORKFLOW.md) · [`docs/PROMPT_HISTORY.md`](./docs/PROMPT_HISTORY.md).
 
 ---
 
