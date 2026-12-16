@@ -80,15 +80,27 @@ Full details, representative prompt patterns, and the chronological log of **290
 
 ## 4. Key Engineering Decisions & Trade-offs
 
-| Decision | Choice Made | Trade-off & Reasoning |
+Every engineering choice below reflects an intentional sacrifice—giving up one property (portability, write speed, PaaS simplicity, or partial success) to earn a higher-priority guarantee for ACME's HR workflow.
+
+### Part 1: Database & Query Optimization Trade-offs
+
+| Decision | What We Intentionally Gave Up (Cost Accepted) | What We Gained |
 | :--- | :--- | :--- |
-| **Database & Scale** | PostgreSQL + 13 Sequelize migrations + GIN/B-tree/partial indexes | Chosen over SQLite so concurrent writes, `PERCENTILE_CONT(0.5)` median queries, and `pg_trgm` 10k-row searches execute natively in SQL. |
-| **Band Calculation** | Base pay vs `USD band * location.payMultiplier * currency.usdExchangeRate` | Keeps global pay scales centralized in USD while showing local-currency ranges; fixed FX ensures deterministic totals and tests. |
-| **Bulk Import Semantics** | All-or-nothing single DB transaction | Prevents partial spreadsheet imports; returns exact row numbers and reasons so the file is fixed once and re-uploaded. |
-| **Audit Logging** | Sequelize hooks bound to caller transaction + `AsyncLocalStorage` `changedBy` | Guarantees no mutation can bypass the audit trail, excluding sensitive fields like `passwordHash`. |
-| **Soft-Delete for Employees** | Mark as `LEFT` (`leftAt`) instead of hard `DELETE` | Preserves historical salary and audit records for compliance and timeline inspection. |
-| **Auth Hashing** | Node native `crypto.scrypt` (`N=16384, r=8, p=1`) | Eliminates pure-JS `bcryptjs` CPU stalls (~2.95s → ~0.31s login) with standard constant-time verification. |
-| **Hosting Topology** | AWS EC2 (`t3.micro`) + Caddy HTTPS + RDS (`db.t4g.micro`) | Eliminates Render free-tier idle cold starts (30–50s) while keeping Render + Vercel configs ready in `render.yaml` / `DEPLOYMENT.md`. |
+| **Single-Pass `MATERIALIZED` CTE + Live SQL Aggregations** | Cross-DB portability (locked into PostgreSQL `MATERIALIZED` CTEs, `CROSS JOIN LATERAL`, and `PERCENTILE_CONT(0.5)`) and `<10ms` cached reads—accepting ~50–95ms SQL compute + working-memory pressure per filtered request (`EXPLAIN ANALYZE` caught temp-disk spills on 256 MB RAM free-tier Postgres). | Eliminated 4× redundant 8-table scans (`~6.6s → 0.285s`) with **100% real-time accuracy** right after any salary edit, bulk import, or pay-band update—zero stale cache or refresh-job bugs. |
+| **Paginate-First Directory Query with Conditional Joins** | A single uniform SQL path (`employee.repository.ts` branches between `DIRECTORY_MASTER_FROM_SQL` and `DIRECTORY_FROM_SQL` via `needsSalaryOrBandJoin`, plus a separate `summarySql` count pass); `band`-filtered or salary-sorted requests still pay the full join, and deep `OFFSET` pages stay `O(offset)`. | Default directory browsing (`pageSize=25`) skips joining salaries, currencies, and pay bands across all 10k rows (`2.84s–3.26s → 0.328s`) and hydrates full details only for the 25 visible rows. |
+| **GIN Trigram (`pg_trgm`) + Partial Composite Indexes** | Faster bulk-write throughput and lean storage/RAM—every `employees` write updates 3 GIN trigram indexes + 7 B-tree/partial indexes, requiring chunked batching (`500`–`1,000` rows) in imports and seeds. | Sub-second substring `ILIKE '%...%'` search across `fullName`, `employeeCode`, and `jobTitle` directly inside PostgreSQL without operating Elasticsearch/OpenSearch. |
+| **Partial Unique Indexes (`WHERE "deletedAt" IS NULL`)** | Simple table-wide `UNIQUE` constraints—migrations and Sequelize models must stay aligned on `deletedAt IS NULL` and `isCurrent = true` predicates. | Clean reuse of employee/master codes after soft-deletion while enforcing at most one current salary row per employee at the database level. |
+
+### Part 2: General Architecture, Product & Deployment Trade-offs
+
+| Decision | What We Intentionally Gave Up (Cost Accepted) | What We Gained |
+| :--- | :--- | :--- |
+| **Sequelize Transactional Hooks (`AsyncLocalStorage`) vs. DB Triggers** | Audit capture on out-of-band raw SQL edits—every application write must pass `transaction` inside `requestContext` (and `seed10k` explicitly passes `hooks: false`). | Automatic HR actor attribution (`changedBy`), `passwordHash` exclusion, semantic `IMPORT` actions, and atomic rollback alongside the mutation—kept testable in TypeScript rather than split into PL/pgSQL triggers. |
+| **All-or-Nothing Bulk Excel Import** | Partial upload progress—1 invalid cell aborts the entire batch (up to 10k rows in one transaction) and forces HR to fix and re-upload the sheet. | Zero half-imported, corrupted salary records and exact `{ rowNumber, field, reason }` feedback so spreadsheets are fixed once. |
+| **Soft-Delete (`LEFT`) & Master In-Use Guards** | Storage reclamation and carefree master cleanup—referenced Org Levels, Job Groups, Locations, and Pay Bands reject deletes with `409 Conflict`. | Unbroken salary history, full audit timelines, and protection against invalidating active employees' pay bands. |
+| **Fixed FX Rates + Centralized USD Pay Bands** | Automatic tracking of daily market FX fluctuations (requires manual updates to `usdExchangeRate`). | Deterministic USD reporting, repeatable tests, and single-edit market adjustments via `Location.payMultiplier`. |
+| **Node `crypto.scrypt` vs. `bcryptjs`** | Out-of-the-box bcrypt familiarity and backward compatibility without migrating existing hashes (handled via migration #13). | Native C++ password verification (`2.95s → 0.305s` login) without stalling the Node event loop on small CPUs. |
+| **AWS EC2 (`t3.micro`) + Caddy + RDS vs. Render + Vercel Free Tier** | Zero-ops PaaS simplicity—taking on Docker Compose memory caps (`350m`/`350m`/`64m`), 2 GB EC2 swap, DNS `A` record, Caddy TLS, and CI/CD GHCR builds (so `t3.micro` never runs `tsc` or `next build` locally). | Eliminated 30–50s idle cold starts, removed `0.1 vCPU` database/CPU throttling (~23× faster dashboard, ~9.5× faster directory), and avoided Vercel SSO restrictions on public `acm.digvijaysinh.site`. |
 
 ---
 
