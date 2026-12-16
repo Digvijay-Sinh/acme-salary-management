@@ -8,6 +8,7 @@ const backendOrigin = (
 
 const nextConfig: NextConfig = {
   /* config options here */
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {
