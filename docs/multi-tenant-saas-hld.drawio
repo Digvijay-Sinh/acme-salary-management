@@ -1,0 +1,142 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T08:05:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="multi-tenant-saas-hld" name="Multi-Tenant SaaS HLD">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="2100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" value="ACME Salary Management SaaS — Multi-Tenant HLD" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#1f1e1b;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="18" width="1200" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="Simple, interview-ready tiered design covering multi-tenancy, data isolation, caching, DB scaling, and async workflows." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=0;fontColor=#6b6860;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="1200" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="1. Client tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="84" width="1200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;Web app (Next.js / React)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;{tenant}.acme-salary.com — HR Admin, Finance Approver &amp; People Manager portal.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n4">
+          <mxGeometry x="25" y="38" width="565" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;External HRIS &amp; API clients&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;REST API clients &amp; HRIS integrations (OAuth2 / tenant API keys).&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n4">
+          <mxGeometry x="610" y="38" width="565" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="2. Edge &amp; distribution tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="1200" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;CDN + WAF (CloudFront / Cloudflare)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Serves static assets, TLS termination, DDoS/WAF rules, tenant subdomain routing, and pre-signed S3 URLs for Excel uploads/exports.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n7">
+          <mxGeometry x="25" y="38" width="1150" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n4" target="n7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="3. Entry tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="348" width="1200" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;API gateway (auto-scaled behind load balancer)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Validates JWT / SSO tokens, resolves tenant_id &amp; role, enforces per-tenant rate limits in Redis, and injects trusted X-Tenant-ID + X-User-Role headers (never trusts client-sent tenant IDs).&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n10">
+          <mxGeometry x="25" y="38" width="1150" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n7" target="n10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" value="4. Service / domain tier — stateless services, auto-scaled behind internal LB" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="486" width="1200" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" value="&lt;b style=&quot;font-size:12px;color:#7a2020;&quot;&gt;Auth &amp; tenant service (CP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#5b3232;line-height:135%;&quot;&gt;Tenant onboarding, login/SSO, RBAC roles (HR Admin, Approver, Manager) &amp; plan quotas. Strict consistency on auth &amp; permissions.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fcedec;strokeColor=#e3a6a6;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n13">
+          <mxGeometry x="25" y="42" width="565" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" value="&lt;b style=&quot;font-size:12px;color:#7a2020;&quot;&gt;Core salary &amp; pay framework service (CP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#5b3232;line-height:135%;&quot;&gt;Employees, base/bonus/equity, org levels, locations, FX rates, pay bands &amp; raise approvals. Kept together for local ACID transactions (no 2PC).&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fcedec;strokeColor=#e3a6a6;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n13">
+          <mxGeometry x="610" y="42" width="565" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" value="&lt;b style=&quot;font-size:12px;color:#185b37;&quot;&gt;Directory &amp; dashboard service (AP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#2e5440;line-height:135%;&quot;&gt;Fast search/filtering across 10k+ employees + dashboard KPIs (headcount, total pay, median, band spread). Reads from Read Replicas + Redis cache.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ebf8ef;strokeColor=#9ad2ad;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n13">
+          <mxGeometry x="25" y="154" width="565" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;Bulk import / export service (Hybrid)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Issues pre-signed S3 URLs for .xlsx files, creates job status (PENDING → DONE/FAILED) using Idempotency-Key, and pushes work to queue.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n13">
+          <mxGeometry x="610" y="154" width="565" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" value="&lt;span style=&quot;font-size:11px;color:#9e3434;&quot;&gt;Tenant Isolation Guard: Every service reads trusted X-Tenant-ID, runs SET LOCAL app.current_tenant_id on DB txns, and prefixes Redis/S3 keys with tenant_id.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fff7f7;strokeColor=#dd9494;dashed=1;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n13">
+          <mxGeometry x="25" y="264" width="1150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n10" target="n13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" value="5. Async / messaging tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="832" width="1200" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;Message queue + pub/sub (SQS / RabbitMQ)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Decouples slow jobs from HTTP requests so APIs never time out. Carries tenant_id in message metadata. Separate queues for Bulk Imports vs Audit/Notifications + Dead-Letter Queues (DLQ) for failed messages.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n20">
+          <mxGeometry x="25" y="38" width="1150" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n13" target="n20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" value="6. Async workers — auto-scaled by queue depth" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="974" width="1200" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" value="&lt;b style=&quot;font-size:12px;color:#7a2020;&quot;&gt;Bulk import / export worker (CP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#5b3232;line-height:135%;&quot;&gt;Streams .xlsx from S3, validates all rows, commits atomic DB transaction (or writes row-error report), and uploads export .xlsx to S3.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fcedec;strokeColor=#e3a6a6;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n23">
+          <mxGeometry x="25" y="38" width="366" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="n25" value="&lt;b style=&quot;font-size:12px;color:#7a2020;&quot;&gt;Audit trail worker (CP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#5b3232;line-height:135%;&quot;&gt;Consumes salary, pay-band, and import events to append immutable old → new change history per tenant.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fcedec;strokeColor=#e3a6a6;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n23">
+          <mxGeometry x="417" y="38" width="366" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" value="&lt;b style=&quot;font-size:12px;color:#185b37;&quot;&gt;Notification &amp; cache worker (AP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#2e5440;line-height:135%;&quot;&gt;Sends approval &amp; import-complete emails (SES) and invalidates tenant dashboard cache keys in Redis.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ebf8ef;strokeColor=#9ad2ad;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n23">
+          <mxGeometry x="809" y="38" width="366" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="n27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n20" target="n23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n28" value="7. Persistence &amp; caching tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1162" width="1200" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="n29" value="&lt;b style=&quot;font-size:12px;color:#7a2020;&quot;&gt;PostgreSQL + PgBouncer (CP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#5b3232;line-height:135%;&quot;&gt;1 Primary (writes) + Read Replicas (search, dashboards, audit reads). Shared Schema + Row-Level Security (RLS) by tenant_id. Indexes prefixed with tenant_id; audit table partitioned by date.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fcedec;strokeColor=#e3a6a6;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n28">
+          <mxGeometry x="25" y="38" width="366" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="n30" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;Redis cluster (cache &amp; rate limits)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;All keys prefixed t:{tenant_id}:... Cache-aside for pay framework masters &amp; dashboard KPIs (invalidated on write), API rate limits, and Idempotency-Key store.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n28">
+          <mxGeometry x="417" y="38" width="366" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="n31" value="&lt;b style=&quot;font-size:12px;color:#185b37;&quot;&gt;S3 object storage (AP)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#2e5440;line-height:135%;&quot;&gt;Tenant-isolated folders (/{tenant_id}/imports, /exports). Accessed only via short-lived pre-signed URLs; lifecycle rules archive old exports.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ebf8ef;strokeColor=#9ad2ad;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n28">
+          <mxGeometry x="809" y="38" width="366" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="n32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n23" target="n28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n33" value="8. Deployment &amp; platform tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1378" width="1200" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="n34" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;Containers &amp; auto-scaling (ECS / K8s)&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Stateless services scale on CPU/memory; workers scale on queue depth across Multi-AZ.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n33">
+          <mxGeometry x="25" y="38" width="366" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n35" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;CI/CD pipeline&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;GitHub Actions → automated tests → backward-compatible DB migrations → rolling deploy.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n33">
+          <mxGeometry x="417" y="38" width="366" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n36" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;Observability &amp; security&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Centralized logs &amp; metrics (CloudWatch/Grafana) with PII masked; Secrets Manager + private VPC subnets.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efede8;strokeColor=#ccc8be;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n33">
+          <mxGeometry x="809" y="38" width="366" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n37" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#a5a096;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="n28" target="n33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n38" value="9. Legend / CAP key" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=0;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1536" width="1200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n39" value="&lt;b style=&quot;font-size:12px;color:#7a2020;&quot;&gt;[Red] CP — strict consistency&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#5b3232;line-height:135%;&quot;&gt;Salary writes, pay bands, auth/RBAC, atomic bulk imports, audit logs. Correctness &gt; availability.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fcedec;strokeColor=#e3a6a6;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n38">
+          <mxGeometry x="25" y="38" width="565" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n40" value="&lt;b style=&quot;font-size:12px;color:#185b37;&quot;&gt;[Green] AP — eventually consistent&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#2e5440;line-height:135%;&quot;&gt;Dashboards, employee search, email alerts, S3 exports. Fast reads; 1–5s staleness is fine.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ebf8ef;strokeColor=#9ad2ad;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n38">
+          <mxGeometry x="610" y="38" width="565" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n41" value="10. Key design decisions (easy to explain &amp; defend)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#faf9f6;strokeColor=#d8d4cb;dashed=1;strokeWidth=1.2;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#2a2926;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1672" width="1200" height="384" as="geometry" />
+        </mxCell>
+        <mxCell id="n42" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;1. Why Shared Schema + RLS (instead of DB-per-tenant or Schema-per-tenant)?&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;1 migration updates all tenants cleanly; PgBouncer pools connections efficiently; avoids Postgres catalog bloat from thousands of schemas. Every query enforces tenant_id via PostgreSQL RLS + Gateway-injected X-Tenant-ID. (Enterprise tenants needing physical isolation can later move to a dedicated DB.)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#dedad1;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n41">
+          <mxGeometry x="25" y="38" width="1150" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="n43" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;2. Why keep Core Salary &amp; Pay Framework together + Read/Write DB split?&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Employees, pay bands, and salary edits are tightly coupled and need ACID transactions—keeping them in one service avoids complex distributed transactions (2PC/Sagas). Read-heavy Dashboards &amp; Directory Search hit Postgres Read Replicas + Redis, avoiding premature DB sharding.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#dedad1;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n41">
+          <mxGeometry x="25" y="122" width="1150" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="n44" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;3. Why Redis Cache-Aside + Tenant Key Prefixing?&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Pay framework masters (levels, locations, FX rates) rarely change but are read constantly—cached in Redis and invalidated on write. Dashboard KPIs use a short TTL (5 min) + invalidation on salary/import updates. Prefixing every key with t:{tenant_id}: prevents cross-tenant cache leaks.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#dedad1;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n41">
+          <mxGeometry x="25" y="206" width="1150" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="n45" value="&lt;b style=&quot;font-size:12px;color:#242320;&quot;&gt;4. Why Message Queues for Bulk Imports, Audits &amp; Notifications?&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;color:#55534d;line-height:135%;&quot;&gt;Validating a 10,000-row Excel file takes seconds and would timeout HTTP requests. Pre-signed S3 URLs + SQS offload heavy parsing to auto-scaled workers, Idempotency-Key prevents duplicate imports on retry, and DLQs isolate bad files without blocking other tenants.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#dedad1;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=8;spacingBottom=8;fontFamily=Helvetica;" vertex="1" parent="n41">
+          <mxGeometry x="25" y="290" width="1150" height="74" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
