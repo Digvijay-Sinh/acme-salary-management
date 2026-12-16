@@ -19,7 +19,7 @@ Web-based employee salary management platform built for ACME's HR Manager to rep
 | **Requirements Document** | Goal, persona, 5-screen scope, assumptions, explicit non-goals | [`Employee Salary Management – Requirements.md`](./Employee%20Salary%20Management%20%E2%80%93%20Requirements.md) |
 | **Design System & UI Prototypes** | Soft Bento tokens, light/dark themes, 8 Stitch HTML prototypes | [`DESIGN.md`](./DESIGN.md) · [`acm-design/`](./acm-design/) |
 | **Planning & Vertical Slices** | End-to-end build roadmap & feature specs/tickets | [`VERTICAL_SLICES.md`](./VERTICAL_SLICES.md) · [`.scratch/`](./.scratch/) |
-| **Architecture & ER Diagrams** | System flow, 18-table DB ERD, AWS deployment, multi-tenant HLD | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/aws-architecture.drawio.png`](./docs/aws-architecture.drawio.png) · [`docs/multi-tenant-saas-hld.drawio`](./docs/multi-tenant-saas-hld.drawio) |
+| **Architecture & ER Diagrams** | System flow, 18-table DB ERD, AWS deployment, multi-tenant HLD | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/aws-architecture.drawio.png`](./docs/aws-architecture.drawio.png) · [`docs/multi-tenant-saas-hld.drawio.png`](./docs/multi-tenant-saas-hld.drawio.png) |
 | **AI Workflow & Prompts** | Intentional 6-stage AI workflow, repo rules/skills, complete prompt log (297 prompts) | [`docs/AI_WORKFLOW.md`](./docs/AI_WORKFLOW.md) · [`docs/PROMPT_HISTORY.md`](./docs/PROMPT_HISTORY.md) · [`AGENTS.md`](./AGENTS.md) · [`.agents/`](./.agents/) |
 | **Performance & Benchmarks** | 10k-scale indexes, SQL CTE & paginate-first fixes, before/after timings | [`docs/PERFORMANCE.md`](./docs/PERFORMANCE.md) |
 | **Deployment Guides** | AWS Free Tier (EC2 + RDS + Caddy) & Render + Vercel PaaS guides | [`AWS_DEPLOYMENT.md`](./AWS_DEPLOYMENT.md) · [`DEPLOYMENT.md`](./DEPLOYMENT.md) |
@@ -148,5 +148,5 @@ Playwright E2E specs live in `acm-fe/e2e/` (`landing.spec.ts`, `auth.spec.ts`, `
 ## 8. Possible Future Improvements
 
 - **Read replicas & Redis cache-aside** (keyed by tenant/filter, invalidated on writes) when scaling from 10k to 500k+ employees.
-- **Multi-tenant SaaS isolation & async import pipeline** (PostgreSQL Row-Level Security + S3/SQS workers, outlined in [`docs/multi-tenant-saas-hld.drawio`](./docs/multi-tenant-saas-hld.drawio)).
+- **Multi-tenant SaaS isolation & async import pipeline** (PostgreSQL Row-Level Security + S3/SQS workers, outlined in [`docs/multi-tenant-saas-hld.drawio.png`](./docs/multi-tenant-saas-hld.drawio.png)).
 - **Role-based access control (RBAC)** for Finance vs. Regional HR Leads and scheduled FX rate sync with effective-dated snapshots.

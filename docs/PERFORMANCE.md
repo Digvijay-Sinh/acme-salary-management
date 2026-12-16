@@ -84,4 +84,4 @@ Dedicated performance migrations ensure PostgreSQL executes filtering, search, s
 
 1. **Keyset / Cursor Pagination**: Replace `OFFSET` pagination on deep pages (`page > 100`) with `(createdAt, id)` keyset cursors.
 2. **Short-TTL Cache / Read Replicas**: Cache filtered dashboard payloads in Redis keyed by `(country, department, orgLevel)` with write-time invalidation, and route analytical reads to a Postgres Read Replica.
-3. **Async Queue for Large Imports**: Offload >10k-row `.xlsx` validation/commits to S3 + SQS worker jobs (detailed in [`docs/multi-tenant-saas-hld.drawio`](./multi-tenant-saas-hld.drawio)).
+3. **Async Queue for Large Imports**: Offload >10k-row `.xlsx` validation/commits to S3 + SQS worker jobs (detailed in [`docs/multi-tenant-saas-hld.drawio.png`](./multi-tenant-saas-hld.drawio.png)).

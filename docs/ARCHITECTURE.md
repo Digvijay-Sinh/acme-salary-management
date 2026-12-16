@@ -230,7 +230,9 @@ The primary live deployment runs on **AWS (`ap-south-1`)** with zero cold starts
 
 ## 5. Future Multi-Tenant SaaS Scale-Out (HLD)
 
-To evolve ACME Pay from a single-organization tool into a multi-tenant B2B SaaS supporting hundreds of organizations and 500k+ employees, [`docs/multi-tenant-saas-hld.drawio`](./multi-tenant-saas-hld.drawio) outlines the target architecture:
+To evolve ACME Pay from a single-organization tool into a multi-tenant B2B SaaS supporting hundreds of organizations and 500k+ employees, the target HLD is illustrated below:
+
+![Multi-Tenant SaaS HLD](./multi-tenant-saas-hld.drawio.png)
 
 - **Tenant Isolation**: Shared PostgreSQL schema + Row-Level Security (`SET LOCAL app.current_tenant_id`) with gateway-injected `X-Tenant-ID`, PgBouncer connection pooling, and `t:{tenant_id}:` Redis/S3 key prefixing.
 - **Read/Write Scaling**: Primary DB for CP salary/pay-band/audit writes; Postgres Read Replicas + Redis cache-aside (with write invalidation) for AP directory search and dashboard aggregations.
